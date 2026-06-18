@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🔤 Quran Word Builder | Islamic Learning Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;user-select:none;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:linear-gradient(160deg,#fce4ec 0%,#e8f5e9 50%,#e3f2fd 100%) fixed;background-attachment:fixed;font-family:'Baloo 2',sans-serif;display:flex;flex-direction:column;color:#333;}
+
+/* HEADER */
+.game-header{height:58px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 14px;background:white;border-bottom:3px solid #f9c940;box-shadow:0 3px 12px rgba(0,0,0,0.08);}
+.gh-back{color:#2e7d32;font-size:0.82rem;font-weight:700;text-decoration:none;padding:6px 14px;border-radius:40px;background:#e8f5e9;border:2px solid #66bb6a;transition:all 0.2s;}
+.gh-back:hover{background:#c8e6c9;border-color:#2e7d32;}
+.gh-title{font-family:'Baloo 2',sans-serif;font-size:1rem;font-weight:700;color:#333;flex:1;}
+.gh-title em{color:#e67e00;font-style:normal;}
+.gh-badge{background:linear-gradient(135deg,#f9c940,#f5a800);border:2px solid #e69500;border-radius:24px;padding:4px 14px;color:#5c3d00;font-size:0.85rem;font-weight:800;box-shadow:0 2px 6px rgba(245,168,0,0.35);}
+
+/* STATS ROW */
+#statsRow{flex-shrink:0;display:flex;align-items:center;background:white;border-bottom:2px solid rgba(249,201,64,0.4);}
+.stat-box{flex:1;text-align:center;padding:8px 4px;border-right:2px solid rgba(249,201,64,0.25);}
+.stat-box:last-child{border-right:none;}
+.stat-val{font-family:'Baloo 2',sans-serif;font-size:1.25rem;font-weight:800;color:#e67e00;}
+.stat-lbl{font-size:0.58rem;color:#888;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;}
+
+/* PLAY ZONE */
+.play-zone{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;padding:14px 16px;gap:12px;}
+
+/* LEVEL PROGRESS */
+.level-progress{width:100%;max-width:500px;}
+.level-bar{height:8px;background:rgba(0,0,0,0.08);border-radius:8px;overflow:hidden;}
+.level-fill{height:100%;background:linear-gradient(90deg,#f9c940,#66bb6a);border-radius:8px;transition:width 0.5s ease;}
+.level-label{font-size:0.7rem;color:#666;font-weight:700;margin-bottom:5px;text-align:center;text-transform:uppercase;letter-spacing:0.04em;}
+
+/* TARGET CARD — large gold-bordered white card */
+.target-card{
+  background:white;
+  border:3px solid #f9c940;
+  border-radius:22px;
+  padding:18px 22px;
+  width:100%;max-width:500px;
+  text-align:center;
+  box-shadow:0 4px 18px rgba(249,201,64,0.25);
+}
+.target-label{font-size:0.65rem;color:#aaa;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;font-weight:700;}
+.target-hint{font-size:3.2rem;font-family:'Amiri',serif;color:#2e7d32;margin-bottom:4px;line-height:1.2;}
+.target-meaning{font-size:0.95rem;color:#e67e00;font-weight:700;margin-top:4px;}
+
+/* ARRANGE ZONE — dashed large slots, green when correct */
+.arrange-zone{
+  background:rgba(255,255,255,0.6);
+  border:3px dashed #bdbdbd;
+  border-radius:18px;
+  padding:14px;
+  width:100%;max-width:500px;
+  min-height:80px;
+  display:flex;flex-wrap:wrap;gap:8px;
+  justify-content:center;align-items:center;
+  transition:border-color 0.3s,background 0.3s;
+}
+.arrange-zone.correct{border-color:#43a047;background:rgba(232,245,233,0.85);}
+.arrange-zone.wrong{border-color:#e53935;background:rgba(255,235,238,0.85);}
+
+/* DROP SLOTS — large dashed rounded squares, filled = green */
+.drop-slot{
+  min-width:52px;height:58px;
+  background:rgba(255,255,255,0.5);
+  border:3px dashed #bdbdbd;
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  font-family:'Amiri',serif;font-size:1.6rem;
+  color:#333;padding:0 6px;
+  transition:all 0.2s;
+}
+.drop-slot:hover{border-color:#f9c940;background:rgba(249,201,64,0.12);}
+.drop-slot.filled{
+  border-style:solid;
+  border-color:#43a047;
+  background:rgba(232,245,233,0.9);
+  color:#1b5e20;
+  font-weight:700;
+  box-shadow:0 2px 8px rgba(67,160,71,0.2);
+}
+
+/* TILES ZONE */
+.tiles-zone{width:100%;max-width:500px;display:flex;flex-wrap:wrap;gap:9px;justify-content:center;padding:6px 0;}
+
+/* LETTER TILES — 6 rotating bright colors, big, Amiri font */
+.tile{
+  border-radius:14px;
+  width:56px;height:56px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  font-family:'Amiri',serif;font-size:1.5rem;font-weight:700;
+  transition:transform 0.15s,box-shadow 0.15s;
+  box-shadow:0 4px 0 rgba(0,0,0,0.15),0 6px 14px rgba(0,0,0,0.1);
+  border:none;
+  position:relative;
+}
+/* 6 bright tile colors cycling */
+.tile:nth-child(6n+1){background:linear-gradient(145deg,#ffee58,#f9a825);color:#5c3d00;}
+.tile:nth-child(6n+2){background:linear-gradient(145deg,#69f0ae,#2e7d32);color:#fff;}
+.tile:nth-child(6n+3){background:linear-gradient(145deg,#64b5f6,#1565c0);color:#fff;}
+.tile:nth-child(6n+4){background:linear-gradient(145deg,#f48fb1,#c2185b);color:#fff;}
+.tile:nth-child(6n+5){background:linear-gradient(145deg,#ce93d8,#7b1fa2);color:#fff;}
+.tile:nth-child(6n+0){background:linear-gradient(145deg,#ffab40,#e65100);color:#fff;}
+
+.tile:hover:not(.used){transform:translateY(-4px) scale(1.06);box-shadow:0 8px 2px rgba(0,0,0,0.14),0 10px 20px rgba(0,0,0,0.14);}
+.tile.used{opacity:0.22;pointer-events:none;}
+
+/* ACTION ROW */
+.action-row{display:flex;gap:8px;width:100%;max-width:500px;justify-content:center;flex-wrap:wrap;}
+
+.act-btn{
+  padding:9px 18px;border-radius:24px;
+  border:2px solid #bdbdbd;
+  background:#f5f5f5;color:#666;
+  cursor:pointer;font-size:0.82rem;font-weight:700;
+  transition:all 0.2s;font-family:'Baloo 2',sans-serif;
+}
+.act-btn:hover{border-color:#9e9e9e;background:#eeeeee;color:#333;}
+
+/* Skip stays a calm gray pill — not scary */
+#skipBtn{background:#eeeeee;color:#757575;border-color:#bdbdbd;}
+#skipBtn:hover{background:#e0e0e0;color:#424242;}
+
+.act-btn.primary{
+  background:linear-gradient(135deg,#f9c940,#f5a800);
+  color:#5c3d00;border-color:transparent;
+  box-shadow:0 4px 0 rgba(0,0,0,0.1),0 6px 16px rgba(245,168,0,0.3);
+}
+.act-btn.primary:hover{transform:translateY(-2px);box-shadow:0 6px 0 rgba(0,0,0,0.1),0 10px 22px rgba(245,168,0,0.4);}
+
+/* HINT PANEL */
+#hintPanel{
+  width:100%;max-width:500px;
+  background:rgba(227,242,253,0.9);
+  border:2px solid #90caf9;
+  border-radius:14px;padding:10px 14px;
+  font-size:0.85rem;color:#1565c0;font-weight:600;
+  display:none;text-align:center;
+}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(200,230,200,0.55);backdrop-filter:blur(10px);z-index:100;}
+.overlay.active{display:flex;}
+@keyframes overlayIn{from{opacity:0;transform:scale(0.90) translateY(16px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.overlay.active .ov-card{animation:overlayIn 0.35s cubic-bezier(0.34,1.56,0.64,1);}
+
+.ov-card{
+  background:white;
+  border:3px solid #f9c940;
+  border-radius:28px;
+  padding:34px 36px;
+  text-align:center;
+  max-width:420px;width:92%;
+  box-shadow:0 12px 40px rgba(0,0,0,0.16);
+}
+.ov-emoji{font-size:4rem;display:block;margin-bottom:12px;}
+.ov-title{font-family:'Baloo 2',sans-serif;font-size:1.5rem;font-weight:800;color:#2e7d32;margin-bottom:8px;}
+.ov-msg{color:#555;font-size:0.9rem;margin-bottom:24px;line-height:1.75;}
+
+.ov-btn{
+  padding:12px 28px;
+  background:linear-gradient(135deg,#f9c940,#f5a800);
+  color:#5c3d00;border:none;border-radius:40px;
+  font-size:0.98rem;font-weight:800;
+  cursor:pointer;font-family:'Baloo 2',sans-serif;
+  transition:all 0.2s;margin:5px;
+  box-shadow:0 4px 0 rgba(0,0,0,0.12),0 6px 16px rgba(245,168,0,0.35);
+}
+.ov-btn:hover{transform:translateY(-3px);box-shadow:0 6px 0 rgba(0,0,0,0.12),0 10px 24px rgba(245,168,0,0.45);}
+.ov-btn.sec{
+  background:linear-gradient(135deg,#e8f5e9,#c8e6c9);
+  color:#2e7d32;
+  border:2px solid #66bb6a;
+  box-shadow:0 4px 0 rgba(0,0,0,0.08),0 6px 14px rgba(102,187,106,0.25);
+}
+.ov-btn.sec:hover{background:linear-gradient(135deg,#c8e6c9,#a5d6a7);}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(46,125,50,0.95);color:white;font-weight:800;padding:10px 26px;border-radius:40px;font-size:0.9rem;opacity:0;transition:all 0.3s;pointer-events:none;z-index:500;font-family:'Baloo 2',sans-serif;}
+.toast.wrong-toast{background:rgba(229,57,53,0.95);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* CONFETTI */
+.confetti{position:fixed;top:-10px;pointer-events:none;z-index:200;font-size:1.3rem;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+
+<div class="game-header">
+  <a href="../index.html" class="gh-back">← Back</a>
+  <div class="gh-title">🔤 Quran Word Builder | <em>Arrange Letters</em></div>
+  <div class="gh-badge" id="scoreDisplay">⭐ 0</div>
+  <div class="gh-badge" id="gh-player" style="display:none;font-size:0.75rem;max-width:110px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;"></div>
+</div>
+<div id="statsRow">
+  <div class="stat-box"><div class="stat-val" id="sScore">0</div><div class="stat-lbl">Score</div></div>
+  <div class="stat-box"><div class="stat-val" id="sLevel">1/20</div><div class="stat-lbl">Level</div></div>
+  <div class="stat-box"><div class="stat-val" id="sCorrect">0</div><div class="stat-lbl">Correct</div></div>
+  <div class="stat-box"><div class="stat-val" id="sSkips">3</div><div class="stat-lbl">Skips</div></div>
+</div>
+<div class="play-zone" id="playZone">
+  <div class="level-progress">
+    <div class="level-label" id="levelLabel">Level 1 of 20</div>
+    <div class="level-bar"><div class="level-fill" id="levelFill" style="width:5%"></div></div>
+  </div>
+  <div class="target-card">
+    <div class="target-label">Build this Quranic word</div>
+    <div class="target-hint" id="targetHint">—</div>
+    <div class="target-meaning" id="targetMeaning">—</div>
+  </div>
+  <div class="arrange-zone" id="arrangeZone"></div>
+  <div class="tiles-zone" id="tilesZone"></div>
+  <div id="hintPanel">💡 Hint loading...</div>
+  <div class="action-row">
+    <button class="act-btn" onclick="clearArrange()">🔄 Clear</button>
+    <button class="act-btn" onclick="showHint()">💡 Hint</button>
+    <button class="act-btn" onclick="skipWord()" id="skipBtn">⏭ Skip (3)</button>
+    <button class="act-btn primary" onclick="checkWord()">✓ Check</button>
+  </div>
+</div>
+
+<div class="overlay active" id="startOverlay">
+  <div class="ov-card">
+    <span class="ov-emoji">🔤</span>
+    <div class="ov-title">Quran Word Builder</div>
+    <div class="ov-msg">Tap the Arabic letter tiles to arrange them into Quranic words!<br>20 levels · 3 skips available · each correct word earns points 📖</div>
+    <button class="ov-btn" onclick="startGame()">▶ Start!</button>
+  </div>
+</div>
+
+<div class="overlay" id="winOverlay">
+  <div class="ov-card">
+    <span class="ov-emoji" id="winEmoji">🏆</span>
+    <div class="ov-title" id="winTitle">All Done!</div>
+    <div class="ov-msg" id="winMsg">You completed all 20 levels!</div>
+    <button class="ov-btn" onclick="startGame()">🔄 Play Again</button>
+    <button class="ov-btn sec" onclick="window.location='../index.html'">🏠 Home</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LEVELS=[
+  {word:'الله',hint:'The name of God',en:'God / Allah',letters:['ا','ل','ل','ه']},
+  {word:'نور',hint:'Light from the sky',en:'Light',letters:['ن','و','ر']},
+  {word:'ماء',hint:'Essential for life',en:'Water',letters:['م','ا','ء']},
+  {word:'نار',hint:'Burning element',en:'Fire',letters:['ن','ا','ر']},
+  {word:'صبر',hint:'A virtue in difficult times',en:'Patience',letters:['ص','ب','ر']},
+  {word:'حمد',hint:'We say Alhamd...',en:'Praise',letters:['ح','م','د']},
+  {word:'شمس',hint:'Rises every morning',en:'Sun',letters:['ش','م','س']},
+  {word:'قمر',hint:'Shines at night',en:'Moon',letters:['ق','م','ر']},
+  {word:'كتاب',hint:'We read it',en:'Book',letters:['ك','ت','ا','ب']},
+  {word:'قلم',hint:'Used for writing',en:'Pen',letters:['ق','ل','م']},
+  {word:'بيت',hint:'Where we live',en:'House',letters:['ب','ي','ت']},
+  {word:'مسجد',hint:'Place of worship',en:'Mosque',letters:['م','س','ج','د']},
+  {word:'جنة',hint:'The eternal reward',en:'Paradise',letters:['ج','ن','ة']},
+  {word:'رحمة',hint:"Allah's quality",en:'Mercy',letters:['ر','ح','م','ة']},
+  {word:'إيمان',hint:'Belief in Allah',en:'Faith',letters:['إ','ي','م','ا','ن']},
+  {word:'صلاة',hint:'Five times a day',en:'Prayer',letters:['ص','ل','ا','ة']},
+  {word:'تقوى',hint:'Fear and love of Allah',en:'Piety',letters:['ت','ق','و','ى']},
+  {word:'قرآن',hint:'The holy book of Islam',en:'Quran',letters:['ق','ر','آ','ن']},
+  {word:'رسول',hint:"The prophet's title",en:'Messenger',letters:['ر','س','و','ل']},
+  {word:'توحيد',hint:'Belief in One God',en:'Monotheism',letters:['ت','و','ح','ي','د']},
+];
+
+let level=0,score=0,correct=0,skips=3,arranged=[],usedTiles=new Set();
+
+function startGame(){
+  document.getElementById('startOverlay').classList.remove('active');
+  document.getElementById('winOverlay').classList.remove('active');
+  level=0;score=0;correct=0;skips=3;updateStats();loadLevel();
+}
+function loadLevel(){
+  if(level>=LEVELS.length){endGame();return;}
+  arranged=[];usedTiles=new Set();
+  const L=LEVELS[level];
+  document.getElementById('targetHint').textContent=L.hint;
+  document.getElementById('targetMeaning').textContent=L.en;
+  document.getElementById('levelLabel').textContent=`Level ${level+1} of ${LEVELS.length}`;
+  document.getElementById('levelFill').style.width=`${((level+1)/LEVELS.length)*100}%`;
+  document.getElementById('hintPanel').style.display='none';
+  renderTiles();renderArrange();updateStats();
+  document.getElementById('arrangeZone').className='arrange-zone';
+}
+function renderTiles(){
+  const L=LEVELS[level];
+  const shuffled=[...L.letters].map((l,i)=>({l,i})).sort(()=>Math.random()-0.5);
+  const zone=document.getElementById('tilesZone');zone.innerHTML='';
+  shuffled.forEach(({l,i})=>{
+    const t=document.createElement('div');t.className='tile';t.textContent=l;t.dataset.idx=i;
+    if(usedTiles.has(i))t.classList.add('used');
+    t.addEventListener('click',()=>onTileClick(t,i,l));zone.appendChild(t);
+  });
+}
+function renderArrange(){
+  const zone=document.getElementById('arrangeZone');zone.innerHTML='';
+  if(arranged.length===0){zone.innerHTML='<span style="color:#aaa;font-size:0.82rem;font-weight:600;">Tap letter tiles below to build the word ↓</span>';return;}
+  arranged.forEach((_,i)=>{
+    const s=document.createElement('div');s.className='drop-slot filled';s.textContent=arranged[i].ltr;
+    s.addEventListener('click',()=>removeFromArrange(i));zone.appendChild(s);
+  });
+}
+function onTileClick(t,i,ltr){if(usedTiles.has(i))return;usedTiles.add(i);t.classList.add('used');arranged.push({ltr,tileIdx:i});renderArrange();}
+function removeFromArrange(pos){
+  const item=arranged[pos];usedTiles.delete(item.tileIdx);arranged.splice(pos,1);
+  document.getElementById('tilesZone').querySelectorAll('.tile').forEach(t=>{if(parseInt(t.dataset.idx)===item.tileIdx)t.classList.remove('used');});
+  renderArrange();
+}
+function clearArrange(){arranged=[];usedTiles=new Set();renderTiles();renderArrange();document.getElementById('arrangeZone').className='arrange-zone';}
+function checkWord(){
+  if(arranged.length===0){showToast('Tap some letters first! 👆',true);return;}
+  const built=arranged.map(a=>a.ltr).join('');
+  const L=LEVELS[level];
+  if(built===L.word){
+    correct++;score+=15+level*2;
+    document.getElementById('arrangeZone').classList.add('correct');
+    showToast('Excellent! ✨',false);launchConfetti(4);
+    setTimeout(()=>{level++;loadLevel();},900);
+  } else {
+    document.getElementById('arrangeZone').classList.add('wrong');
+    showToast('Not right! Try again! 🔄',true);
+    setTimeout(()=>{document.getElementById('arrangeZone').classList.remove('wrong');clearArrange();},700);
+  }
+  updateStats();
+}
+function skipWord(){
+  if(skips<=0){showToast('No skips left! 💪',true);return;}
+  skips--;showToast('Skipped! 👍',false);setTimeout(()=>{level++;loadLevel();},600);updateStats();
+}
+function showHint(){
+  const panel=document.getElementById('hintPanel');panel.style.display='block';
+  const L=LEVELS[level];panel.textContent=`💡 Hint: The word has ${L.word.length} letters and means "${L.en}"`;
+}
+function updateStats(){
+  document.getElementById('sScore').textContent=score;
+  document.getElementById('sLevel').textContent=`${Math.min(level+1,LEVELS.length)}/${LEVELS.length}`;
+  document.getElementById('sCorrect').textContent=correct;
+  document.getElementById('sSkips').textContent=skips;
+  document.getElementById('skipBtn').textContent=`⏭ Skip (${skips})`;
+  document.getElementById('scoreDisplay').textContent=`⭐ ${score}`;
+}
+function saveToGlobalScores(game, player, score, extra) {
+  try {
+    const arr = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+    arr.push({game, player, score: score||0, extra: extra||'', date: new Date().toLocaleDateString()});
+    arr.sort((a,b) => b.score - a.score);
+    localStorage.setItem('ilh_scores', JSON.stringify(arr.slice(0, 100)));
+  } catch(e) {}
+}
+function endGame(){
+  document.getElementById('winEmoji').textContent=correct>=16?'🏆':correct>=10?'🌟':'👏';
+  document.getElementById('winTitle').textContent=correct>=16?'Champion!':correct>=10?'Excellent!':'Good job!';
+  document.getElementById('winMsg').textContent=`You completed all 20 levels with ${correct} correct answers! Score: ${score}`;
+  document.getElementById('winOverlay').classList.add('active');launchConfetti(12);
+  saveToGlobalScores('🔤 Word Builder',(()=>{try{const a=localStorage.getItem('ilh_active_user');const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);return u?(u.emoji||'')+' '+u.name:'Player';}catch(e){return 'Player';}})(),score,`${correct}/20 correct`);
+}
+function showToast(msg,bad=false){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(bad?' wrong-toast':'');
+  void t.offsetWidth;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);
+}
+function launchConfetti(n){
+  const e=['⭐','✨','🎉','🌟','💫'];
+  for(let i=0;i<n;i++){setTimeout(()=>{const c=document.createElement('div');c.className='confetti';c.textContent=e[~~(Math.random()*e.length)];c.style.left=Math.random()*95+'vw';c.style.animationDuration=(1+Math.random()*0.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2500);},i*80);}
+}
+(function(){try{const a=localStorage.getItem('ilh_active_user');const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);if(u){const el=document.getElementById('gh-player');if(el){el.textContent=u.emoji+' '+u.name;el.style.display='';}};}catch(e){}})();
+</script>
+</body>
+</html>

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📖 Quran Memory Match | Islamic Learning Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+    --sky:#4fc3f7; --sky-d:#0288d1;
+    --mint:#81c784; --mint-d:#388e3c;
+    --gold:#ffc107; --gold-d:#f57f17;
+    --pink:#f48fb1; --rose:#e91e63;
+    --purple:#ce93d8; --cream:#fffde7;
+    --card:#ffffff; --text:#1a2e1a;
+    --shadow:0 8px 32px rgba(0,0,0,.13);
+    --radius:20px;
+}
+
+body {
+    margin:0; padding:0 0 60px;
+    font-family:'Baloo 2',system-ui,sans-serif;
+    background:linear-gradient(160deg,#e3f2fd 0%,#e8f5e9 50%,#fff9c4 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+    color:var(--text);
+    user-select:none;
+}
+
+/* ── HEADER ── */
+.hdr {
+    display:flex; align-items:center; gap:10px; padding:0 14px;
+    height:56px; position:sticky; top:0; z-index:100;
+    background:rgba(255,255,255,0.85); backdrop-filter:blur(14px);
+    border-bottom:2px solid rgba(255,193,7,.3);
+    box-shadow:0 2px 12px rgba(0,0,0,.07);
+}
+.hdr-back {
+    color:#388e3c; font-size:0.82rem; font-weight:700;
+    text-decoration:none; padding:6px 12px; border-radius:30px;
+    border:2px solid #81c784; transition:all .2s; white-space:nowrap;
+}
+.hdr-back:hover { background:#e8f5e9; color:#1b5e20; }
+.hdr-title { flex:1; font-size:1rem; font-weight:800; color:#1b5e20; }
+.hdr-player {
+    font-size:0.75rem; font-weight:700; background:var(--gold);
+    color:#333; padding:4px 10px; border-radius:20px;
+    max-width:110px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+}
+
+/* ── TOP INFO BAR ── */
+.info-bar {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 16px; gap:10px; flex-wrap:wrap;
+    background:rgba(255,255,255,0.7); border-bottom:1px solid rgba(0,0,0,.06);
+}
+.page-label {
+    font-size:1.05rem; font-weight:800; color:#1b5e20;
+}
+.score-badge {
+    display:flex; align-items:center; gap:6px; font-size:0.9rem; font-weight:700;
+    background:linear-gradient(135deg,#ffc107,#ff8f00);
+    color:#3e2723; padding:6px 14px; border-radius:30px;
+    box-shadow:0 3px 10px rgba(255,193,7,.4);
+}
+.nav-btns { display:flex; gap:8px; }
+.nav-btn {
+    background:linear-gradient(135deg,#81c784,#388e3c);
+    color:white; border:none; border-radius:30px;
+    padding:7px 16px; font-weight:700; font-size:0.82rem;
+    cursor:pointer; transition:all .18s; font-family:inherit;
+    box-shadow:0 3px 8px rgba(56,142,60,.25);
+}
+.nav-btn:hover { transform:translateY(-2px); box-shadow:0 5px 14px rgba(56,142,60,.35); }
+.nav-btn:disabled { opacity:.4; cursor:default; transform:none; }
+.btn-reset {
+    background:linear-gradient(135deg,#90caf9,#1976d2);
+    box-shadow:0 3px 8px rgba(25,118,210,.25);
+}
+.btn-reset:hover { box-shadow:0 5px 14px rgba(25,118,210,.35); }
+.btn-reveal {
+    background:linear-gradient(135deg,#f48fb1,#c2185b);
+    box-shadow:0 3px 8px rgba(194,24,91,.25);
+}
+.btn-reveal:hover { box-shadow:0 5px 14px rgba(194,24,91,.35); }
+
+/* ── MAIN LAYOUT ── */
+.main { max-width:900px; margin:0 auto; padding:18px 14px; }
+
+/* ── SURAH TITLE ── */
+.surah-name {
+    text-align:center; font-size:1.3rem; font-weight:800;
+    color:#1b5e20; margin:0 0 14px;
+    padding:10px 20px; background:rgba(255,255,255,0.9);
+    border-radius:50px; border:2px solid var(--gold);
+    box-shadow:var(--shadow); display:inline-block;
+    position:relative; left:50%; transform:translateX(-50%);
+}
+
+/* ── WORD BANK ── */
+.bank-wrap {
+    background:rgba(255,255,255,0.92); border-radius:var(--radius);
+    padding:14px 16px; margin-bottom:16px; border:2px solid var(--gold);
+    box-shadow:var(--shadow);
+}
+.bank-title {
+    font-size:0.8rem; font-weight:800; text-transform:uppercase;
+    letter-spacing:.05em; color:#f57f17; margin-bottom:10px;
+    text-align:center;
+}
+.words-grid { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+.drag-word {
+    padding:9px 18px; border-radius:50px; font-weight:700; cursor:grab;
+    font-family:'Amiri','Traditional Arabic',serif; font-size:1.15rem;
+    transition:all .15s; box-shadow:0 4px 12px rgba(0,0,0,.15);
+    border:2px solid transparent; touch-action:none;
+}
+.drag-word:nth-child(6n+1) { background:#fff9c4; color:#5d4037; border-color:#f9a825; }
+.drag-word:nth-child(6n+2) { background:#e8f5e9; color:#2e7d32; border-color:#66bb6a; }
+.drag-word:nth-child(6n+3) { background:#e3f2fd; color:#1565c0; border-color:#64b5f6; }
+.drag-word:nth-child(6n+4) { background:#fce4ec; color:#880e4f; border-color:#f48fb1; }
+.drag-word:nth-child(6n+5) { background:#f3e5f5; color:#6a1b9a; border-color:#ce93d8; }
+.drag-word:nth-child(6n+6) { background:#e0f7fa; color:#006064; border-color:#80deea; }
+.drag-word:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 8px 20px rgba(0,0,0,.18); }
+.drag-word:active { cursor:grabbing; transform:scale(0.96); }
+.bank-empty { color:#66bb6a; font-weight:800; font-size:1rem; text-align:center; padding:8px; }
+
+/* ── AYAH CARDS ── */
+.ayah-card {
+    background:var(--card); border-radius:var(--radius);
+    border:2px solid #c8e6c9; padding:14px 16px;
+    margin-bottom:12px; box-shadow:0 4px 16px rgba(0,0,0,.06);
+    transition:border-color .3s;
+}
+.ayah-card.complete { border-color:#66bb6a; background:#f1f8e9; }
+.ayah-num {
+    font-size:0.75rem; font-weight:800; color:#81c784; margin-bottom:8px;
+    text-transform:uppercase; letter-spacing:.06em;
+}
+.slots-row {
+    display:flex; gap:12px; align-items:stretch; flex-wrap:wrap;
+    margin-bottom:10px;
+}
+.slot {
+    flex:1; min-width:130px; border-radius:14px;
+    border:2.5px dashed #bdbdbd; background:#fafafa;
+    padding:12px 10px; text-align:center;
+    transition:all .2s; cursor:default;
+}
+.slot .slot-lbl {
+    font-size:0.65rem; font-weight:800; letter-spacing:.05em;
+    text-transform:uppercase; color:#9e9e9e; display:block; margin-bottom:5px;
+}
+.slot .slot-val {
+    font-family:'Amiri','Traditional Arabic',serif;
+    font-size:1.2rem; color:#bdbdbd; font-weight:700;
+    direction:rtl; line-height:1.5;
+}
+.slot.dragover { border-color:#ffc107; background:#fff9c4; transform:scale(1.03); }
+.slot.filled {
+    border-style:solid; border-color:#66bb6a; background:#e8f5e9;
+}
+.slot.filled .slot-val { color:#2e7d32; }
+.slot.filled .slot-lbl { color:#66bb6a; }
+.slot.touch-over { border-color:#ffc107; background:#fff9c4; transform:scale(1.04); }
+
+.ayah-reveal {
+    display:none; direction:rtl; text-align:center;
+    font-family:'Amiri','Traditional Arabic',serif; font-size:1.2rem;
+    color:#33691e; line-height:1.8; background:#f1f8e9;
+    border-radius:12px; padding:8px 14px; margin-top:4px;
+    border:1px solid #c5e1a5;
+}
+.ayah-reveal.show { display:block; animation:revealIn .4s ease; }
+@keyframes revealIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
+
+/* ── SPARKLE ANIMATION ── */
+@keyframes sparkle {
+    0%,100%{box-shadow:0 0 0 0 rgba(255,193,7,0);}
+    40%{box-shadow:0 0 0 8px rgba(255,193,7,.4);}
+    70%{box-shadow:0 0 16px 4px rgba(102,187,106,.5);}
+}
+.sparkle-anim { animation:sparkle .5s ease; }
+
+/* ── FEEDBACK TOAST ── */
+.toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(80px);
+    background:#1b5e20; color:white; padding:10px 22px; border-radius:30px;
+    font-weight:700; font-size:0.9rem; z-index:500; pointer-events:none;
+    transition:transform .3s cubic-bezier(.34,1.56,.64,1), opacity .3s;
+    opacity:0; white-space:nowrap; box-shadow:0 6px 20px rgba(0,0,0,.2);
+}
+.toast.show { transform:translateX(-50%) translateY(0); opacity:1; }
+.toast.wrong { background:#c62828; }
+.toast.success { background:#2e7d32; }
+.toast.info { background:#1565c0; }
+
+/* ── COMPLETION OVERLAY ── */
+.comp-overlay {
+    position:fixed; inset:0; background:rgba(27,94,32,0.88);
+    backdrop-filter:blur(10px); z-index:800;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+    animation:fadeIn .3s ease;
+}
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.comp-card {
+    background:white; border-radius:28px; padding:36px 28px; max-width:360px; width:100%;
+    text-align:center; box-shadow:0 24px 60px rgba(0,0,0,.3);
+    animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn { from{transform:scale(.7);opacity:0} to{transform:scale(1);opacity:1} }
+.comp-em { font-size:3.5rem; display:block; margin-bottom:8px; }
+.comp-title { font-size:1.5rem; font-weight:800; color:#1b5e20; margin:0 0 6px; }
+.comp-sub { color:#555; font-size:0.9rem; margin:0 0 20px; line-height:1.5; }
+.comp-score { font-size:2rem; font-weight:800; color:#f57f17; margin-bottom:20px; }
+.comp-stars { font-size:2rem; letter-spacing:4px; margin-bottom:20px; }
+.comp-actions { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+.comp-btn {
+    padding:11px 22px; border-radius:30px; font-weight:800; font-size:0.9rem;
+    border:none; cursor:pointer; font-family:inherit; transition:all .18s;
+}
+.comp-btn-next { background:linear-gradient(135deg,#66bb6a,#2e7d32); color:white; }
+.comp-btn-retry { background:linear-gradient(135deg,#fff176,#f9a825); color:#3e2723; }
+.comp-btn-hub { background:linear-gradient(135deg,#ce93d8,#7b1fa2); color:white; }
+.comp-btn:hover { transform:translateY(-2px); box-shadow:0 5px 16px rgba(0,0,0,.18); }
+
+/* ── CONFETTI PIECES ── */
+@keyframes confFall {
+    0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+    100%{transform:translateY(100vh) rotate(720deg);opacity:0;}
+}
+
+/* ── PAGE DOTS ── */
+.page-dots { display:flex; justify-content:center; gap:6px; margin:10px 0 16px; flex-wrap:wrap; }
+.pdot {
+    width:10px; height:10px; border-radius:50%;
+    background:#c8e6c9; transition:all .25s; cursor:pointer;
+    border:2px solid transparent;
+}
+.pdot.active { background:#388e3c; transform:scale(1.3); border-color:#1b5e20; }
+.pdot.done { background:#ffc107; }
+
+/* ── PAGE / JUZ JUMP NAV ── */
+.page-nav { display:flex; justify-content:center; align-items:center; gap:10px; margin:10px 0 16px; flex-wrap:wrap; }
+.page-nav-group { display:flex; align-items:center; gap:6px; background:#f1f8e9; border:1.5px solid #c8e6c9; border-radius:30px; padding:5px 10px; }
+.page-nav-group label { font-size:0.72rem; font-weight:700; color:#2e7d32; }
+.page-nav-group input, .page-nav-group select {
+    border:1.5px solid #a5d6a7; border-radius:20px; padding:4px 8px;
+    font-size:0.78rem; font-family:inherit; color:#1b5e20; background:white; width:62px; text-align:center;
+}
+.page-nav-group select { width:auto; }
+.page-nav-go { border:none; border-radius:20px; padding:5px 12px; background:linear-gradient(135deg,#66bb6a,#2e7d32); color:white; font-weight:700; font-size:0.76rem; cursor:pointer; }
+.page-nav-go:hover { filter:brightness(1.08); }
+.page-done-badge { font-size:0.72rem; font-weight:700; color:#f9a825; }
+
+/* ── LOADING OVERLAY ── */
+.load-overlay {
+    position:fixed; inset:0; background:linear-gradient(160deg,#e3f2fd,#e8f5e9,#fff9c4);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:2000; gap:14px; text-align:center; padding:20px;
+}
+.load-spinner {
+    width:54px; height:54px; border-radius:50%;
+    border:5px solid #c8e6c9; border-top-color:#2e7d32;
+    animation:loadSpin 0.9s linear infinite;
+}
+@keyframes loadSpin { to { transform:rotate(360deg); } }
+.load-overlay p { font-weight:700; color:#1b5e20; font-size:0.95rem; }
+.load-overlay span { font-size:0.78rem; color:#558b2f; }
+
+/* ── FLOATING CLONE (touch drag) ── */
+#touchClone {
+    position:fixed; z-index:9999; pointer-events:none;
+    opacity:.85; transform:scale(1.12); transition:none;
+}
+
+@media(max-width:500px){
+    .slots-row { gap:8px; }
+    .slot { min-width:120px; }
+    .drag-word { font-size:1.05rem; padding:8px 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="load-overlay" id="loadOverlay">
+    <div class="load-spinner"></div>
+    <p>📖 Loading the Holy Quran…</p>
+    <span id="loadStatus">Fetching pages &amp; verses</span>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+    <a href="../index.html" class="hdr-back">← Back</a>
+    <div class="hdr-title">📖 Quran Memory Match</div>
+    <div class="hdr-player" id="playerBadge" style="display:none"></div>
+</div>
+
+<!-- INFO BAR -->
+<div class="info-bar">
+    <div class="page-label" id="pageLabel">📄 Page 1 of 5</div>
+    <div class="score-badge">⭐ <span id="scoreDisplay">0</span> pts</div>
+    <div class="nav-btns">
+        <button class="nav-btn btn-reset" id="resetBtn">🔄 Reset</button>
+        <button class="nav-btn btn-reveal" id="revealBtn">💡 Hint</button>
+        <button class="nav-btn" id="prevBtn" disabled>◀ Prev</button>
+        <button class="nav-btn" id="nextBtn">Next ▶</button>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+    <div class="surah-name" id="surahName">🕌 Al-Fatiha</div>
+    <div class="page-nav">
+        <div class="page-nav-group">
+            <label for="jumpPageInput">📄 Page</label>
+            <input type="number" id="jumpPageInput" min="1" max="604" value="1">
+            <button class="page-nav-go" id="jumpPageBtn">Go</button>
+        </div>
+        <div class="page-nav-group">
+            <label for="jumpJuzSelect">📚 Juz</label>
+            <select id="jumpJuzSelect"></select>
+        </div>
+        <span class="page-done-badge" id="pageDoneBadge" style="display:none;">✅ Completed</span>
+    </div>
+
+    <!-- WORD BANK -->
+    <div class="bank-wrap">
+        <div class="bank-title">✋ Drag & Drop the Words into the Correct Box Below</div>
+        <div class="words-grid" id="wordsGrid"></div>
+    </div>
+
+    <!-- AYAH CARDS -->
+    <div id="ayahCards"></div>
+</div>
+
+<!-- FEEDBACK TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- COMPLETION OVERLAY (hidden by default) -->
+<div class="comp-overlay" id="compOverlay" style="display:none">
+    <div class="comp-card">
+        <span class="comp-em" id="compEm">🌟</span>
+        <h2 class="comp-title" id="compTitle">Page Complete!</h2>
+        <p class="comp-sub" id="compSub">You matched all the words correctly!</p>
+        <div class="comp-stars" id="compStars">⭐⭐⭐</div>
+        <div class="comp-score" id="compScore">+50 pts</div>
+        <div class="comp-actions">
+            <button class="comp-btn comp-btn-retry" id="compRetry">🔄 Try Again</button>
+            <button class="comp-btn comp-btn-next" id="compNext">Next Page ▶</button>
+            <button class="comp-btn comp-btn-hub" onclick="window.location.href='../index.html'">🏠 Hub</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ── QURAN DATA: built dynamically from real data files ─────────────
+// al_quran_pages.json   -> per-page verse_count (+ chapter_id, part_id) for all 604 pages
+// al_quran_verse_by_verse.json -> full ayah text per surah, used to resolve verses
+let PAGES_DATA = {};
+let PAGE_IDS = [];
+let JUZ_FIRST_PAGE = {}; // juz number (1-30) -> first page id in that juz
+
+async function buildPagesData(onStatus){
+    if (onStatus) onStatus('Fetching pages & verses…');
+    const [pagesRes, versesRes] = await Promise.all([
+        fetch('../data/books/al_quran_pages.json'),
+        fetch('../data/books/al_quran_verse_by_verse.json')
+    ]);
+    const pagesDef  = await pagesRes.json();   // [{id, verse_count, chapter_id, part_id, ...}, ...]
+    const versesObj = await versesRes.json();  // { "سورة X - سورة N - عدد آياتها C": [ {verse_number, arabic_text, ...} ] }
+
+    if (onStatus) onStatus('Calculating ayahs for 604 pages…');
+
+    const surahKeys   = Object.keys(versesObj);                 // ordered surah 1..114
+    const surahVerses = surahKeys.map(k => versesObj[k]);        // verse array per surah, index = surah-1
+    const surahNames  = surahKeys.map(k => {
+        const m = k.match(/^(.*?)\s*-\s*سورة/);
+        return m ? m[1].trim() : k;
+    });
+    // Some surahs' verse arrays are missing trailing ayahs (data gaps, e.g. 55 & 96).
+    // We must advance the cursor by the *declared* count so every later page still
+    // lines up correctly with al_quran_pages.json — missing ayahs are simply skipped.
+    const surahDeclaredCounts = surahKeys.map((k, i) => {
+        const m = k.match(/آياتها\s*(\d+)/);
+        return m ? parseInt(m[1], 10) : surahVerses[i].length;
+    });
+
+    let curChapter = 1; // 1-based chapter cursor
+    let curVerse   = 1; // 1-based next verse to consume within curChapter
+
+    pagesDef
+        .slice()
+        .sort((a, b) => a.id - b.id)
+        .forEach(pg => {
+            let remaining = pg.verse_count;
+            const ayahTexts = [];
+            const positions = []; // {chapter, verse}
+            const chaptersOnPage = new Set();
+
+            while (remaining > 0) {
+                const versesArr = surahVerses[curChapter - 1] || [];
+                const totalInChapter = surahDeclaredCounts[curChapter - 1] || versesArr.length;
+                const availableInChapter = totalInChapter - curVerse + 1;
+                const take = Math.min(remaining, Math.max(availableInChapter, 0));
+                for (let i = 0; i < take; i++) {
+                    const v = versesArr[curVerse - 1 + i];
+                    if (v) {
+                        ayahTexts.push(v.arabic_text);
+                        positions.push({ chapter: curChapter, verse: curVerse + i });
+                    }
+                }
+                chaptersOnPage.add(curChapter);
+                remaining -= take;
+                curVerse += take;
+                if (curVerse > totalInChapter) {
+                    curChapter += 1;
+                    curVerse = 1;
+                }
+                if (take === 0) break; // safety: avoid infinite loop on malformed data
+            }
+
+            // Track first page of each Juz for quick-jump navigation
+            if (pg.part_id && JUZ_FIRST_PAGE[pg.part_id] === undefined) {
+                JUZ_FIRST_PAGE[pg.part_id] = pg.id;
+            }
+
+            // Build a friendly surah label from the real chapter names touched
+            let label;
+            if (positions.length) {
+                const startPos = positions[0];
+                const endPos   = positions[positions.length - 1];
+                if (chaptersOnPage.size === 1) {
+                    const name = surahNames[startPos.chapter - 1];
+                    const chapterLen = surahDeclaredCounts[startPos.chapter - 1];
+                    if (startPos.verse === 1 && endPos.verse === chapterLen) {
+                        label = `🕌 ${name}`;
+                    } else if (startPos.verse === endPos.verse) {
+                        label = `📖 ${name} — Ayah ${startPos.verse}`;
+                    } else {
+                        label = `📖 ${name} — Ayahs ${startPos.verse}–${endPos.verse}`;
+                    }
+                } else {
+                    const names = [...chaptersOnPage].map(c => surahNames[c - 1]);
+                    label = `🌙 ${names.join(' + ')}`;
+                }
+            } else {
+                label = `📖 Page ${pg.id}`;
+            }
+
+            PAGES_DATA[pg.id] = { surah: label, ayahs: ayahTexts };
+        });
+
+    PAGE_IDS = Object.keys(PAGES_DATA).map(Number).sort((a, b) => a - b);
+}
+
+let currentPageIdx = 0;
+let slotsStatus = [];
+let pointsEarned = 0;
+let totalScore = 0;
+let toastTimer = null;
+
+// ── ACTIVE PLAYER ─────────────────────────────────────────────────
+const _activePlayer = (()=>{
+    try{
+        const a=localStorage.getItem('ilh_active_user');
+        const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);
+        return u?{name:(u.emoji||'')+' '+u.name, id:a}:null;
+    }catch{return null;}
+})();
+
+if(_activePlayer){
+    const el=document.getElementById('playerBadge');
+    el.textContent=_activePlayer.name; el.style.display='';
+}
+
+// ── HELPER: first & last word ─────────────────────────────────────
+function firstLast(text){
+    const w = text.trim().split(/\s+/).filter(Boolean);
+    return { first:w[0]||'', last:w[w.length-1]||'' };
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────
+function toast(msg, type='success'){
+    const el=document.getElementById('toast');
+    clearTimeout(toastTimer);
+    el.textContent=msg;
+    el.className='toast '+type+' show';
+    toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ── CONFETTI ─────────────────────────────────────────────────────
+function spawnConfetti(count=24){
+    const emojis=['⭐','🌟','✨','🎉','🎊','💛','💚','💙','🌙','🏆'];
+    for(let i=0;i<count;i++){
+        const e=document.createElement('div');
+        e.style.cssText=`position:fixed;top:-30px;left:${5+Math.random()*90}%;font-size:${1.1+Math.random()*.8}rem;`
+            +`pointer-events:none;z-index:999;animation:confFall ${1.4+Math.random()*1.8}s ${Math.random()*.6}s linear forwards;`;
+        e.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+        document.body.appendChild(e);
+        e.addEventListener('animationend',()=>e.remove());
+    }
+}
+
+// ── PAGE DOTS ─────────────────────────────────────────────────────
+function renderDots(){
+    const pageId=PAGE_IDS[currentPageIdx];
+    const completed=JSON.parse(sessionStorage.getItem('pm_done')||'[]');
+    const jumpInput=document.getElementById('jumpPageInput');
+    if(jumpInput) jumpInput.value=pageId;
+    const badge=document.getElementById('pageDoneBadge');
+    if(badge) badge.style.display=completed.includes(pageId)?'inline':'none';
+    const juzSelect=document.getElementById('jumpJuzSelect');
+    if(juzSelect){
+        const juzNum=Object.keys(JUZ_FIRST_PAGE).map(Number).sort((a,b)=>a-b)
+            .filter(j=>JUZ_FIRST_PAGE[j]<=pageId).pop();
+        if(juzNum) juzSelect.value=String(juzNum);
+    }
+}
+
+function populateJuzSelect(){
+    const sel=document.getElementById('jumpJuzSelect');
+    if(!sel) return;
+    sel.innerHTML='';
+    Object.keys(JUZ_FIRST_PAGE).map(Number).sort((a,b)=>a-b).forEach(juz=>{
+        const opt=document.createElement('option');
+        opt.value=String(juz);
+        opt.textContent=`Juz ${juz}`;
+        sel.appendChild(opt);
+    });
+}
+
+function jumpToPage(pageId){
+    const idx=PAGE_IDS.indexOf(pageId);
+    if(idx===-1){ toast(`⚠️ Page must be between 1 and ${PAGE_IDS.length}`,'info'); return; }
+    currentPageIdx=idx;
+    loadCurrentPage();
+}
+
+// ── LOAD PAGE ────────────────────────────────────────────────────
+function loadCurrentPage(){
+    const pageId=PAGE_IDS[currentPageIdx];
+    const data=PAGES_DATA[pageId];
+    pointsEarned=0;
+    slotsStatus=[];
+
+    document.getElementById('surahName').textContent=data.surah;
+    document.getElementById('pageLabel').textContent=`📄 Page ${currentPageIdx+1} of ${PAGE_IDS.length}`;
+    document.getElementById('prevBtn').disabled=currentPageIdx===0;
+    document.getElementById('nextBtn').disabled=currentPageIdx===PAGE_IDS.length-1;
+    document.getElementById('scoreDisplay').textContent=totalScore;
+    document.getElementById('compOverlay').style.display='none';
+
+    // Build slots status
+    data.ayahs.forEach((ayah,idx)=>{
+        const {first,last}=firstLast(ayah);
+        slotsStatus.push({idx,type:'first',filled:false,word:first,ayah});
+        if(first!==last) slotsStatus.push({idx,type:'last',filled:false,word:last,ayah});
+        else slotsStatus.push({idx,type:'last',filled:false,word:last,ayah,sameAsFirst:true});
+    });
+
+    renderDots();
+    renderCards();
+    renderBank();
+}
+
+// ── RENDER AYAH CARDS ─────────────────────────────────────────────
+function renderCards(){
+    const wrap=document.getElementById('ayahCards');
+    wrap.innerHTML='';
+    const pageId=PAGE_IDS[currentPageIdx];
+    const ayahs=PAGES_DATA[pageId].ayahs;
+
+    ayahs.forEach((_,idx)=>{
+        const fs=slotsStatus.find(s=>s.idx===idx&&s.type==='first');
+        const ls=slotsStatus.find(s=>s.idx===idx&&s.type==='last');
+        const complete=fs.filled&&ls.filled;
+
+        const card=document.createElement('div');
+        card.className='ayah-card'+(complete?' complete':'');
+        card.id='card-'+idx;
+
+        card.innerHTML=`<div class="ayah-num">🌿 Ayah ${idx+1}</div>
+        <div class="slots-row">
+            ${makeSlot(idx,'first',fs)}
+            ${makeSlot(idx,'last',ls)}
+        </div>
+        <div class="ayah-reveal${complete?' show':''}" id="reveal-${idx}" dir="rtl">${ayahs[idx]}</div>`;
+
+        // Drop events
+        card.querySelectorAll('.slot').forEach(slotEl=>{
+            slotEl.addEventListener('dragover',e=>{
+                e.preventDefault();
+                slotEl.classList.add('dragover');
+            });
+            slotEl.addEventListener('dragleave',()=>slotEl.classList.remove('dragover'));
+            slotEl.addEventListener('drop',e=>{
+                e.preventDefault();
+                slotEl.classList.remove('dragover');
+                handleDrop(slotEl, e.dataTransfer.getData('text/plain'));
+            });
+        });
+
+        wrap.appendChild(card);
+    });
+}
+
+function makeSlot(idx, type, slot){
+    return `<div class="slot${slot.filled?' filled':''}" data-idx="${idx}" data-type="${type}">
+        <span class="slot-lbl">${type==='first'?'🟢 First Word':'🔴 Last Word'}</span>
+        <div class="slot-val">${slot.filled?slot.word:'_ _ _'}</div>
+    </div>`;
+}
+
+// ── RENDER WORD BANK ──────────────────────────────────────────────
+function renderBank(){
+    const grid=document.getElementById('wordsGrid');
+    grid.innerHTML='';
+    const unfilled=slotsStatus.filter(s=>!s.filled);
+    if(!unfilled.length){
+        grid.innerHTML='<div class="bank-empty">🎉 All words placed! Amazing job!</div>';
+        return;
+    }
+    // Shuffle
+    const items=[...unfilled].sort(()=>Math.random()-.5);
+    items.forEach(slot=>{
+        const el=document.createElement('div');
+        el.className='drag-word';
+        el.textContent=slot.word;
+        el.draggable=true;
+        el.dataset.idx=slot.idx;
+        el.dataset.type=slot.type;
+        el.dataset.word=slot.word;
+        el.addEventListener('dragstart',e=>{
+            e.dataTransfer.setData('text/plain',JSON.stringify({idx:slot.idx,type:slot.type,word:slot.word}));
+        });
+        el.addEventListener('touchstart',handleTouchStart,{passive:false});
+        el.addEventListener('touchmove',handleTouchMove,{passive:false});
+        el.addEventListener('touchend',handleTouchEnd,{passive:false});
+        grid.appendChild(el);
+    });
+}
+
+// ── DROP HANDLER ──────────────────────────────────────────────────
+function handleDrop(slotEl, rawData){
+    if(!rawData) return;
+    let info;
+    try{ info=JSON.parse(rawData); }catch{ return; }
+    const targetIdx=parseInt(slotEl.dataset.idx);
+    const targetType=slotEl.dataset.type;
+    const slot=slotsStatus.find(s=>s.idx===targetIdx&&s.type===targetType);
+    if(!slot||slot.filled){ toast('⚠️ Already filled!','info'); return; }
+
+    if(info.word===slot.word){
+        slot.filled=true;
+        pointsEarned+=5; totalScore+=5;
+        document.getElementById('scoreDisplay').textContent=totalScore;
+        toast('✅ Correct! +5 pts','success');
+        renderCards();
+        renderBank();
+        // sparkle
+        const newSlot=document.querySelector(`.slot[data-idx="${targetIdx}"][data-type="${targetType}"]`);
+        if(newSlot){ newSlot.classList.add('sparkle-anim'); setTimeout(()=>newSlot.classList.remove('sparkle-anim'),500); }
+        // check ayah complete
+        const fs=slotsStatus.find(s=>s.idx===targetIdx&&s.type==='first');
+        const ls=slotsStatus.find(s=>s.idx===targetIdx&&s.type==='last');
+        if(fs.filled&&ls.filled){
+            document.getElementById('reveal-'+targetIdx)?.classList.add('show');
+            document.getElementById('card-'+targetIdx)?.classList.add('complete');
+        }
+        checkPageComplete();
+    } else {
+        toast('❌ Wrong! Try again','wrong');
+        const srcEl=document.querySelector(`.drag-word[data-idx="${info.idx}"][data-type="${info.type}"]`);
+        if(srcEl){ srcEl.style.animation='none'; void srcEl.offsetWidth; srcEl.style.animation=''; }
+    }
+}
+
+// ── CHECK PAGE COMPLETE ───────────────────────────────────────────
+function checkPageComplete(){
+    if(!slotsStatus.every(s=>s.filled)) return;
+    const pageId=PAGE_IDS[currentPageIdx];
+    const done=JSON.parse(sessionStorage.getItem('pm_done')||'[]');
+    if(!done.includes(pageId)){ done.push(pageId); sessionStorage.setItem('pm_done',JSON.stringify(done)); }
+
+    // Save to global leaderboard
+    try{
+        const gl=JSON.parse(localStorage.getItem('ilh_scores')||'[]');
+        const player=_activePlayer?_activePlayer.name:'Player';
+        gl.push({game:'📖 Quran Pages',player,score:pointsEarned,extra:`Page ${pageId}`,date:new Date().toLocaleDateString()});
+        gl.sort((a,b)=>b.score-a.score);
+        localStorage.setItem('ilh_scores',JSON.stringify(gl.slice(0,100)));
+    }catch{}
+
+    spawnConfetti(30);
+    renderDots();
+
+    const errors=0; // simplified — no error tracking in this version
+    const stars=pointsEarned>=slotsStatus.length*5?'⭐⭐⭐':pointsEarned>=(slotsStatus.length*5*.6)?'⭐⭐':'⭐';
+    document.getElementById('compEm').textContent='🌟';
+    document.getElementById('compTitle').textContent='Page Complete!';
+    document.getElementById('compSub').textContent=PAGES_DATA[pageId].surah+' — Mastered!';
+    document.getElementById('compStars').textContent=stars;
+    document.getElementById('compScore').textContent='+'+pointsEarned+' pts · Total: '+totalScore;
+    document.getElementById('compOverlay').style.display='flex';
+
+    const isLast=currentPageIdx===PAGE_IDS.length-1;
+    document.getElementById('compNext').textContent=isLast?'🏁 All Done!':'Next Page ▶';
+    document.getElementById('compNext').disabled=isLast;
+}
+
+// ── TOUCH DRAG ────────────────────────────────────────────────────
+let touchEl=null,touchClone=null,touchInfo=null;
+function handleTouchStart(e){
+    e.preventDefault();
+    touchEl=e.currentTarget;
+    touchInfo={idx:parseInt(touchEl.dataset.idx),type:touchEl.dataset.type,word:touchEl.dataset.word};
+    const t=e.touches[0];
+    const r=touchEl.getBoundingClientRect();
+    touchClone=touchEl.cloneNode(true);
+    touchClone.id='touchClone';
+    touchClone.style.width=r.width+'px';
+    touchClone.style.left=(t.clientX-r.width/2)+'px';
+    touchClone.style.top=(t.clientY-r.height/2)+'px';
+    document.body.appendChild(touchClone);
+    touchEl.style.opacity='0.3';
+}
+function handleTouchMove(e){
+    e.preventDefault();
+    if(!touchClone)return;
+    const t=e.touches[0];
+    touchClone.style.left=(t.clientX-touchClone.offsetWidth/2)+'px';
+    touchClone.style.top=(t.clientY-touchClone.offsetHeight/2)+'px';
+    document.querySelectorAll('.slot').forEach(s=>s.classList.remove('touch-over'));
+    const el=document.elementFromPoint(t.clientX,t.clientY);
+    el?.closest('.slot:not(.filled)')?.classList.add('touch-over');
+}
+function handleTouchEnd(e){
+    e.preventDefault();
+    if(touchClone){touchClone.remove();touchClone=null;}
+    if(touchEl){touchEl.style.opacity='';}
+    document.querySelectorAll('.slot').forEach(s=>s.classList.remove('touch-over'));
+    if(!touchInfo)return;
+    const t=e.changedTouches[0];
+    const el=document.elementFromPoint(t.clientX,t.clientY);
+    const slotEl=el?.closest('.slot');
+    if(slotEl) handleDrop(slotEl,JSON.stringify(touchInfo));
+    touchEl=null;touchInfo=null;
+}
+
+// ── REVEAL ALL ────────────────────────────────────────────────────
+function revealAll(){
+    document.querySelectorAll('.ayah-reveal').forEach(el=>el.classList.add('show'));
+    toast('💡 All ayahs shown — study them!','info');
+}
+
+// ── BUTTONS ───────────────────────────────────────────────────────
+document.getElementById('prevBtn').onclick=()=>{ if(currentPageIdx>0){ currentPageIdx--; loadCurrentPage(); } };
+document.getElementById('nextBtn').onclick=()=>{ if(currentPageIdx<PAGE_IDS.length-1){ currentPageIdx++; loadCurrentPage(); } };
+document.getElementById('resetBtn').onclick=()=>{ loadCurrentPage(); toast('🔄 Page reset!','info'); };
+document.getElementById('revealBtn').onclick=revealAll;
+document.getElementById('compRetry').onclick=()=>{ document.getElementById('compOverlay').style.display='none'; loadCurrentPage(); };
+document.getElementById('compNext').onclick=()=>{
+    if(currentPageIdx<PAGE_IDS.length-1){ currentPageIdx++; loadCurrentPage(); }
+};
+document.getElementById('jumpPageBtn').onclick=()=>{
+    const val=parseInt(document.getElementById('jumpPageInput').value,10);
+    if(!isNaN(val)) jumpToPage(val);
+};
+document.getElementById('jumpPageInput').addEventListener('keydown',e=>{
+    if(e.key==='Enter') document.getElementById('jumpPageBtn').click();
+});
+document.getElementById('jumpJuzSelect').onchange=e=>{
+    const juz=parseInt(e.target.value,10);
+    if(JUZ_FIRST_PAGE[juz]!==undefined) jumpToPage(JUZ_FIRST_PAGE[juz]);
+};
+
+// ── START ──────────────────────────────────────────────────────────
+(async function init(){
+    const statusEl=document.getElementById('loadStatus');
+    try{
+        await buildPagesData(msg=>{ if(statusEl) statusEl.textContent=msg; });
+        populateJuzSelect();
+        const jumpInput=document.getElementById('jumpPageInput');
+        if(jumpInput) jumpInput.max=String(PAGE_IDS.length);
+        loadCurrentPage();
+        document.getElementById('loadOverlay').style.display='none';
+    }catch(err){
+        if(statusEl) statusEl.textContent='⚠️ Could not load Quran data. Please check your connection and reload.';
+        console.error('Failed to build pages data:', err);
+    }
+})();
+</script>
+</body>
+</html>

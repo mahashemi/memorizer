@@ -216,3 +216,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ════════════════════════════════════════════════════════════════
+# Project-specific (Memorizer app)
+# ════════════════════════════════════════════════════════════════
+
+# Dev tooling / installers — not part of the deployed site
+*.exe
+*.docx
+.vscode/
+backlog/
+input/
+output/
+logs/
+
+# Pre-recorded recitation/narration audio — too large for GitHub (10GB+).
+# The app gracefully falls back to browser text-to-speech when these are
+# missing, so the site works fine without them. Host separately later
+# (e.g. a CDN) if real recorded audio is wanted in production.
+data/audio/

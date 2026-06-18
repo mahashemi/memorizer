@@ -1,0 +1,42 @@
+[
+  {
+    "id": "al_quran_verse_by_verse",
+    "name": "Al-Quran — Verse by Verse",
+    "type": "chapters",
+    "file": "al_quran_verse_by_verse.json",
+    "audio": "al_quran_verse_by_verse",
+    "audioExt": { "arabic": "mp3", "urdu": "wav", "persian": "wav" },
+    "icon": "📖",
+    "description": "Full Quran · 114 Chapters · Arabic audio + 3 translations"
+  },
+  {
+    "id": "majalis_clips",
+    "name": "Majalises — Clips",
+    "type": "chapters",
+    "file": "majalis_clips.json",
+    "audio": "majalis_clips",
+    "audioExt": { "arabic": "wav", "urdu": "wav", "persian": "wav" },
+    "icon": "🎙️",
+    "description": "Majalis audio clips with multilingual text"
+  },
+  {
+    "id": "seeker_of_solace",
+    "name": "Seeker of Solace",
+    "type": "chapters",
+    "file": "seeker_of_solace.json",
+    "audio": "seeker_of_solace",
+    "audioExt": { "arabic": "wav", "urdu": "wav", "persian": "wav" },
+    "icon": "📚",
+    "description": "Islamic reflections and guidance"
+  },
+  {
+    "id": "all_words",
+    "name": "Quranic Words",
+    "type": "vocabulary",
+    "file": "all_words.json",
+    "audio": null,
+    "audioExt": {},
+    "icon": "🔤",
+    "description": "2798 common Quranic words with translations"
+  }
+]

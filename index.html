@@ -1,0 +1,2993 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Learning Hub — Learn Quran Through Play</title>
+    <meta name="description" content="16 free Islamic educational games to help memorise Quran, Arabic letters and Ahlul Bayt — all progress saved on your device.">
+    <meta property="og:title" content="Islamic Learning Hub">
+    <meta property="og:description" content="16 free games: Quran memorisation, Arabic letters, flashcards & more. Play on any device.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#1c3a2e">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🕌</text></svg>">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/icon.svg">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ILH">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=Baloo+2:wght@400;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #f7f3ec; --parchment: #ede7d8;
+            --gold: #b8973b; --gold-light: #d4af5a; --gold-pale: #f5ecd6;
+            --forest: #1c3a2e; --forest-mid: #2d5c45;
+            --ink: #1a1612; --muted: #8a7d6b;
+            --border: #d8ccba; --white: #fffefb;
+            --red: #b03a2e; --amber: #c27b2a;
+            --shadow-sm: 0 2px 8px rgba(26,22,18,0.08);
+            --shadow-md: 0 8px 24px rgba(26,22,18,0.12);
+            --shadow-lg: 0 20px 48px rgba(26,22,18,0.18);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream); color: var(--ink); min-height: 100vh;
+            background-image:
+                radial-gradient(ellipse at 15% 10%, rgba(184,151,59,0.07) 0%, transparent 55%),
+                radial-gradient(ellipse at 85% 90%, rgba(28,58,46,0.07) 0%, transparent 55%);
+        }
+
+        /* ══ SHARED: HERO ══ */
+        .hero {
+            background: linear-gradient(160deg,#e8f5e9 0%,#e3f2fd 50%,#fff9c4 100%);
+            padding: 36px 40px 30px; position: relative; overflow: hidden;
+            border-bottom: 3px solid rgba(249,201,64,0.4);
+        }
+        .hero::before {
+            content: 'القرآن'; font-family: 'Amiri', serif; font-size: 10rem;
+            color: rgba(28,58,46,0.04); position: absolute; right: 40px; top: -12px;
+            line-height: 1; direction: rtl; pointer-events: none; user-select: none;
+        }
+        .hero-inner { max-width: 980px; margin: 0 auto; position: relative; display: flex; align-items: center; gap: 16px; }
+        .hero-icon { width: 52px; height: 52px; flex-shrink: 0; background: linear-gradient(135deg,#fff9c4,#f9c940); border: 2px solid rgba(184,151,59,0.5); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; box-shadow: 0 3px 12px rgba(184,151,59,0.25); }
+        .hero-text .arabic { font-family: 'Amiri', serif; font-size: 1.4rem; color: var(--forest); direction: rtl; display: block; line-height: 1.2; }
+        .hero-text .title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--forest); line-height: 1.2; }
+        .hero-text .sub { font-size: 0.8rem; color: var(--muted); margin-top: 3px; }
+        .hero-right { margin-left: auto; }
+
+        /* ══ SHARED: CONTENT ══ */
+        .content { max-width: 980px; margin: 0 auto; padding: 28px 40px 52px; }
+        .section { margin-bottom: 28px; }
+        .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid var(--parchment); position: relative; }
+        .section-header::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 48px; height: 2px; background: linear-gradient(90deg, var(--gold), #66bb6a, transparent); border-radius: 2px; }
+        .section-title { font-family: 'Baloo 2', 'Playfair Display', serif; font-size: 1.05rem; font-weight: 800; color: var(--forest); letter-spacing: -0.01em; }
+        .section-count { margin-left: auto; font-size: 0.68rem; color: var(--muted); background: var(--parchment); border-radius: 20px; padding: 3px 10px; font-weight: 600; }
+
+        /* ══ SHARED: CARDS ══ */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+        .app-card {
+            background: var(--white); border: 1px solid var(--border); border-radius: 16px;
+            padding: 16px 15px 13px; display: flex; flex-direction: column; gap: 10px;
+            text-decoration: none; color: inherit; transition: all 0.2s; position: relative; overflow: hidden;
+        }
+        .app-card::after {
+            content: 'Play →'; position: absolute; bottom: 13px; right: 14px;
+            font-size: 0.7rem; font-weight: 700; color: var(--forest-mid);
+            background: var(--gold-pale); border: 1px solid #e0ce80;
+            border-radius: 20px; padding: 3px 10px;
+            opacity: 0; transform: translateY(4px); transition: all 0.18s;
+            pointer-events: none;
+        }
+        .app-card:hover { border-color: var(--gold); box-shadow: var(--shadow-md); transform: translateY(-3px); }
+        @keyframes surprisePulse { 0%,100%{box-shadow:0 0 0 0 rgba(171,71,188,0.5);} 50%{box-shadow:0 0 0 10px rgba(171,71,188,0.15);} }
+        .app-card.surprise-pick { border-color: #ab47bc; animation: surprisePulse 0.65s ease 2; transform: translateY(-3px) scale(1.03); }
+        .app-card:hover::after { opacity: 1; transform: translateY(0); background: var(--gold); color: white; border-color: var(--gold); }
+        .app-card:hover .open-btn { opacity: 0; }
+        .card-top { display: flex; align-items: flex-start; gap: 11px; }
+        .card-icon { font-size: 1.7rem; flex-shrink: 0; width: 46px; height: 46px; background: var(--gold-pale); border-radius: 13px; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; border: 1px solid rgba(0,0,0,0.06); }
+        .app-card:hover .card-icon { transform: scale(1.12) rotate(-4deg); }
+        /* Colorful icon backgrounds — 6-color rotation per section */
+        .app-card:nth-child(6n+1) .card-icon { background: linear-gradient(135deg,#fff9c4,#ffee58); }
+        .app-card:nth-child(6n+2) .card-icon { background: linear-gradient(135deg,#e8f5e9,#a5d6a7); }
+        .app-card:nth-child(6n+3) .card-icon { background: linear-gradient(135deg,#e3f2fd,#90caf9); }
+        .app-card:nth-child(6n+4) .card-icon { background: linear-gradient(135deg,#fce4ec,#f48fb1); }
+        .app-card:nth-child(6n+5) .card-icon { background: linear-gradient(135deg,#f3e5f5,#ce93d8); }
+        .app-card:nth-child(6n+6) .card-icon { background: linear-gradient(135deg,#fff3e0,#ffcc80); }
+        .card-name { font-family: 'Playfair Display', serif; font-size: 0.9rem; font-weight: 600; color: var(--ink); line-height: 1.3; margin-bottom: 3px; }
+        .card-desc { font-size: 0.71rem; color: var(--muted); line-height: 1.5; }
+        .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; gap: 6px; }
+        .card-progress-wrap { margin-top: 6px; }
+        .card-prog-bar { height: 3px; background: var(--parchment); border-radius: 2px; overflow: hidden; }
+        .card-prog-fill { height: 100%; background: linear-gradient(90deg, var(--forest-mid), var(--gold)); border-radius: 2px; transition: width 0.5s; }
+        .card-prog-label { font-size: 0.65rem; color: var(--muted); margin-top: 3px; }
+        .cat-badge { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; padding: 2px 8px; border-radius: 20px; white-space: nowrap; }
+        .cat-memorizer { background: #e6f2ec; color: #1e6840; }
+        .cat-flashcard  { background: #fff3d6; color: #8a5a00; }
+        .cat-memory     { background: #e8eaf6; color: #3949ab; }
+        .cat-word       { background: #fce4ec; color: #c62828; }
+        .cat-pattern    { background: #f3e5f5; color: #6a1b9a; }
+        .open-btn { font-size: 0.7rem; font-weight: 600; color: var(--forest-mid); background: var(--gold-pale); border: 1px solid #e0ce80; border-radius: 20px; padding: 3px 10px; transition: all 0.18s; text-decoration: none; white-space: nowrap; }
+        .open-btn:hover { background: var(--gold); color: white; border-color: var(--gold); }
+
+        /* ── DIFFICULTY & AGE BADGES ── */
+        .diff-badge { font-size: 0.58rem; font-weight: 800; padding: 2px 7px; border-radius: 20px; white-space: nowrap; letter-spacing:0.03em; }
+        .diff-easy   { background:#d4edda; color:#155724; }
+        .diff-medium { background:#fff3cd; color:#856404; }
+        .diff-hard   { background:#fde0dc; color:#9c1c0f; }
+        .age-badge   { font-size:0.58rem; font-weight:700; padding:2px 7px; border-radius:20px; background:#e8f4fd; color:#0c5460; white-space:nowrap; }
+
+        /* ── CHILDREN'S SECTION CALLOUT ── */
+        .kids-callout {
+            background: linear-gradient(135deg,#e8f5e9,#e3f2fd,#fff9c4);
+            border: 2px solid #81c784; border-radius: 16px;
+            padding: 16px 20px; margin-bottom: 16px;
+            display: flex; align-items: center; gap: 14px;
+            font-size: 0.84rem; color: #2e7d32; font-weight: 600;
+            box-shadow: 0 3px 14px rgba(129,199,132,0.2);
+        }
+        .kids-callout-em { font-size: 2.4rem; flex-shrink: 0; animation: lhFloat 3.5s ease-in-out infinite; --dur:3.5s; }
+        .kids-callout-text strong { display:block; font-size:0.95rem; font-weight:800; margin-bottom:3px; font-family:'Baloo 2',sans-serif; }
+
+        /* ── APP CARD: age strip on hover ── */
+        .card-badges { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:4px; }
+
+        /* ══ SHARED: FOOTER ══ */
+        .footer { background: var(--forest); color: rgba(255,255,255,0.3); text-align: center; padding: 18px 40px; font-size: 0.73rem; line-height: 1.9; }
+        .footer .f-arabic { font-family: 'Amiri', serif; font-size: 1rem; color: var(--gold-light); direction: rtl; display: block; margin-bottom: 4px; }
+
+        /* ══ SCREEN: LOGIN ══ */
+        #screenLogin { min-height: 100vh; display: flex; flex-direction: column; }
+        .login-hero { background: linear-gradient(160deg,#e8f5e9 0%,#e3f2fd 45%,#fff9c4 80%,#fce4ec 100%); padding: 52px 40px 46px; text-align: center; position: relative; overflow: hidden; border-bottom: 3px solid rgba(249,201,64,0.4); }
+        .login-hero::before { content: 'بِسْمِ اللّٰهِ'; font-family: 'Amiri', serif; font-size: 8rem; color: rgba(28,58,46,0.05); position: absolute; left: 50%; top: -10px; transform: translateX(-50%); line-height: 1; direction: rtl; pointer-events: none; user-select: none; white-space: nowrap; }
+        .login-hero .arabic { font-family: 'Amiri', serif; font-size: 2.2rem; color: var(--forest); direction: rtl; display: block; line-height: 1.3; margin-bottom: 10px; }
+        .login-hero .brand { font-family: 'Playfair Display', serif; font-size: 2.1rem; font-weight: 700; color: var(--forest); }
+        .login-hero .tagline { font-size: 0.86rem; color: var(--muted); margin-top: 8px; }
+        @keyframes lhFloat { 0%,100%{transform:translateY(0) rotate(-5deg);} 50%{transform:translateY(-14px) rotate(5deg);} }
+        .lh-float { position:absolute; pointer-events:none; user-select:none; opacity:0.65; animation:lhFloat var(--dur,4s) ease-in-out infinite; }
+
+        .login-body { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+        .login-box { background: var(--white); border-radius: 26px; padding: 32px 36px; box-shadow: var(--shadow-lg); width: 100%; max-width: 520px; border: 2px solid rgba(249,201,64,0.3); }
+        .login-box h2 { font-family: 'Baloo 2', 'Playfair Display', serif; font-size: 1.4rem; font-weight: 800; color: var(--forest); margin-bottom: 6px; }
+        .login-box .login-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 22px; }
+
+        /* User picker grid */
+        .user-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .user-card { background: var(--cream); border: 2px solid var(--border); border-radius: 18px; padding: 18px 10px 12px; text-align: center; cursor: pointer; transition: all 0.18s; position: relative; }
+        .user-card:nth-child(6n+1) { background: linear-gradient(160deg,#fff9c4,#fff3c4); }
+        .user-card:nth-child(6n+2) { background: linear-gradient(160deg,#e8f5e9,#dcf0dd); }
+        .user-card:nth-child(6n+3) { background: linear-gradient(160deg,#e3f2fd,#d6ebfb); }
+        .user-card:nth-child(6n+4) { background: linear-gradient(160deg,#fce4ec,#fbd9e4); }
+        .user-card:nth-child(6n+5) { background: linear-gradient(160deg,#f3e5f5,#ecd9f0); }
+        .user-card:nth-child(6n+6) { background: linear-gradient(160deg,#fff3e0,#ffe9c8); }
+        .user-card:hover { border-color: var(--gold); transform: translateY(-3px) scale(1.02); box-shadow: var(--shadow-md); }
+        .user-card.selected { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,151,59,0.18); }
+        .user-card .u-emoji { font-size: 2.6rem; display: block; margin-bottom: 8px; line-height: 1; transition: transform 0.18s; }
+        .user-card:hover .u-emoji { transform: scale(1.15) rotate(-4deg); }
+        .user-card .u-name { font-family: 'Baloo 2', 'Playfair Display', serif; font-size: 0.9rem; font-weight: 800; color: var(--ink); }
+        .user-card .u-sub { font-size: 0.65rem; color: var(--muted); margin-top: 3px; }
+        .user-card .u-actions { position: absolute; top: 5px; right: 5px; display: flex; gap: 3px; opacity: 0; transition: opacity 0.15s; }
+        .user-card:hover .u-actions { opacity: 1; }
+        .u-act-btn { width: 22px; height: 22px; border-radius: 6px; border: none; font-size: 0.65rem; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: all 0.15s; }
+        .u-act-btn.edit { background: rgba(28,58,46,0.08); color: var(--forest); }
+        .u-act-btn.edit:hover { background: var(--forest); color: white; }
+        .u-act-btn.del { background: rgba(176,58,46,0.08); color: var(--red); }
+        .u-act-btn.del:hover { background: var(--red); color: white; }
+        .add-user-card { background: transparent; border: 2px dashed #c9bda3; border-radius: 18px; padding: 18px 10px 12px; text-align: center; cursor: pointer; transition: all 0.18s; }
+        .add-user-card:hover { border-color: var(--gold); background: var(--gold-pale); transform: translateY(-2px); }
+        .add-user-card .add-icon { font-size: 2.2rem; color: var(--border); display: block; margin-bottom: 6px; transition: all 0.18s; }
+        .add-user-card:hover .add-icon { color: var(--gold); transform: scale(1.15) rotate(90deg); }
+        .add-user-card .add-lbl { font-size: 0.78rem; color: var(--muted); font-weight: 700; font-family: 'Baloo 2', sans-serif; }
+
+        /* Registration form */
+        #registrationForm { display: none; }
+        .reg-field { margin-bottom: 16px; }
+        .reg-field label { display: block; font-size: 0.73rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 6px; }
+        .reg-input { width: 100%; padding: 10px 14px; background: var(--cream); border: 1px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; color: var(--ink); transition: border-color 0.2s; }
+        .reg-input:focus { outline: none; border-color: var(--gold); background: white; }
+        .reg-hint { font-size: 0.7rem; color: var(--muted); margin-top: 5px; }
+        .dup-name-warning { margin-top: 8px; padding: 10px 12px; background: #fff9e0; border: 1.5px solid #f9c940; border-radius: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .dup-name-warning span { font-size: 0.76rem; color: #8a5a00; font-weight: 600; flex: 1; min-width: 140px; }
+        .dup-signin-btn { padding: 7px 14px; border-radius: 999px; border: none; background: linear-gradient(135deg,#66bb6a,#43a047); color: white; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: 'Baloo 2', 'DM Sans', sans-serif; white-space: nowrap; transition: all 0.15s; }
+        .dup-signin-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(67,160,71,0.35); }
+
+        /* Password prompt overlay */
+        .pwd-overlay { position: fixed; inset: 0; background: rgba(26,22,18,0.65); backdrop-filter: blur(8px); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .pwd-card { background: var(--white); border-radius: 20px; padding: 32px 36px; max-width: 360px; width: 100%; box-shadow: var(--shadow-lg); border: 1px solid var(--border); text-align: center; animation: pwdIn 0.28s cubic-bezier(0.34,1.56,0.64,1); }
+        @keyframes pwdIn { from { opacity:0; transform:scale(0.88) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+        .pwd-card .pwd-em { font-size: 2.8rem; display: block; margin-bottom: 10px; }
+        .pwd-card h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--forest); margin-bottom: 4px; }
+        .pwd-card .pwd-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 20px; }
+        .pwd-card .pwd-error { font-size: 0.75rem; color: var(--red); margin-top: 6px; min-height: 18px; }
+        .pwd-lock-icon { color: var(--gold); }
+        .emoji-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 4px; }
+        .emoji-opt { font-size: 1.5rem; padding: 6px; border-radius: 10px; cursor: pointer; text-align: center; border: 2px solid transparent; transition: all 0.14s; background: var(--cream); }
+        .emoji-opt:hover { background: var(--gold-pale); transform: scale(1.15); }
+        .emoji-opt.picked { border-color: var(--gold); background: var(--gold-pale); transform: scale(1.1); }
+
+        .btn-login { width: 100%; padding: 12px; background: var(--forest); color: white; border: none; border-radius: 40px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.16s; }
+        .btn-login:hover { background: var(--forest-mid); transform: translateY(-1px); }
+        .btn-login:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .btn-text { background: none; border: none; color: var(--muted); font-size: 0.8rem; cursor: pointer; text-decoration: underline; padding: 0; font-family: 'DM Sans', sans-serif; }
+        .btn-text:hover { color: var(--forest); }
+
+        /* ══ SCREEN: PORTAL ══ */
+        #screenPortal { display: none; }
+
+        /* Portal user bar */
+        .user-bar { background: rgba(28,58,46,0.06); border-bottom: 1px solid var(--border); padding: 8px 40px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .user-bar-info { display: flex; align-items: center; gap: 8px; margin-right: auto; }
+        .user-bar-avatar { font-size: 1.2rem; }
+        .user-bar-name { font-size: 0.82rem; font-weight: 600; color: var(--forest); }
+        .user-bar-btn { padding: 4px 12px; border-radius: 20px; border: 1px solid var(--border); background: transparent; font-size: 0.72rem; color: var(--muted); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.14s; }
+        .user-bar-btn:hover { border-color: var(--gold); color: var(--forest); background: var(--gold-pale); }
+        #clearScoresBtn { border-color: rgba(176,58,46,0.25); color: var(--red); }
+        #clearScoresBtn:hover { border-color: var(--red); background: rgba(176,58,46,0.07); color: var(--red); }
+        #tutorialBtn { border-color: rgba(184,151,59,0.35); color: var(--forest-mid); }
+        #tutorialBtn:hover { border-color: var(--gold); background: var(--gold-pale); color: var(--forest); }
+        #certificateBtn { border-color: rgba(102,187,106,0.4); color: #2e7d32; font-weight: 700; }
+        #certificateBtn:hover { border-color: #66bb6a; background: #e8f5e9; color: #1b5e20; }
+        #trophyBtn { border-color: rgba(249,201,64,0.5); color: #b8860b; font-weight: 700; }
+        #trophyBtn:hover { border-color: #f9c940; background: #fff9e0; color: #8a5a00; }
+        #stickerBtn { border-color: rgba(244,143,177,0.5); color: #ad1457; font-weight: 700; }
+        #stickerBtn:hover { border-color: #f48fb1; background: #fce4ec; color: #880e4f; }
+        #familyBtn { border-color: rgba(100,181,246,0.5); color: #1565c0; font-weight: 700; }
+        #familyBtn:hover { border-color: #64b5f6; background: #e3f2fd; color: #0d47a1; }
+        #soundBtn.sound-on  { border-color: rgba(184,151,59,0.4); color: var(--forest-mid); }
+        #soundBtn.sound-off { border-color: var(--border); color: var(--muted); opacity: 0.6; }
+
+        /* Category quick-jump nav */
+        .cat-nav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 0 0 4px; margin-bottom: 20px; -ms-overflow-style: none; }
+        .cat-nav::-webkit-scrollbar { display: none; }
+        .cat-pill { flex-shrink: 0; padding: 7px 16px; border-radius: 22px; border: 2px solid transparent; background: var(--white); font-size: 0.78rem; font-weight: 700; color: var(--forest); cursor: pointer; font-family: 'Baloo 2', 'DM Sans', sans-serif; transition: all 0.16s; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .cat-pill:nth-child(1) { background:#e8f5e9; border-color:#81c784; }
+        .cat-pill:nth-child(2) { background:#e3f2fd; border-color:#90caf9; }
+        .cat-pill:nth-child(3) { background:#fff3e0; border-color:#ffb74d; }
+        .cat-pill:nth-child(4) { background:#fce4ec; border-color:#f48fb1; }
+        .cat-pill:nth-child(5) { background:#f3e5f5; border-color:#ce93d8; }
+        .cat-pill:nth-child(6) { background:#fff9c4; border-color:#ffee58; }
+        .cat-pill:nth-child(7) { background:linear-gradient(135deg,#fff9c4,#f9c940); border-color:#f9c940; }
+        .cat-pill:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.1); filter: brightness(0.96); }
+
+        /* Daily Challenge card */
+        .daily-card { background: linear-gradient(135deg, var(--forest) 0%, #1a4a38 60%, #123d32 100%); border-radius: 18px; padding: 20px 24px; margin-bottom: 24px; display: flex; align-items: center; gap: 18px; border: 1px solid rgba(212,175,90,0.35); box-shadow: 0 8px 28px rgba(28,58,46,0.18); text-decoration: none; transition: transform 0.18s, box-shadow 0.18s; position: relative; overflow: hidden; }
+        .daily-card::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 80% 50%, rgba(212,175,90,0.08) 0%, transparent 60%); pointer-events: none; }
+        .daily-card:hover { transform: translateY(-2px); box-shadow: 0 14px 38px rgba(28,58,46,0.28); }
+        .daily-badge { position: absolute; top: 12px; right: 16px; padding: 3px 10px; border-radius: 20px; background: rgba(212,175,90,0.18); border: 1px solid rgba(212,175,90,0.4); font-size: 0.65rem; font-weight: 700; color: #d4af5a; text-transform: uppercase; letter-spacing: 0.08em; }
+        .daily-em { font-size: 3rem; flex-shrink: 0; }
+        .daily-text { color: white; }
+        .daily-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #d4af5a; margin-bottom: 4px; }
+        .daily-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
+        .daily-desc { font-size: 0.78rem; color: rgba(255,255,255,0.6); line-height: 1.4; }
+        .daily-arrow { margin-left: auto; font-size: 1.3rem; color: rgba(212,175,90,0.7); flex-shrink: 0; }
+
+        /* Recently Played */
+        .recent-section { margin-bottom: 24px; }
+        .recent-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; -ms-overflow-style: none; }
+        .recent-row::-webkit-scrollbar { display: none; }
+        .recent-chip { flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--white); border: 1px solid var(--border); border-radius: 12px; text-decoration: none; transition: all 0.14s; max-width: 200px; }
+        .recent-chip:hover { border-color: var(--gold); background: var(--gold-pale); transform: translateY(-1px); }
+        .recent-chip-em { font-size: 1.3rem; }
+        .recent-chip-info { overflow: hidden; }
+        .recent-chip-name { font-size: 0.74rem; font-weight: 600; color: var(--forest); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .recent-chip-score { font-size: 0.65rem; color: var(--muted); }
+
+        @keyframes fall { to { transform: translateY(110vh) rotate(540deg); opacity: 0; } }
+
+        /* Language switcher (login hero) */
+        .lang-row { display: flex; justify-content: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+        .lang-btn { padding: 7px 16px; border-radius: 22px; border: 1px solid rgba(28,58,46,0.2); background: white; color: var(--forest); font-size: 0.8rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .lang-btn:hover { border-color: var(--gold); color: var(--forest); background: var(--gold-pale); }
+        .lang-btn.active { border-color: var(--gold); background: var(--gold-pale); color: var(--forest); font-weight: 700; }
+        /* Small lang buttons in user bar */
+        .lang-switcher-bar { display: flex; gap: 4px; align-items: center; border-inline-start: 1px solid var(--border); padding-inline-start: 10px; margin-inline-start: 4px; }
+        .lang-btn-sm { width: 28px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: transparent; font-size: 0.8rem; cursor: pointer; transition: all 0.14s; padding: 0; display: flex; align-items: center; justify-content: center; }
+        .lang-btn-sm:hover { border-color: var(--gold); background: var(--gold-pale); transform: scale(1.12); }
+        .lang-btn-sm.active { border-color: var(--gold); background: var(--gold-pale); }
+
+        /* RTL global overrides */
+        [dir="rtl"] .user-bar-info { margin-right: 0; margin-left: auto; }
+        [dir="rtl"] .search-icon { left: auto; right: 14px; }
+        [dir="rtl"] .search-input { padding-left: 40px; padding-right: 42px; }
+        [dir="rtl"] .search-clear { left: 10px; right: auto; }
+        [dir="rtl"] .prog-hero { flex-direction: row-reverse; }
+        [dir="rtl"] .ph-msg { text-align: right; }
+        [dir="rtl"] .daily-card { flex-direction: row-reverse; }
+        [dir="rtl"] .daily-text { text-align: right; }
+        [dir="rtl"] .cat-nav { flex-direction: row-reverse; }
+        [dir="rtl"] .tut-card h2, [dir="rtl"] .tut-card p { text-align: right; }
+        [dir="rtl"] .section-header { flex-direction: row-reverse; }
+        [dir="rtl"] .card-top { flex-direction: row-reverse; }
+        [dir="rtl"] .card-footer { flex-direction: row-reverse; }
+        [dir="rtl"] .user-bar { flex-direction: row-reverse; }
+        [dir="rtl"] .lang-switcher-bar { border-inline-start: none; border-inline-end: 1px solid var(--border); }
+        [dir="rtl"] .footer { direction: rtl; }
+        [dir="rtl"] .achieve-toast { direction: rtl; text-align: right; }
+        [dir="rtl"] .tut-actions { flex-direction: row-reverse; }
+        [dir="rtl"] .reg-field label { text-align: right; display: block; }
+        [dir="rtl"] .prog-hero .ph-div { display: none; } /* Too crowded in RTL */
+        [dir="rtl"] .prog-hero { gap: 10px; }
+
+        /* Tutorial overlay */
+        .tut-overlay { position: fixed; inset: 0; background: rgba(28,58,46,0.55); backdrop-filter: blur(12px); z-index: 600; display: flex; align-items: center; justify-content: center; padding: 20px; animation: tutFadeIn 0.3s ease; }
+        .tut-card { background: var(--white); border-radius: 28px; border: 3px solid #f9c940; padding: 36px 32px 28px; max-width: 460px; width: 100%; box-shadow: 0 24px 60px rgba(184,151,59,0.3), 0 8px 24px rgba(0,0,0,0.15); text-align: center; animation: tutSlideUp 0.38s cubic-bezier(.34,1.56,.64,1); }
+        @keyframes tutFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes tutSlideUp { from { opacity: 0; transform: translateY(28px) scale(0.88); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .tut-overlay.tut-exit { animation: tutFadeOut 0.28s ease forwards; }
+        @keyframes tutFadeOut { to { opacity: 0; } }
+        @keyframes tutEmBounce { 0%,100%{transform:scale(1) rotate(-5deg);} 50%{transform:scale(1.2) rotate(5deg);} }
+        .tut-step-badge { display: inline-block; padding: 4px 14px; background: linear-gradient(135deg,#e8f5e9,#e3f2fd); border: 1px solid #a5d6a7; border-radius: 20px; font-size: 0.7rem; font-weight: 700; color: var(--forest); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 18px; font-family:'Baloo 2',sans-serif; }
+        .tut-em { font-size: 4.5rem; display: block; margin-bottom: 12px; line-height: 1; animation: tutEmBounce 2s ease-in-out infinite; }
+        .tut-title { font-family: 'Baloo 2', 'Playfair Display', serif; font-size: 1.35rem; font-weight: 800; color: var(--forest); margin-bottom: 10px; line-height: 1.3; }
+        .tut-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.7; margin-bottom: 24px; }
+        .tut-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 22px; }
+        .tut-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--parchment); border: 1px solid var(--border); transition: all 0.25s; }
+        .tut-dot.active { width: 28px; border-radius: 5px; background: linear-gradient(90deg,#66bb6a,#f9c940); border-color: #66bb6a; }
+        .tut-actions { display: flex; gap: 10px; justify-content: center; margin-bottom: 14px; }
+        .tut-prev { padding: 10px 20px; border-radius: 999px; border: 2px solid var(--border); background: white; font-size: 0.82rem; font-weight: 600; color: var(--muted); cursor: pointer; font-family: 'Baloo 2', 'DM Sans', sans-serif; transition: all 0.14s; }
+        .tut-prev:hover:not(:disabled) { border-color: var(--forest); color: var(--forest); background: #e8f5e9; }
+        .tut-prev:disabled { opacity: 0.3; cursor: default; }
+        .tut-next { padding: 11px 28px; border-radius: 999px; border: none; background: linear-gradient(135deg,#66bb6a,#43a047); color: white; font-size: 0.9rem; font-weight: 700; cursor: pointer; font-family: 'Baloo 2', 'DM Sans', sans-serif; transition: all 0.16s; box-shadow: 0 4px 14px rgba(102,187,106,0.35); }
+        .tut-next:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(102,187,106,0.45); }
+        .tut-skip-wrap { text-align: center; }
+        .tut-skip { background: none; border: none; font-size: 0.72rem; color: var(--muted); cursor: pointer; text-decoration: underline; font-family: 'DM Sans', sans-serif; }
+        .tut-skip:hover { color: var(--forest); }
+
+        /* PWA install banner */
+        .pwa-banner { position: fixed; bottom: 0; left: 0; right: 0; z-index: 800; background: var(--forest); color: white; padding: 12px 20px; display: flex; align-items: center; gap: 14px; box-shadow: 0 -4px 20px rgba(0,0,0,0.3); transform: translateY(100%); transition: transform 0.4s cubic-bezier(.34,1.56,.64,1); }
+        .pwa-banner.visible { transform: translateY(0); }
+        .pwa-banner-text { flex: 1; font-size: 0.83rem; }
+        .pwa-banner-text strong { color: #d4af5a; }
+        .pwa-install-btn { padding: 8px 18px; border-radius: 20px; border: 1px solid #d4af5a; background: transparent; color: #d4af5a; font-size: 0.78rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+        .pwa-install-btn:hover { background: rgba(212,175,90,0.15); }
+        .pwa-dismiss-btn { background: none; border: none; color: rgba(255,255,255,0.4); font-size: 1.1rem; cursor: pointer; padding: 4px 8px; }
+        .pwa-dismiss-btn:hover { color: white; }
+
+        /* Progress hero */
+        .prog-hero { background: linear-gradient(160deg,#e8f5e9 0%,#e3f2fd 55%,#fff9c4 100%); border-radius: 18px; padding: 22px 28px; color: var(--ink); margin-bottom: 24px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; position: relative; overflow: hidden; border: 2px solid rgba(249,201,64,0.45); box-shadow: 0 4px 20px rgba(28,58,46,0.08); }
+        .prog-hero::before { content: 'ما شاء الله'; font-family: 'Amiri', serif; font-size: 6rem; color: rgba(28,58,46,0.04); position: absolute; right: 20px; top: -8px; line-height: 1; direction: rtl; pointer-events: none; }
+        .ph-stat { text-align: center; min-width: 70px; }
+        .ph-val { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: #e65100; line-height: 1; }
+        .ph-lbl { font-size: 0.64rem; color: var(--muted); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; }
+        .ph-div { width: 1px; height: 40px; background: rgba(28,58,46,0.12); }
+        .ph-msg { flex: 1; min-width: 160px; }
+        .ph-msg h2 { font-family: 'Playfair Display', serif; font-size: 1.05rem; margin-bottom: 3px; color: var(--forest); }
+        .ph-msg p { font-size: 0.76rem; color: var(--muted); }
+        /* ══ V9: LEVEL SYSTEM ══ */
+        .ph-level { margin-top: 9px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+        .ph-level-badge { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 0.76rem; color: #fff; background: linear-gradient(135deg,#66bb6a,#43a047); padding: 4px 13px; border-radius: 20px; box-shadow: 0 2px 8px rgba(67,160,71,0.35); white-space: nowrap; }
+        .ph-level-bar { flex: 1; min-width: 70px; max-width: 150px; height: 8px; background: rgba(28,58,46,0.1); border-radius: 6px; overflow: hidden; }
+        .ph-level-fill { height: 100%; background: linear-gradient(90deg,#66bb6a,#f9c940); border-radius: 6px; transition: width 0.7s cubic-bezier(.34,1.2,.64,1); }
+        .ph-level-next { font-size: 0.64rem; color: var(--muted); white-space: nowrap; }
+
+        /* Global Leaderboard */
+        .glb-filter{
+            flex:1;min-width:80px;padding:10px 8px;border:none;cursor:pointer;
+            background:transparent;color:rgba(255,255,255,0.45);font-weight:600;font-size:0.8rem;
+            font-family:'DM Sans',sans-serif;border-right:1px solid rgba(184,151,59,0.12);
+            transition:all 0.2s;
+        }
+        .glb-filter:last-child{border-right:none;}
+        .glb-filter:hover{background:rgba(184,151,59,0.07);color:rgba(255,255,255,0.8);}
+        .glb-filter.active{background:rgba(184,151,59,0.1);color:#d4af5a;border-bottom:2px solid #d4af5a;}
+        .glb-table{width:100%;border-collapse:collapse;}
+        .glb-table th{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:rgba(212,175,90,0.6);padding:7px 10px;text-align:left;border-bottom:1px solid rgba(184,151,59,0.2);}
+        .glb-table td{padding:9px 10px;font-size:0.83rem;border-bottom:1px solid rgba(255,255,255,0.05);vertical-align:middle;color:rgba(255,255,255,0.8);}
+        .glb-table tr:last-child td{border-bottom:none;}
+        .glb-table tr:hover td{background:rgba(184,151,59,0.04);}
+        .glb-rank{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:#d4af5a;}
+        .glb-rank.r1{color:#FFD700;font-size:1.2rem;}.glb-rank.r2{color:#C0C0C0;font-size:1.1rem;}.glb-rank.r3{color:#CD7F32;font-size:1.05rem;}
+        @keyframes goldPulse{0%,100%{text-shadow:0 0 8px rgba(255,215,0,0.4);}50%{text-shadow:0 0 18px rgba(255,215,0,0.8);}}
+        .glb-rank.r1{animation:goldPulse 2.5s ease infinite;}
+        .glb-table tr:nth-child(1) td{background:rgba(255,215,0,0.04)!important;}
+        .glb-table tr:nth-child(2) td{background:rgba(192,192,192,0.03)!important;}
+        .glb-table tr:nth-child(3) td{background:rgba(205,127,50,0.04)!important;}
+        .glb-score{font-weight:700;color:#d4af5a;font-family:'Playfair Display',serif;}
+        .glb-game-badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:0.72rem;font-weight:600;background:rgba(28,58,46,0.6);border:1px solid rgba(184,151,59,0.25);color:#d4af5a;}
+        .glb-no-scores{text-align:center;padding:32px;color:rgba(255,255,255,0.3);font-style:italic;font-size:0.85rem;}
+
+        /* Leaderboard */
+        .lb-table { width: 100%; border-collapse: collapse; }
+        .lb-table th { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding: 6px 12px; text-align: left; border-bottom: 2px solid var(--parchment); }
+        .lb-table td { padding: 10px 12px; font-size: 0.83rem; border-bottom: 1px solid var(--parchment); vertical-align: middle; }
+        .lb-table tr:last-child td { border-bottom: none; }
+        .lb-table tr.me td { background: rgba(184,151,59,0.06); }
+        .lb-rank { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--gold); }
+        .lb-rank.gold-rank { color: #c9a227; }
+        .lb-rank.silver-rank { color: #9e9e9e; }
+        .lb-rank.bronze-rank { color: #8d6e3a; }
+        .lb-user { display: flex; align-items: center; gap: 9px; }
+        .lb-avatar { font-size: 1.3rem; }
+        .lb-name { font-weight: 600; }
+        .lb-bar-wrap { width: 100px; }
+        .lb-bar { height: 4px; background: var(--parchment); border-radius: 2px; overflow: hidden; }
+        .lb-bar-fill { height: 100%; background: linear-gradient(90deg, var(--forest-mid), var(--gold)); border-radius: 2px; }
+        .lb-score { font-weight: 700; color: var(--forest-mid); text-align: right; }
+        .lb-empty { text-align: center; padding: 24px; color: var(--muted); font-style: italic; font-size: 0.85rem; }
+        .panel { background: var(--white); border-radius: 16px; padding: 20px 22px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+        .panel-title { font-family: 'Playfair Display', serif; font-size: 0.95rem; color: var(--forest); margin-bottom: 16px; padding-bottom: 9px; border-bottom: 1px solid var(--parchment); display: flex; align-items: center; gap: 7px; }
+
+        /* ══ V7: ANIMATIONS ══ */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(18px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes countPulse {
+            0%,100% { transform: scale(1); }
+            50%      { transform: scale(1.08); }
+        }
+        .app-card { animation: fadeSlideUp 0.45s ease both; }
+        .ph-val { transition: all 0.3s; }
+        .ph-val.pulse { animation: countPulse 0.25s ease; }
+
+        /* ══ V7: SEARCH ══ */
+        .search-row { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+        .search-wrap { position: relative; flex: 1; margin-bottom: 0; }
+        .surprise-btn {
+            flex-shrink: 0; padding: 12px 18px; border-radius: 40px; border: none;
+            background: linear-gradient(135deg,#ce93d8,#ab47bc); color: white;
+            font-family: 'Baloo 2', sans-serif; font-size: 0.85rem; font-weight: 800;
+            cursor: pointer; box-shadow: 0 4px 14px rgba(171,71,188,0.35); transition: all 0.18s;
+            white-space: nowrap;
+        }
+        .surprise-btn:hover { transform: translateY(-2px) rotate(-2deg); box-shadow: 0 6px 20px rgba(171,71,188,0.45); }
+        .surprise-btn:active { transform: scale(0.95); }
+        @media (max-width: 560px) {
+            .search-row { flex-wrap: wrap; }
+            .surprise-btn { width: 100%; }
+        }
+        .search-input {
+            width: 100%; padding: 13px 18px 13px 46px;
+            background: var(--white); border: 2px solid var(--border);
+            border-radius: 40px; font-family: 'Baloo 2', 'DM Sans', sans-serif;
+            font-size: 0.95rem; color: var(--ink); outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.07);
+        }
+        .search-input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(184,151,59,0.14); }
+        .search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1rem; pointer-events: none; }
+        .search-clear { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; display: none; padding: 2px 6px; border-radius: 50%; }
+        .search-clear:hover { color: var(--ink); }
+        .app-card.hidden { display: none !important; }
+        .section.all-hidden .section-header { display: none; }
+        .no-results { text-align: center; padding: 40px 20px; color: var(--muted); font-style: italic; display: none; }
+
+        /* ══ V7: SCORE BADGE ON CARD ══ */
+        .card-best { font-size: 0.65rem; color: var(--gold); font-weight: 700; background: rgba(184,151,59,0.1); border: 1px solid rgba(184,151,59,0.25); border-radius: 20px; padding: 2px 8px; }
+
+        /* ══ V7: PORTAL HERO EXTRA STATS ══ */
+        .ph-stat .ph-sub { font-size: 0.58rem; color: rgba(255,255,255,0.25); margin-top: 1px; }
+
+        /* ══ V7: LOGIN ANIMATION ══ */
+        .login-hero .arabic { animation: fadeSlideUp 0.6s ease both; }
+        .login-hero .brand  { animation: fadeSlideUp 0.6s 0.1s ease both; }
+        .login-hero .tagline{ animation: fadeSlideUp 0.6s 0.2s ease both; }
+        .login-box          { animation: fadeSlideUp 0.55s 0.15s ease both; }
+
+        /* ══ V7: KEYBOARD HINT ══ */
+        .kbd-hint { font-size: 0.65rem; color: var(--muted); text-align: center; margin-top: 10px; }
+
+        /* ══ V8: CARD PLAYED STATE ══ */
+        .card-played { border-color: rgba(184,151,59,0.5) !important; }
+        .card-played .card-icon { background: rgba(184,151,59,0.22); }
+        .card-best {
+            font-size: 0.66rem; font-weight: 700; color: var(--gold);
+            background: rgba(184,151,59,0.1); border: 1px solid rgba(184,151,59,0.3);
+            border-radius: 20px; padding: 2px 9px; letter-spacing: 0.01em;
+        }
+
+        /* ══ V8: LEADERBOARD MY-ROW ══ */
+        .glb-table tr.my-row td { background: rgba(212,175,90,0.08) !important; }
+        .glb-table tr.my-row td:nth-child(3) { color: #d4af5a; font-weight: 700; }
+        .glb-table tr.my-row td:first-child { border-left: 2px solid rgba(212,175,90,0.5); }
+
+        /* ══ V8: ACHIEVEMENT TOAST ══ */
+        @keyframes toastIn  { from { opacity:0; transform:translateX(-50%) translateY(20px) scale(.88); } to { opacity:1; transform:translateX(-50%) translateY(0) scale(1); } }
+        @keyframes toastOut { from { opacity:1; transform:translateX(-50%) translateY(0); } to { opacity:0; transform:translateX(-50%) translateY(-16px) scale(.95); } }
+        @keyframes bounceIcon { 0%,100%{transform:scale(1) rotate(-5deg);} 50%{transform:scale(1.3) rotate(6deg);} }
+        .achieve-toast {
+            position:fixed; bottom:28px; left:50%; transform:translateX(-50%);
+            background:white;
+            border:3px solid #f9c940; border-radius:20px;
+            padding:16px 22px; display:flex; align-items:center; gap:14px;
+            box-shadow:0 12px 40px rgba(184,151,59,0.4), 0 4px 18px rgba(0,0,0,0.1); z-index:9999;
+            min-width:280px; max-width:420px;
+            animation:toastIn .45s cubic-bezier(.34,1.56,.64,1) both;
+            pointer-events:none;
+        }
+        .achieve-toast .at-icon { font-size:2.4rem; flex-shrink:0; animation:bounceIcon 1.2s ease-in-out infinite; }
+        .achieve-toast .at-title { font-family:'Baloo 2','Playfair Display',serif; font-size:1rem; font-weight:800; color:var(--forest); margin-bottom:2px; }
+        .achieve-toast .at-msg   { font-size:.78rem; color:var(--muted); }
+        .achieve-toast.hiding    { animation:toastOut .35s ease forwards; }
+
+        /* ══ V8: HERO POINTS BADGE ══ */
+        .ph-pts-badge { font-size:.6rem; color:var(--muted); margin-top:2px; }
+
+        /* ══ V9: CERTIFICATE OF ACHIEVEMENT ══ */
+        .cert-overlay { position: fixed; inset: 0; background: rgba(28,58,46,0.6); backdrop-filter: blur(10px); z-index: 700; display: flex; align-items: center; justify-content: center; padding: 20px; animation: tutFadeIn 0.3s ease; }
+        .cert-card { background: white; border-radius: 22px; padding: 18px; max-width: 580px; width: 100%; box-shadow: 0 24px 60px rgba(0,0,0,0.3); animation: tutSlideUp 0.38s cubic-bezier(.34,1.56,.64,1); }
+        .cert-border { border: 4px double #f9c940; border-radius: 16px; padding: 36px 30px; text-align: center; background: linear-gradient(160deg,#fffdf6,#fff9ec); }
+        .cert-em { font-size: 3.2rem; margin-bottom: 8px; display: block; }
+        .cert-brand { font-family: 'Baloo 2', sans-serif; font-size: 0.8rem; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 12px; }
+        .cert-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--forest); margin-bottom: 6px; }
+        .cert-sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 20px; }
+        .cert-name { font-family: 'Baloo 2', sans-serif; font-size: 1.7rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; }
+        .cert-level { font-size: 0.92rem; color: var(--forest-mid); font-weight: 700; margin-bottom: 22px; }
+        .cert-stats { display: flex; justify-content: center; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
+        .cert-stats div { display: flex; flex-direction: column; align-items: center; min-width: 60px; }
+        .cert-stats strong { font-family: 'Playfair Display', serif; font-size: 1.45rem; color: #e65100; }
+        .cert-stats span { font-size: 0.64rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 2px; }
+        .cert-date { font-size: 0.8rem; color: var(--muted); font-style: italic; }
+        .cert-actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+        .cert-btn { padding: 11px 26px; border-radius: 999px; border: none; background: linear-gradient(135deg,#f9c940,#f0a500); color: #4a2c00; font-weight: 800; font-family: 'Baloo 2', sans-serif; font-size: 0.88rem; cursor: pointer; box-shadow: 0 4px 14px rgba(240,165,0,0.35); transition: all 0.16s; }
+        .cert-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(240,165,0,0.45); }
+        .cert-btn.sec { background: white; border: 2px solid var(--border); color: var(--muted); box-shadow: none; }
+        @media print {
+            body * { visibility: hidden; }
+            #certOverlay, #certOverlay * { visibility: visible; }
+            #certOverlay { position: absolute; inset: 0; background: white; padding: 40px; backdrop-filter: none; }
+            .cert-actions { display: none !important; }
+            .cert-card { box-shadow: none; max-width: 100%; }
+        }
+
+        /* ══ V9: WHAT'S NEW LIST ══ */
+        .wn-list { list-style: none; padding: 0; text-align: start; font-size: 0.85rem; color: var(--muted); line-height: 1.95; margin-bottom: 22px; }
+
+        /* ══ V10: TROPHY CASE ══ */
+        .trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 10px; margin: 18px 0 22px; max-height: 360px; overflow-y: auto; padding: 2px; }
+        .trophy-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; border-radius: 14px; transition: transform 0.15s; }
+        .trophy-cell.unlocked { background: linear-gradient(160deg,#fff9e0,#fff3c4); border: 2px solid #f9c940; box-shadow: 0 3px 10px rgba(249,201,64,0.25); }
+        .trophy-cell.locked { background: var(--cream); border: 2px dashed var(--border); opacity: 0.55; }
+        .trophy-cell:hover { transform: translateY(-2px); }
+        .trophy-icon { font-size: 1.9rem; line-height: 1; }
+        .trophy-name { font-size: 0.62rem; font-weight: 700; color: var(--ink); text-align: center; line-height: 1.3; font-family: 'Baloo 2', sans-serif; }
+        .trophy-cell.locked .trophy-name { color: var(--muted); }
+
+        /* ══ V11: AMBIENT TWINKLE BACKGROUND ══ */
+        .twinkle-layer { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+        @keyframes twinkleFade { 0%,100%{opacity:0.08; transform:scale(0.8);} 50%{opacity:0.5; transform:scale(1.15);} }
+        .twinkle { position: absolute; font-size: 1.1rem; color: #f9c940; animation: twinkleFade var(--d,4s) ease-in-out infinite; animation-delay: var(--dl,0s); }
+        @media (max-width: 600px) { .twinkle-layer { display: none; } }
+
+        /* ══ V11: MASCOT COMPANION ══ */
+        .mascot-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 850; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+        [dir="rtl"] .mascot-wrap { right: auto; left: 18px; align-items: flex-start; }
+        @keyframes mascotBob { 0%,100%{transform:translateY(0) rotate(-3deg);} 50%{transform:translateY(-8px) rotate(3deg);} }
+        @keyframes mascotPop { 0%{transform:scale(0.6);opacity:0;} 60%{transform:scale(1.08);opacity:1;} 100%{transform:scale(1);opacity:1;} }
+        .mascot-btn {
+            width: 58px; height: 58px; border-radius: 50%; border: 3px solid #f9c940;
+            background: linear-gradient(160deg,#fff9c4,#fff3c4); font-size: 2rem; cursor: pointer;
+            box-shadow: 0 6px 20px rgba(184,151,59,0.35); animation: mascotBob 2.6s ease-in-out infinite;
+            display: flex; align-items: center; justify-content: center; transition: transform 0.15s;
+        }
+        .mascot-btn:hover { transform: scale(1.12); animation-play-state: paused; }
+        .mascot-bubble {
+            display: none; max-width: 230px; background: white; border: 2px solid #f9c940; border-radius: 16px 16px 4px 16px;
+            padding: 10px 14px; font-size: 0.78rem; font-weight: 600; color: var(--forest); line-height: 1.5;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15); animation: mascotPop 0.25s cubic-bezier(.34,1.56,.64,1) both;
+            font-family: 'Baloo 2', sans-serif;
+        }
+        [dir="rtl"] .mascot-bubble { border-radius: 16px 16px 16px 4px; }
+        .mascot-bubble.show { display: block; }
+        @media (max-width: 520px) {
+            .mascot-wrap { bottom: 12px; right: 10px; }
+            [dir="rtl"] .mascot-wrap { left: 10px; }
+            .mascot-btn { width: 48px; height: 48px; font-size: 1.6rem; }
+            .mascot-bubble { max-width: 180px; font-size: 0.72rem; }
+        }
+
+        /* ══ V11: STICKER COLLECTION ══ */
+        .sticker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 16px 10px; margin: 20px 0 22px; max-height: 360px; overflow-y: auto; padding: 8px 4px; }
+        .sticker-cell { width: 74px; height: 74px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.1rem; margin: 0 auto; transform: rotate(var(--rot, 0deg)); transition: transform 0.18s; position: relative; }
+        .sticker-cell.earned { background: radial-gradient(circle at 32% 28%, #fff9c4, #ffd54f 55%, #f9a825 100%); border: 3px solid white; box-shadow: 0 6px 16px rgba(249,168,37,0.45), inset 0 0 0 2px rgba(255,255,255,0.55); cursor: default; }
+        .sticker-cell.earned:hover { transform: rotate(0deg) scale(1.18); }
+        .sticker-cell.locked { background: #eceff1; border: 3px dashed #cfd8dc; opacity: 0.65; }
+        .sticker-cell.locked .sticker-icon { filter: grayscale(1); opacity: 0.45; }
+        .sticker-name { display: block; text-align: center; font-size: 0.56rem; font-weight: 700; color: var(--muted); margin-top: 4px; font-family: 'Baloo 2', sans-serif; }
+        @keyframes stickerToastPop { 0%{transform:scale(0.5) rotate(-12deg);opacity:0;} 70%{transform:scale(1.12) rotate(4deg);opacity:1;} 100%{transform:scale(1) rotate(0deg);opacity:1;} }
+        .sticker-toast-icon { display:inline-block; animation: stickerToastPop 0.5s cubic-bezier(.34,1.56,.64,1) both; }
+
+        /* ══ V10: FAMILY DASHBOARD ══ */
+        .family-list { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 22px; max-height: 360px; overflow-y: auto; }
+        .family-row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--cream); border-radius: 14px; border: 1px solid var(--border); text-align: start; }
+        .family-rank { font-size: 1.1rem; font-weight: 800; min-width: 26px; text-align: center; font-family: 'Baloo 2', sans-serif; }
+        .family-emoji { font-size: 1.5rem; }
+        .family-name { font-family: 'Baloo 2', sans-serif; font-weight: 700; color: var(--ink); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .family-level { font-size: 0.7rem; color: var(--forest-mid); font-weight: 600; white-space: nowrap; }
+        .family-score { font-size: 0.74rem; color: #e65100; font-weight: 800; font-family: 'Baloo 2', sans-serif; white-space: nowrap; }
+
+        /* ══ RESPONSIVE ══ */
+        @media (max-width: 700px) {
+            .hero { padding: 26px 18px 22px; }
+            .content { padding: 20px 18px 44px; }
+            .hero-text .title { font-size: 1.5rem; }
+            .cards-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .login-box { padding: 24px 20px; }
+            .emoji-grid { grid-template-columns: repeat(6, 1fr); }
+            .user-bar { padding: 8px 18px; }
+        }
+        @media (max-width: 460px) {
+            .cards-grid { grid-template-columns: 1fr; }
+            .emoji-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+        @media (max-width: 520px) {
+            .lh-float { display: none; }
+            .login-hero { padding: 36px 20px 32px; }
+            .login-hero .arabic { font-size: 1.7rem; }
+            .login-hero .brand { font-size: 1.6rem; }
+        }
+        @media (max-width: 700px) {
+            .prog-hero { padding: 16px 18px; gap: 14px; }
+            .ph-div { display: none; }
+            .ph-stat { min-width: 56px; }
+            .ph-val { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- V11: Ambient twinkle background -->
+<div class="twinkle-layer" aria-hidden="true">
+    <span class="twinkle" style="left:6%;top:12%;--d:3.2s;--dl:-0.4s;">✦</span>
+    <span class="twinkle" style="left:88%;top:22%;--d:4.1s;--dl:-1.8s;">✧</span>
+    <span class="twinkle" style="left:18%;top:68%;--d:3.6s;--dl:-2.6s;">✦</span>
+    <span class="twinkle" style="left:74%;top:78%;--d:4.6s;--dl:-0.9s;">✧</span>
+    <span class="twinkle" style="left:50%;top:8%;--d:3.9s;--dl:-3.1s;">✦</span>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SCREEN 1: LOGIN / REGISTRATION             -->
+<!-- ══════════════════════════════════════════ -->
+<div id="screenLogin">
+    <div class="login-hero">
+        <span class="lh-float" style="font-size:2.2rem;left:6%;top:18%;--dur:3.8s;animation-delay:-1s;">📖</span>
+        <span class="lh-float" style="font-size:1.8rem;right:9%;top:20%;--dur:4.3s;animation-delay:-2.5s;">⭐</span>
+        <span class="lh-float" style="font-size:2rem;left:2%;bottom:18%;--dur:4.6s;animation-delay:-0.7s;">🌙</span>
+        <span class="lh-float" style="font-size:1.7rem;right:4%;bottom:20%;--dur:3.5s;animation-delay:-3s;">✨</span>
+        <span class="lh-float" style="font-size:1.5rem;left:20%;top:8%;--dur:5s;animation-delay:-2s;">🌟</span>
+        <span class="lh-float" style="font-size:1.4rem;right:22%;bottom:10%;--dur:4.1s;animation-delay:-1.5s;">🕌</span>
+        <span class="arabic">مركز التعلم الإسلامي</span>
+        <div class="brand">Islamic Learning Hub</div>
+        <div class="tagline" id="heroTagline">Quran · Arabic · Memory · Knowledge</div>
+        <div class="lang-row">
+            <button class="lang-btn active" data-lang="en" onclick="setLang('en')">🇬🇧 English</button>
+            <button class="lang-btn" data-lang="ar" onclick="setLang('ar')">🇸🇦 عربي</button>
+            <button class="lang-btn" data-lang="fa" onclick="setLang('fa')">🇮🇷 فارسی</button>
+            <button class="lang-btn" data-lang="ur" onclick="setLang('ur')">🇵🇰 اردو</button>
+        </div>
+    </div>
+
+    <div class="login-body">
+        <div class="login-box">
+
+            <!-- USER PICKER (shown when users exist) -->
+            <div id="userPicker">
+                <h2 id="lbl_who_learning">Who's learning today?</h2>
+                <p class="login-sub" id="lbl_select_profile">Select your profile to continue</p>
+                <div class="user-picker" id="userPickerGrid"></div>
+                <button class="btn-login" id="continueBtn" disabled>Continue →</button>
+            </div>
+
+            <!-- REGISTRATION FORM (shown for new user) -->
+            <div id="registrationForm" style="display:none;">
+                <h2 id="regTitle">Welcome! Create your profile</h2>
+                <p class="login-sub" id="regSub">Set up your learning profile to get started</p>
+
+                <div class="reg-field">
+                    <label id="lbl_your_name">Your name</label>
+                    <input class="reg-input" type="text" id="regName" placeholder="e.g. Ahmed, Sara, Dad…" maxlength="24" autocomplete="off">
+                    <div id="dupNameWarning" class="dup-name-warning" style="display:none;">
+                        <span id="dupNameText">This name is already registered.</span>
+                        <button type="button" id="dupSignInBtn" class="dup-signin-btn">🔑 <span id="dupSignInLbl">Sign In Instead</span></button>
+                    </div>
+                </div>
+
+                <div class="reg-field">
+                    <label id="lbl_password">Password <span id="lbl_optional" style="font-weight:400;text-transform:none;letter-spacing:0;">(optional)</span></label>
+                    <input class="reg-input" type="password" id="regPassword" placeholder="Leave blank for no password" maxlength="32" autocomplete="new-password">
+                    <p class="reg-hint" id="lbl_pwd_hint">🔒 Protects your profile on shared devices. You can add or change this later.</p>
+                </div>
+
+                <div class="reg-field">
+                    <label id="lbl_pick_avatar">Pick your avatar</label>
+                    <div class="emoji-grid" id="emojiGrid"></div>
+                </div>
+
+                <button class="btn-login" id="createProfileBtn" disabled style="margin-top:8px;">Start Learning →</button>
+                <div id="backToPickerWrap" style="text-align:center;margin-top:12px;display:none;">
+                    <button class="btn-text" id="backToPickerBtn">← Back</button>
+                </div>
+                <p class="kbd-hint" id="lbl_enter_confirm">Press Enter to confirm</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════ -->
+<!-- SCREEN 2: PORTAL                           -->
+<!-- ══════════════════════════════════════════ -->
+<div id="screenPortal">
+
+    <!-- User bar -->
+    <div class="user-bar">
+        <div class="user-bar-info">
+            <span class="user-bar-avatar" id="portalAvatar">👤</span>
+            <span class="user-bar-name" id="portalName">—</span>
+        </div>
+        <button class="user-bar-btn" id="switchUserBtn">Switch User</button>
+        <button class="user-bar-btn" id="addUserBtn">+ Add Learner</button>
+        <button class="user-bar-btn" id="clearScoresBtn">🗑️ Clear Scores</button>
+        <button class="user-bar-btn" id="certificateBtn">🎓 Certificate</button>
+        <button class="user-bar-btn" id="trophyBtn">🏆 Trophies</button>
+        <button class="user-bar-btn" id="stickerBtn">🎟️ Stickers</button>
+        <button class="user-bar-btn" id="familyBtn">👨‍👩‍👧 Family</button>
+        <button class="user-bar-btn" id="tutorialBtn">❓ How to Play</button>
+        <button class="user-bar-btn sound-on" id="soundBtn" title="Toggle sound">🔊 Sound</button>
+        <div class="lang-switcher-bar">
+            <button class="lang-btn-sm active" data-lang="en" onclick="setLang('en')" title="English">🇬🇧</button>
+            <button class="lang-btn-sm" data-lang="ar" onclick="setLang('ar')" title="العربية">🇸🇦</button>
+            <button class="lang-btn-sm" data-lang="fa" onclick="setLang('fa')" title="فارسی">🇮🇷</button>
+            <button class="lang-btn-sm" data-lang="ur" onclick="setLang('ur')" title="اردو">🇵🇰</button>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero">
+        <span class="lh-float" style="font-size:1.6rem;left:8%;top:14%;--dur:4.2s;animation-delay:-1.2s;">⭐</span>
+        <span class="lh-float" style="font-size:1.3rem;right:12%;top:18%;--dur:3.6s;animation-delay:-2.4s;">✨</span>
+        <span class="lh-float" style="font-size:1.4rem;right:4%;bottom:14%;--dur:4.8s;animation-delay:-0.6s;">🌙</span>
+        <div class="hero-inner">
+            <div class="hero-icon">🕌</div>
+            <div class="hero-text">
+                <span class="arabic">مركز التعلم الإسلامي</span>
+                <div class="title">Islamic Learning Hub</div>
+                <div class="sub" id="portalSubtitle">15 apps &amp; games</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="content">
+
+        <!-- Progress hero for active user -->
+        <div class="prog-hero" id="progHero">
+            <div class="ph-stat"><div class="ph-val" id="phAyahs">0</div><div class="ph-lbl">Ayahs</div></div>
+            <div class="ph-div"></div>
+            <div class="ph-stat"><div class="ph-val" id="phWords">0</div><div class="ph-lbl">Words</div></div>
+            <div class="ph-div"></div>
+            <div class="ph-stat"><div class="ph-val" id="phTotal">0</div><div class="ph-lbl">Total</div></div>
+            <div class="ph-div"></div>
+            <div class="ph-stat"><div class="ph-val" id="phDays">0</div><div class="ph-lbl">Day Streak</div></div>
+            <div class="ph-div"></div>
+            <div class="ph-stat"><div class="ph-val" id="phToday">0</div><div class="ph-lbl">Today</div></div>
+            <div class="ph-msg">
+                <h2 id="phGreeting" style="color:var(--forest);">—</h2>
+                <p id="phMsg">Start studying to see your progress here</p>
+                <div class="ph-level">
+                    <span class="ph-level-badge" id="phLevelBadge">🌱 Level 1</span>
+                    <div class="ph-level-bar"><div class="ph-level-fill" id="phLevelFill" style="width:0%"></div></div>
+                    <span class="ph-level-next" id="phLevelNext"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- V7: Search -->
+        <div class="search-row">
+            <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input class="search-input" type="search" id="gameSearch" placeholder="Search games &amp; apps… (press / to focus)" autocomplete="off">
+                <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+            </div>
+            <button class="surprise-btn" id="surpriseBtn">🎲 <span id="surpriseLbl">Surprise Me!</span></button>
+        </div>
+        <div class="no-results" id="noResults">No games match "<span id="noResultsTerm"></span>" — try another word.</div>
+
+        <!-- Daily Challenge -->
+        <div id="dailyChallengeWrap"></div>
+
+        <!-- Recently Played -->
+        <div id="recentlyPlayedWrap"></div>
+
+        <!-- Category quick-jump -->
+        <nav class="cat-nav" id="catNav" aria-label="Jump to section">
+            <a class="cat-pill" href="#sec-memorizers">📖 Memorizers</a>
+            <a class="cat-pill" href="#sec-memory">🧠 Memory</a>
+            <a class="cat-pill" href="#sec-word">🚀 Word Games</a>
+            <a class="cat-pill" href="#sec-kids">🌙 Children's</a>
+            <a class="cat-pill" href="#sec-ahlulbayt">🌹 Ahlul Bayt</a>
+            <a class="cat-pill" href="#sec-pattern">🎨 Pattern</a>
+            <a class="cat-pill" href="#globalLBSection">🏆 Leaderboard</a>
+        </nav>
+
+        <!-- Apps -->
+        <section class="section" id="sec-memorizers">
+            <div class="section-header">
+                <span>📖</span>
+                <h2 class="section-title">Memorizers &amp; Flashcards</h2>
+                <span class="section-count">2 apps</span>
+            </div>
+            <div class="cards-grid">
+                <a class="app-card" href="apps/quran_aya_by_aya_flash_card_memorizer.html" target="_blank" rel="noopener" data-app="quran_aya">
+                    <div class="card-top">
+                        <div class="card-icon">📖</div>
+                        <div>
+                            <div class="card-badges"><span class="diff-badge diff-medium" data-i18n="diff_medium">⭐⭐ Medium</span><span class="age-badge" data-i18n="age_8">👦 Ages 8+</span></div>
+                            <div class="card-name">Quran Aya Flashcards</div>
+                            <div class="card-desc">Memorise every aya with audio, translations, range repeat and progress tracking</div>
+                        </div>
+                    </div>
+                    <div class="card-progress-wrap">
+                        <div class="card-prog-bar"><div class="card-prog-fill" id="prog_quran_aya" style="width:0%"></div></div>
+                        <div class="card-prog-label" id="label_quran_aya">No progress yet</div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="cat-badge cat-memorizer">Memorizer</span>
+                        <span class="open-btn">Open →</span>
+                    </div>
+                </a>
+                <a class="app-card" href="apps/words_flash_card_memorizer.html" target="_blank" rel="noopener" data-app="words">
+                    <div class="card-top">
+                        <div class="card-icon">📝</div>
+                        <div>
+                            <div class="card-badges"><span class="diff-badge diff-medium" data-i18n="diff_medium">⭐⭐ Medium</span><span class="age-badge" data-i18n="age_8">👦 Ages 8+</span></div>
+                            <div class="card-name">Words Flashcard Memorizer</div>
+                            <div class="card-desc">2798 common Quranic words with English, Urdu &amp; Persian translations</div>
+                        </div>
+                    </div>
+                    <div class="card-progress-wrap">
+                        <div class="card-prog-bar"><div class="card-prog-fill" id="prog_words" style="width:0%"></div></div>
+                        <div class="card-prog-label" id="label_words">No progress yet</div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="cat-badge cat-flashcard">Flashcards</span>
+                        <span class="open-btn">Open →</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="section" id="sec-memory">
+            <div class="section-header">
+                <span>🧠</span>
+                <h2 class="section-title">Memory Games</h2>
+                <span class="section-count">3 games</span>
+            </div>
+            <div class="cards-grid">
+                <a class="app-card" href="apps/quran_ayas_first_last_word_memorizer_game.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🧠</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-easy" data-i18n="diff_easy">⭐ Easy</span><span class="age-badge" data-i18n="age_5">👶 Ages 5+</span></div>
+                        <div class="card-name">Quran Page Memory Match</div><div class="card-desc">Drag &amp; drop first/last words — all 604 Quran pages, jump to any Juz</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-memory">Memory Game</span><span class="open-btn">Play →</span></div>
+                </a>
+                <a class="app-card" href="apps/memory_quran_game_skip_gram_by_page.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">📄</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-hard" data-i18n="diff_hard">⭐⭐⭐ Hard</span><span class="age-badge" data-i18n="age_10">👨 Ages 10+</span></div>
+                        <div class="card-name">Page Word Challenge</div><div class="card-desc">Fill missing words across a Quran page — 604 pages, 10 levels each</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-memory">Memory Game</span><span class="open-btn">Play →</span></div>
+                </a>
+                <a class="app-card" href="apps/memory_quran_aya_skip_gram_game.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🔤</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-hard" data-i18n="diff_hard">⭐⭐⭐ Hard</span><span class="age-badge" data-i18n="age_10">👨 Ages 10+</span></div>
+                        <div class="card-name">Aya Word Challenge</div><div class="card-desc">Fill missing Arabic words in any verse — 6236 ayahs, 10 difficulty levels</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-memory">Memory Game</span><span class="open-btn">Play →</span></div>
+                </a>
+            </div>
+        </section>
+
+        <section class="section" id="sec-word">
+            <div class="section-header">
+                <span>🚀</span>
+                <h2 class="section-title">Word Games</h2>
+                <span class="section-count">2 games</span>
+            </div>
+            <div class="cards-grid">
+                <a class="app-card" href="apps/space_shooter_words_game.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🚀</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-medium" data-i18n="diff_medium">⭐⭐ Medium</span><span class="age-badge" data-i18n="age_7">👦 Ages 7+</span></div>
+                        <div class="card-name">Star Word Defender</div><div class="card-desc">Space shooter — type Quranic words to destroy incoming stars</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-word">Word Game</span><span class="open-btn">Play →</span></div>
+                </a>
+                <a class="app-card" href="apps/quran_word_maker.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🔡</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-medium" data-i18n="diff_medium">⭐⭐ Medium</span><span class="age-badge" data-i18n="age_7">👦 Ages 7+</span></div>
+                        <div class="card-name">Quran Word Maker</div><div class="card-desc">Tap letter tiles to form Quranic words — 100 levels · 1000+ words</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-word">Word Maker</span><span class="open-btn">Play →</span></div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Children's Quran Games -->
+        <section class="section" id="sec-kids">
+            <div class="section-header">
+                <span>🌙</span>
+                <h2 class="section-title">Children's Quran Games</h2>
+                <span class="section-count">6 games</span>
+            </div>
+            <div class="kids-callout">
+                <span class="kids-callout-em">👶</span>
+                <div class="kids-callout-text">
+                    <strong>Perfect for Children — Ages 4 and up!</strong>
+                    Colorful, fun, easy to play. No reading required for the simplest games. Great for the whole family!
+                </div>
+            </div>
+            <div class="cards-grid">
+                <a class="app-card" href="apps/bubble_pop_arabic.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🫧</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-easy" data-i18n="diff_easy">⭐ Easy</span><span class="age-badge" data-i18n="age_4">👶 Ages 4+</span></div>
+                        <div class="card-name">Bubble Pop Arabic Letters</div><div class="card-desc">Pop colorful bubbles to learn all 28 Arabic letters — Easy / Medium / Hard</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-word">Letters</span><span class="open-btn">Play →</span></div>
+                </a>
+                <a class="app-card" href="apps/find_the_letter.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🔍</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-easy" data-i18n="diff_easy">⭐ Easy</span><span class="age-badge" data-i18n="age_4">👶 Ages 4+</span></div>
+                        <div class="card-name">Find the Letter</div><div class="card-desc">See the letter name — find the matching Arabic letter fast! 28 letters</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-memory">Letters</span><span class="open-btn">Play →</span></div>
+                </a>
+                <a class="app-card" href="apps/memory_pairs_quran.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🃏</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-easy" data-i18n="diff_easy">⭐ Easy</span><span class="age-badge" data-i18n="age_5">👶 Ages 5+</span></div>
+                        <div class="card-name">Quran Memory Pairs</div><div class="card-desc">Flip &amp; match Arabic words with their meanings — 80+ words · 4 languages</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-memory">Memory</span><span class="open-btn">Play →</span></div>
+                </a>
+                <a class="app-card" href="apps/word_builder_quran.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🔤</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-medium" data-i18n="diff_medium">⭐⭐ Medium</span><span class="age-badge" data-i18n="age_6">👦 Ages 6+</span></div>
+                        <div class="card-name">Quran Word Builder</div><div class="card-desc">Put the letter tiles in the right order to spell a Quranic word — 20 levels</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-word">Word</span><span class="open-btn">Play →</span></div>
+                </a>
+                <a class="app-card" href="apps/sequential_memory_quran.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🧠</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-easy" data-i18n="diff_easy">⭐ Easy</span><span class="age-badge" data-i18n="age_5">👶 Ages 5+</span></div>
+                        <div class="card-name">Sequential Memory</div><div class="card-desc">Watch the coloured pads light up — then repeat the pattern! Simon Says style</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-memory">Memory</span><span class="open-btn">Play →</span></div>
+                </a>
+                <a class="app-card" href="apps/listen_and_find_quran.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">👂</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-easy" data-i18n="diff_easy">⭐ Easy</span><span class="age-badge" data-i18n="age_5">👶 Ages 5+</span></div>
+                        <div class="card-name">Listen &amp; Find</div><div class="card-desc">Hear a Quranic word — then tap the right card! Audio learning made fun</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-flashcard">Audio</span><span class="open-btn">Play →</span></div>
+                </a>
+            </div>
+        </section>
+
+        <!-- NEW: Ahlul Bayt -->
+        <section class="section" id="sec-ahlulbayt">
+            <div class="section-header">
+                <span>🌹</span>
+                <h2 class="section-title">Ahlul Bayt</h2>
+                <span class="section-count">1 app</span>
+            </div>
+            <div class="cards-grid">
+                <a class="app-card" href="apps/ahlulbayt_cards.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🌹</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-medium" data-i18n="diff_medium">⭐⭐ Medium</span><span class="age-badge" data-i18n="age_7">👦 Ages 7+</span></div>
+                        <div class="card-name">Ahlul Bayt Flashcards</div><div class="card-desc">Learn all 14 Masoumeen — Flashcards + Quiz + Order game · 4 languages</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-flashcard">Ahlul Bayt</span><span class="open-btn">Open →</span></div>
+                </a>
+            </div>
+        </section>
+
+        <section class="section" id="sec-pattern">
+            <div class="section-header">
+                <span>🎨</span>
+                <h2 class="section-title">Pattern &amp; Visual Games</h2>
+                <span class="section-count">1 app</span>
+            </div>
+            <div class="cards-grid">
+                <a class="app-card" href="apps/photo_memory_by_pattern.html" target="_blank" rel="noopener">
+                    <div class="card-top"><div class="card-icon">🎨</div><div>
+                        <div class="card-badges"><span class="diff-badge diff-medium" data-i18n="diff_medium">⭐⭐ Medium</span><span class="age-badge" data-i18n="age_6">👦 Ages 6+</span></div>
+                        <div class="card-name">Pattern &amp; Color Memory</div><div class="card-desc">2 games in 1: memorise canvas patterns + Simon Says colour sequence — beat your best!</div></div></div>
+                    <div class="card-footer"><span class="cat-badge cat-pattern">2 Games · 1 App</span><span class="open-btn">Play →</span></div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Global Leaderboard -->
+        <section class="section" id="globalLBSection">
+            <div class="section-header">
+                <span>🏆</span>
+                <h2 class="section-title">Global Leaderboard</h2>
+                <span class="section-count" id="glbCount">—</span>
+            </div>
+            <div class="panel" style="padding:0;overflow:hidden;background:linear-gradient(160deg,#0a1f12 0%,#071a2a 100%);border-color:rgba(184,151,59,0.3);">
+                <!-- filter tabs -->
+                <div style="display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid rgba(184,151,59,0.18);-ms-overflow-style:none;">
+                    <button class="glb-filter active" onclick="filterGLB(this,'all')">🏆 All</button>
+                    <button class="glb-filter" onclick="filterGLB(this,'mine')" id="glbMineBtn">👤 Mine</button>
+                    <button class="glb-filter" onclick="filterGLB(this,'memory')">🎨 Memory</button>
+                    <button class="glb-filter" onclick="filterGLB(this,'words')">🔤 Words</button>
+                    <button class="glb-filter" onclick="filterGLB(this,'quran')">📖 Quran</button>
+                    <button class="glb-filter" onclick="filterGLB(this,'kids')">🌙 Kids</button>
+                    <button class="glb-filter" onclick="filterGLB(this,'flashcards')">📚 Flashcards</button>
+                </div>
+                <div id="glbContent" style="padding:14px;min-height:80px;">
+                    <div class="glb-no-scores">Loading scores…</div>
+                </div>
+                <div style="padding:10px 14px;border-top:1px solid rgba(255,255,255,0.05);display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:0.72rem;color:rgba(255,255,255,0.3);">All scores are stored locally on this device</span>
+                    <button onclick="renderGlobalLeaderboard()" style="background:rgba(184,151,59,0.12);border:1px solid rgba(184,151,59,0.3);padding:5px 14px;border-radius:20px;color:#d4af5a;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.78rem;">🔄 Refresh</button>
+                </div>
+            </div>
+        </section>
+
+
+    </div>
+
+    <footer class="footer">
+        <span class="f-arabic">جَزَاكَ اللّٰهُ خَيْرًا</span>
+        <strong style="color:rgba(255,255,255,0.5);">Islamic Learning Hub</strong>
+        &nbsp;·&nbsp; 16 games &amp; apps &nbsp;·&nbsp; All progress saved on this device &nbsp;·&nbsp; Free forever
+        <div style="margin-top:8px;display:flex;gap:20px;justify-content:center;flex-wrap:wrap;">
+            <span style="cursor:pointer;opacity:0.5;transition:opacity .2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5" onclick="document.querySelector('#globalLBSection')?.scrollIntoView({behavior:'smooth'})">🏆 Leaderboard</span>
+            <span style="cursor:pointer;opacity:0.5;transition:opacity .2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5" onclick="showTutorial()">❓ Tutorial</span>
+            <span style="cursor:pointer;opacity:0.5;transition:opacity .2s;" id="footerInstall" style="display:none;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5">📲 Install App</span>
+            <span style="cursor:pointer;opacity:0.5;transition:opacity .2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.5" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Top</span>
+            <span style="opacity:0.35;">Built with ❤️ for the Ummah</span>
+        </div>
+    </footer>
+
+    <!-- V11: Mascot Companion -->
+    <div class="mascot-wrap" id="mascotWrap">
+        <div class="mascot-bubble" id="mascotBubble"></div>
+        <button class="mascot-btn" id="mascotBtn" title="Tap me for a tip!">🦉</button>
+    </div>
+
+</div><!-- /screenPortal -->
+
+<!-- PWA Install Banner -->
+<div class="pwa-banner" id="pwaBanner">
+    <span style="font-size:1.5rem;">🕌</span>
+    <div class="pwa-banner-text">
+        <strong>Add to Home Screen</strong> — Use Islamic Learning Hub as an app, even offline
+    </div>
+    <button class="pwa-install-btn" id="pwaInstallBtn">Install →</button>
+    <button class="pwa-dismiss-btn" id="pwaDismissBtn" aria-label="Dismiss">✕</button>
+</div>
+
+<script>
+// ================================================================
+// CONSTANTS
+// ================================================================
+const EMOJIS = ['👦','👧','👨','👩','🧒','👴','👵','🧑',
+                 '🦁','🐯','🦊','🐸','🦋','🌟','⭐','🌙',
+                 '🚀','💎','🏆','📚','🌺','🌻','🎯','🕌'];
+
+const APPS = [
+    { id:'quran_aya', name:'Quran Aya Flashcards', total:6350 },
+    { id:'words',     name:'Word Flashcards',      total:2798 }
+];
+
+// ================================================================
+// STORAGE HELPERS
+// ================================================================
+function getUsers()       { try { return JSON.parse(localStorage.getItem('ilh_users') || '[]'); } catch { return []; } }
+function saveUsers(users) { localStorage.setItem('ilh_users', JSON.stringify(users)); }
+function getActiveId()    { return localStorage.getItem('ilh_active_user') || null; }
+function setActiveId(id)  { localStorage.setItem('ilh_active_user', id); }
+function getActiveUser()  { const id = getActiveId(); return getUsers().find(u => u.id === id) || null; }
+
+// Simple deterministic hash for local passwords (djb2 variant)
+function hashPwd(str) {
+    if (!str) return null;
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+    return 'p' + (h >>> 0).toString(16);
+}
+
+function createUser(name, emoji, password = '') {
+    const users = getUsers();
+    const id    = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+    const user  = { id, name: name.trim(), emoji, createdAt: new Date().toISOString().slice(0,10), lastActive: new Date().toISOString().slice(0,10) };
+    if (password) user.passwordHash = hashPwd(password);
+    users.push(user);
+    saveUsers(users);
+    return user;
+}
+
+function touchLastActive(userId) {
+    const users = getUsers();
+    const u = users.find(u => u.id === userId);
+    if (u) { u.lastActive = new Date().toISOString().slice(0,10); saveUsers(users); }
+}
+
+// Progress keys — written by apps, read here
+function progressKey(appId, userId) { return `ilh_progress_${appId}_${userId}`; }
+
+function getUserProgress(appId, userId) {
+    try {
+        const raw = JSON.parse(localStorage.getItem(progressKey(appId, userId)) || '{}');
+        if (appId === 'quran_aya') {
+            // Format written by aya app: { lang: { surahId: { mastered:[], later:[] } } }
+            const allMastered = new Set();
+            for (const lang in raw) {
+                if (typeof raw[lang] !== 'object') continue;
+                for (const sid in raw[lang]) {
+                    (raw[lang][sid].mastered || []).forEach(id => allMastered.add(id));
+                }
+            }
+            return { mastered: [...allMastered], later: [] };
+        }
+        // Words format: { mastered:[], later:[], heardCounts:{} }
+        return { mastered: raw.mastered || [], later: raw.later || [] };
+    } catch { return { mastered:[], later:[] }; }
+}
+
+// Wipe all non-ilh legacy keys (old test data)
+function wipeLegacyData() {
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && !k.startsWith('ilh_')) toRemove.push(k);
+    }
+    toRemove.forEach(k => localStorage.removeItem(k));
+}
+
+// ================================================================
+// SCREEN SWITCHING
+// ================================================================
+function showScreen(name) {
+    document.getElementById('screenLogin').style.display  = name === 'login'  ? 'flex'  : 'none';
+    document.getElementById('screenPortal').style.display = name === 'portal' ? 'block' : 'none';
+}
+
+// ================================================================
+// LOGIN SCREEN
+// ================================================================
+let selectedUserId = null;
+let selectedEmoji  = null;
+
+function buildEmojiGrid() {
+    const grid = document.getElementById('emojiGrid');
+    grid.innerHTML = '';
+    EMOJIS.forEach(em => {
+        const btn = document.createElement('div');
+        btn.className = 'emoji-opt'; btn.textContent = em;
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.emoji-opt').forEach(b => b.classList.remove('picked'));
+            btn.classList.add('picked');
+            selectedEmoji = em;
+            updateCreateBtn();
+        });
+        grid.appendChild(btn);
+    });
+    // Default pick first emoji
+    grid.querySelector('.emoji-opt').click();
+}
+
+function buildUserPicker() {
+    const users = getUsers();
+    const grid  = document.getElementById('userPickerGrid');
+    grid.innerHTML = '';
+    selectedUserId = null;
+    document.getElementById('continueBtn').disabled = true;
+
+    users.forEach(u => {
+        const card = document.createElement('div');
+        card.className = 'user-card';
+        const hasLock = !!u.passwordHash;
+        card.innerHTML = `
+            <div class="u-actions">
+                <button class="u-act-btn edit" title="Set password" onclick="event.stopPropagation();changePwd('${u.id}')">🔒</button>
+                <button class="u-act-btn edit" title="Edit name" onclick="event.stopPropagation();editUser('${u.id}')">✏️</button>
+                <button class="u-act-btn del" title="Delete" onclick="event.stopPropagation();deleteUser('${u.id}')">🗑️</button>
+            </div>
+            <span class="u-emoji">${u.emoji}</span>
+            <div class="u-name">${u.name}${hasLock ? ' <span style="font-size:.65rem;color:var(--gold)">🔒</span>' : ''}</div>
+            <div class="u-sub">Last: ${u.lastActive || '—'}</div>`;
+        card.addEventListener('click', () => {
+            document.querySelectorAll('.user-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedUserId = u.id;
+            document.getElementById('continueBtn').disabled = false;
+        });
+        grid.appendChild(card);
+    });
+
+    const addCard = document.createElement('div');
+    addCard.className = 'add-user-card';
+    addCard.innerHTML = `<span class="add-icon">＋</span><div class="add-lbl">Add Learner</div>`;
+    addCard.addEventListener('click', () => showRegistrationForm(false));
+    grid.appendChild(addCard);
+}
+
+function deleteUser(userId) {
+    const users = getUsers();
+    const u = users.find(x => x.id === userId);
+    if (!u) return;
+    if (!confirm(`Delete "${u.name}"? All their progress and scores will be removed.`)) return;
+    const updated = users.filter(x => x.id !== userId);
+    localStorage.setItem('ilh_users', JSON.stringify(updated));
+    // Remove scores
+    try {
+        const playerName = (u.emoji + ' ' + u.name).trim();
+        const scores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        localStorage.setItem('ilh_scores', JSON.stringify(scores.filter(s => s.player !== playerName)));
+    } catch(e) {}
+    // Remove achievements & progress keys
+    ['ilh_ach_','ilh_progress_quran_aya_','ilh_progress_words_','pm_pb_'].forEach(prefix => {
+        try { localStorage.removeItem(prefix + userId); } catch(e) {}
+    });
+    // If deleted user was active, clear active
+    if (localStorage.getItem('ilh_active_user') === userId) {
+        localStorage.removeItem('ilh_active_user');
+    }
+    buildUserPicker();
+}
+
+function editUser(userId) {
+    const users = getUsers();
+    const u = users.find(x => x.id === userId);
+    if (!u) return;
+    const newName = prompt('New name for ' + u.name + ':', u.name);
+    if (newName === null) return;
+    const trimmed = newName.trim();
+    if (trimmed.length < 2) { alert('Name must be at least 2 characters.'); return; }
+    const oldPlayerName = (u.emoji + ' ' + u.name).trim();
+    u.name = trimmed;
+    const newPlayerName = (u.emoji + ' ' + u.name).trim();
+    localStorage.setItem('ilh_users', JSON.stringify(users));
+    // Update existing scores so "Mine" filter still works
+    try {
+        const scores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        const updated = scores.map(s => s.player === oldPlayerName ? {...s, player: newPlayerName} : s);
+        localStorage.setItem('ilh_scores', JSON.stringify(updated));
+    } catch(e) {}
+    buildUserPicker();
+}
+
+function showTutorial() {
+    document.getElementById('tutOverlay')?.remove();
+    const steps = [
+        { em: '🕌', title: t('ts1t'), desc: t('ts1d') },
+        { em: '🎮', title: t('ts2t'), desc: t('ts2d') },
+        { em: '📊', title: t('ts3t'), desc: t('ts3d') },
+        { em: '🏆', title: t('ts4t'), desc: t('ts4d') },
+        { em: '👨‍👩‍👧', title: t('ts5t'), desc: t('ts5d') },
+        { em: '🏠', title: t('ts6t'), desc: t('ts6d') },
+        { em: '✨', title: t('ts7t'), desc: t('ts7d') }
+    ];
+    let current = 0;
+    const overlay = document.createElement('div');
+    overlay.className = 'tut-overlay'; overlay.id = 'tutOverlay';
+    function closeTutorial() {
+        overlay.classList.add('tut-exit');
+        setTimeout(() => overlay.remove(), 300);
+        const u = getActiveUser();
+        if (u) localStorage.setItem('ilh_tutorial_seen_' + u.id, '1');
+    }
+    function render() {
+        const s = steps[current];
+        const isFirst = current === 0;
+        const isLast  = current === steps.length - 1;
+        overlay.innerHTML = `<div class="tut-card">
+            <div class="tut-step-badge">${t('tut_step_of',{n:current+1,total:steps.length})}</div>
+            <span class="tut-em">${s.em}</span>
+            <h2 class="tut-title">${s.title}</h2>
+            <p class="tut-desc">${s.desc}</p>
+            <div class="tut-dots">${steps.map((_,i) => `<span class="tut-dot${i===current?' active':''}"></span>`).join('')}</div>
+            <div class="tut-actions">
+                <button class="tut-prev" id="tutPrev" ${isFirst?'disabled':''}>${t('tut_back_btn')}</button>
+                <button class="tut-next" id="tutNext">${isLast ? t('tut_finish') : t('tut_next_btn')}</button>
+            </div>
+            ${!isLast ? `<div class="tut-skip-wrap"><button class="tut-skip" id="tutSkip">${t('tut_skip_lbl')}</button></div>` : ''}
+        </div>`;
+        overlay.querySelector('#tutNext').onclick = () => { if (isLast) closeTutorial(); else { current++; render(); } };
+        if (!isFirst) overlay.querySelector('#tutPrev').onclick = () => { current--; render(); };
+        const sk = overlay.querySelector('#tutSkip');
+        if (sk) sk.onclick = closeTutorial;
+    }
+    document.body.appendChild(overlay);
+    render();
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeTutorial(); });
+}
+
+// V9: Printable Certificate of Achievement
+function showCertificate() {
+    const user = getActiveUser();
+    if (!user) return;
+    const old = document.getElementById('certOverlay');
+    if (old) old.remove();
+    const ayaProg   = getUserProgress('quran_aya', user.id);
+    const wordsProg = getUserProgress('words', user.id);
+    const streak    = calcStreak(user.id);
+    const gameScore = getTotalGameScore(user.id);
+    const lvl       = getLevelInfo(gameScore);
+    const dateStr   = new Date().toLocaleDateString(_lang === 'en' ? 'en-GB' : undefined, { year:'numeric', month:'long', day:'numeric' });
+    const overlay = document.createElement('div');
+    overlay.className = 'cert-overlay';
+    overlay.id = 'certOverlay';
+    overlay.innerHTML = `
+    <div class="cert-card">
+        <div class="cert-border">
+            <span class="cert-em">🏅</span>
+            <div class="cert-brand">${t('cert_brand')}</div>
+            <div class="cert-title">${t('cert_title')}</div>
+            <div class="cert-sub">${t('cert_sub')}</div>
+            <div class="cert-name">${user.emoji} ${user.name}</div>
+            <div class="cert-level">${lvl.emoji} ${t('lvl_label',{n:lvl.level})}: ${t(lvl.title)}</div>
+            <div class="cert-stats">
+                <div><strong>${ayaProg.mastered.length}</strong><span>${t('stat_ayahs')}</span></div>
+                <div><strong>${wordsProg.mastered.length}</strong><span>${t('stat_words')}</span></div>
+                <div><strong>${gameScore.toLocaleString()}</strong><span>${t('stat_points')}</span></div>
+                <div><strong>${streak}</strong><span>${t('stat_streak')}</span></div>
+            </div>
+            <div class="cert-date">${dateStr}</div>
+        </div>
+        <div class="cert-actions">
+            <button class="cert-btn" onclick="window.print()">🖨️ ${t('cert_print')}</button>
+            <button class="cert-btn sec" onclick="document.getElementById('certOverlay').remove()">${t('btn_back')}</button>
+        </div>
+    </div>`;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+// V9: "What's New" announcement for returning users
+function showWhatsNew() {
+    localStorage.setItem('ilh_v9_seen', '1');
+    const overlay = document.createElement('div');
+    overlay.className = 'tut-overlay';
+    overlay.innerHTML = `<div class="tut-card" style="max-width:480px;">
+        <div class="tut-step-badge">✨ ${t('whatsnew_badge')}</div>
+        <span class="tut-em">🚀</span>
+        <h2 class="tut-title">${t('whatsnew_title')}</h2>
+        <ul class="wn-list">
+            <li>🌍 ${t('whatsnew_1')}</li>
+            <li>🎨 ${t('whatsnew_2')}</li>
+            <li>🏅 ${t('whatsnew_3')}</li>
+            <li>📈 ${t('whatsnew_4')}</li>
+        </ul>
+        <button class="tut-next" style="width:100%;">${t('whatsnew_btn')}</button>
+    </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('.tut-next').onclick = () => overlay.remove();
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+function showPasswordPrompt(user, onSuccess) {
+    // Remove any existing overlay
+    document.getElementById('pwdOverlay')?.remove();
+    const overlay = document.createElement('div');
+    overlay.className = 'pwd-overlay';
+    overlay.id = 'pwdOverlay';
+    overlay.innerHTML = `
+        <div class="pwd-card">
+            <span class="pwd-em">${user.emoji}</span>
+            <h3>${user.name}</h3>
+            <p class="pwd-sub">${t('pwd_protected')}</p>
+            <input class="reg-input" type="password" id="pwdInput" placeholder="${t('pwd_enter_ph')}" maxlength="32" autocomplete="current-password" style="text-align:center;letter-spacing:0.15em;">
+            <p class="pwd-error" id="pwdError"></p>
+            <button class="btn-login" id="pwdConfirmBtn" style="margin-top:14px;">${t('pwd_unlock_btn')}</button>
+            <div style="text-align:center;margin-top:10px;">
+                <button class="btn-text" onclick="document.getElementById('pwdOverlay').remove()">${t('pwd_cancel_btn')}</button>
+            </div>
+        </div>`;
+    document.body.appendChild(overlay);
+    const input = overlay.querySelector('#pwdInput');
+    const errEl = overlay.querySelector('#pwdError');
+    input.focus();
+    const attempt = () => {
+        const val = input.value;
+        if (hashPwd(val) === user.passwordHash) {
+            overlay.remove();
+            onSuccess();
+        } else {
+            errEl.textContent = t('pwd_wrong_msg');
+            input.value = '';
+            input.classList.add('reg-input');
+            input.style.borderColor = 'var(--red)';
+            setTimeout(() => { input.style.borderColor = ''; }, 1500);
+            input.focus();
+        }
+    };
+    overlay.querySelector('#pwdConfirmBtn').onclick = attempt;
+    input.onkeydown = e => { if (e.key === 'Enter') attempt(); };
+    overlay.onclick = e => { if (e.target === overlay) overlay.remove(); };
+}
+
+function changePwd(userId) {
+    const users = getUsers();
+    const u = users.find(x => x.id === userId);
+    if (!u) return;
+    const action = u.passwordHash
+        ? prompt(`Change password for "${u.name}".\nEnter new password (leave blank to remove password):`, '')
+        : prompt(`Set a password for "${u.name}" (leave blank to cancel):`);
+    if (action === null) return;
+    const trimmed = action.trim();
+    if (!trimmed && !u.passwordHash) return; // cancel if no existing pwd and blank input
+    if (!trimmed) {
+        if (confirm('Remove password from this profile?')) {
+            delete u.passwordHash;
+            saveUsers(users);
+            buildUserPicker();
+        }
+    } else {
+        u.passwordHash = hashPwd(trimmed);
+        saveUsers(users);
+        buildUserPicker();
+    }
+}
+
+function showRegistrationForm(isFirst = false) {
+    document.getElementById('userPicker').style.display    = 'none';
+    document.getElementById('registrationForm').style.display = 'block';
+    document.getElementById('regTitle').textContent     = isFirst ? 'Welcome! Create your profile' : 'Add a new learner';
+    document.getElementById('regSub').textContent       = isFirst ? 'Set up your learning profile to get started' : 'Create another learner profile';
+    document.getElementById('backToPickerWrap').style.display = isFirst ? 'none' : 'block';
+    document.getElementById('regName').value = '';
+    document.getElementById('regPassword').value = '';
+    const warn = document.getElementById('dupNameWarning');
+    if (warn) warn.style.display = 'none';
+    buildEmojiGrid();
+    document.getElementById('regName').focus();
+}
+
+function showUserPicker() {
+    document.getElementById('userPicker').style.display    = 'block';
+    document.getElementById('registrationForm').style.display = 'none';
+    buildUserPicker();
+}
+
+function findUserByName(name) {
+    const n = name.trim().toLowerCase();
+    if (!n) return null;
+    return getUsers().find(u => u.name.trim().toLowerCase() === n) || null;
+}
+
+function signInExistingUser(user) {
+    if (user.passwordHash) {
+        showPasswordPrompt(user, () => {
+            setActiveId(user.id);
+            touchLastActive(user.id);
+            launchPortal();
+        });
+    } else {
+        setActiveId(user.id);
+        touchLastActive(user.id);
+        launchPortal();
+    }
+}
+
+function updateCreateBtn() {
+    const name  = document.getElementById('regName').value.trim();
+    const dup   = findUserByName(name);
+    const warn  = document.getElementById('dupNameWarning');
+    if (warn) warn.style.display = dup ? 'flex' : 'none';
+    document.getElementById('createProfileBtn').disabled = !(name.length >= 2 && selectedEmoji) || !!dup;
+}
+
+function initLoginScreen() {
+    const users = getUsers();
+    if (users.length === 0) {
+        showRegistrationForm(true);
+    } else {
+        showUserPicker();
+    }
+
+    document.getElementById('regName').oninput = updateCreateBtn;
+
+    document.getElementById('createProfileBtn').onclick = () => {
+        const name = document.getElementById('regName').value.trim();
+        const pwd  = document.getElementById('regPassword').value;
+        if (!name || !selectedEmoji) return;
+        const isFirstUser = getUsers().length === 0;
+        const user = createUser(name, selectedEmoji, pwd);
+        setActiveId(user.id);
+        touchLastActive(user.id);
+        if (isFirstUser) wipeLegacyData();
+        launchPortal();
+    };
+
+    document.getElementById('continueBtn').onclick = () => {
+        if (!selectedUserId) return;
+        const u = getUsers().find(x => x.id === selectedUserId);
+        if (u) signInExistingUser(u);
+    };
+
+    document.getElementById('dupSignInBtn').onclick = () => {
+        const name = document.getElementById('regName').value.trim();
+        const u = findUserByName(name);
+        if (u) signInExistingUser(u);
+    };
+
+    document.getElementById('backToPickerBtn').onclick = showUserPicker;
+}
+
+// ================================================================
+// PORTAL
+// ================================================================
+function launchPortal() {
+    showScreen('portal');
+    // Reset stale login-screen state so it can't be re-triggered (e.g. by the Enter-key
+    // shortcut) while the user is already on the portal.
+    selectedUserId = null;
+    const staleContinueBtn = document.getElementById('continueBtn');
+    if (staleContinueBtn) staleContinueBtn.disabled = true;
+    const user = getActiveUser();
+    if (!user) { showScreen('login'); return; }
+
+    // User bar
+    document.getElementById('portalAvatar').textContent = user.emoji;
+    document.getElementById('portalName').textContent   = user.name;
+
+    // Learner count in subtitle
+    const allUsers = getUsers();
+    const learnerCount = allUsers.length;
+    document.getElementById('portalSubtitle').textContent = `16 games · ${learnerCount} learner${learnerCount !== 1 ? 's' : ''} on this device`;
+
+    // Progress hero (with animated counters)
+    renderProgHero(user);
+
+    // App card progress bars
+    renderAppCardProgress(user);
+
+    // V7: Staggered card load animation
+    animateCards();
+
+    // V7: Init search
+    initSearch();
+
+    // V8: Personal best badges on every game card
+    updateCardBadges(user);
+
+    // V8: Check and show achievement toasts
+    checkAchievements(user);
+
+    // V11: Check for newly unlocked stickers
+    checkNewStickers(user);
+
+    // V10: Daily challenge + recently played
+    renderDailyChallenge();
+    renderRecentlyPlayed(user);
+
+    // Global leaderboard
+    renderGlobalLeaderboard();
+
+    // Tutorial: auto-show for first-time users on this device
+    if (!localStorage.getItem('ilh_tutorial_seen_' + user.id)) {
+        setTimeout(() => showTutorial(), 700);
+    } else if (!localStorage.getItem('ilh_v9_seen')) {
+        // V9: announce new features to returning users
+        setTimeout(() => showWhatsNew(), 700);
+    }
+}
+
+// V9: Level system — turns total points into a rank title
+const LEVELS = [
+    { min: 0,      title: 'lvl_t1', emoji: '🌱' },
+    { min: 500,    title: 'lvl_t2', emoji: '🌿' },
+    { min: 1500,   title: 'lvl_t3', emoji: '🌳' },
+    { min: 3500,   title: 'lvl_t4', emoji: '📖' },
+    { min: 7000,   title: 'lvl_t5', emoji: '🕯️' },
+    { min: 13000,  title: 'lvl_t6', emoji: '🌟' },
+    { min: 25000,  title: 'lvl_t7', emoji: '💎' },
+    { min: 50000,  title: 'lvl_t8', emoji: '👑' },
+    { min: 100000, title: 'lvl_t9', emoji: '🏆' },
+];
+function getLevelInfo(score) {
+    let idx = 0;
+    for (let i = 0; i < LEVELS.length; i++) { if (score >= LEVELS[i].min) idx = i; }
+    const cur  = LEVELS[idx];
+    const next = LEVELS[idx + 1];
+    const pct  = next ? Math.round((score - cur.min) / (next.min - cur.min) * 100) : 100;
+    return { level: idx + 1, emoji: cur.emoji, title: cur.title, pct, next: next ? next.min : null };
+}
+
+function renderProgHero(user) {
+    const ayaProg   = getUserProgress('quran_aya', user.id);
+    const wordsProg = getUserProgress('words',     user.id);
+    const ayaM      = ayaProg.mastered.length;
+    const wordsM    = wordsProg.mastered.length;
+    const total     = ayaM + wordsM;
+    const streak    = calcStreak(user.id);
+    const played    = getGamesPlayedCount(user.id);
+    const gameScore = getTotalGameScore(user.id);
+
+    // Today's sessions
+    const today = new Date().toLocaleDateString();
+    const playerName = (user.emoji + ' ' + user.name).trim();
+    const allScores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+    const todayCount = allScores.filter(s => s.player === playerName && s.date === today).length;
+
+    // Animated count-up
+    animateCounter(document.getElementById('phAyahs'), ayaM);
+    animateCounter(document.getElementById('phWords'), wordsM);
+    animateCounter(document.getElementById('phTotal'), gameScore); // V8: total points
+    animateCounter(document.getElementById('phDays'),  streak);
+    animateCounter(document.getElementById('phToday'), todayCount);
+
+    // Time-based greeting
+    const hr = new Date().getHours();
+    const grKey = hr < 5 ? 'gr_owl' : hr < 12 ? 'gr_morning' : hr < 17 ? 'gr_afternoon' : hr < 21 ? 'gr_evening' : 'gr_night';
+    document.getElementById('phGreeting').textContent = `${t(grKey)}, ${user.emoji} ${user.name}`;
+    document.getElementById('phMsg').textContent = played > 0
+        ? t('ph_played', { n: played, s: played !== 1 ? 's' : '', m: total })
+        : t('ph_welcome', { name: user.name });
+
+    // Stat labels
+    document.querySelectorAll('.ph-lbl')[0].textContent = t('stat_ayahs');
+    document.querySelectorAll('.ph-lbl')[1].textContent = t('stat_words');
+    document.querySelectorAll('.ph-lbl')[2].textContent = t('stat_points');
+    document.querySelectorAll('.ph-lbl')[3].textContent = streak > 0 ? t('stat_streak') : t('stat_streak0');
+    document.querySelectorAll('.ph-lbl')[4].textContent = todayCount > 0 ? t('stat_today') : t('stat_today0');
+
+    // V9: Level system
+    const lvl = getLevelInfo(gameScore);
+    const lvlBadge = document.getElementById('phLevelBadge');
+    const lvlFill  = document.getElementById('phLevelFill');
+    const lvlNext  = document.getElementById('phLevelNext');
+    if (lvlBadge) lvlBadge.textContent = `${lvl.emoji} ${t('lvl_label',{n:lvl.level})}: ${t(lvl.title)}`;
+    if (lvlFill)  setTimeout(() => { lvlFill.style.width = lvl.pct + '%'; }, 150);
+    if (lvlNext)  lvlNext.textContent = lvl.next !== null ? t('lvl_to_next', {n:(lvl.next - gameScore).toLocaleString()}) : t('lvl_max');
+    const lvlKey = 'ilh_level_' + user.id;
+    const prevLvl = parseInt(localStorage.getItem(lvlKey) || '0', 10);
+    if (lvl.level > prevLvl) {
+        localStorage.setItem(lvlKey, String(lvl.level));
+        if (prevLvl > 0) {
+            setTimeout(() => {
+                showAchievementToast(lvl.emoji, t('lvl_up_title'), t('lvl_up_msg', {title:t(lvl.title), n:lvl.level}));
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => setTimeout(() => playTone(freq, 'sine', 0.09, 0.18), i * 110));
+                for (let i = 0; i < 18; i++) {
+                    const el = document.createElement('div');
+                    el.style.cssText = `position:fixed;top:-30px;left:${5 + Math.random()*90}%;font-size:${1.2+Math.random()*1}rem;pointer-events:none;z-index:999;animation:fall ${1.5+Math.random()*2}s ${Math.random()*0.8}s linear forwards;`;
+                    el.textContent = [lvl.emoji,'⭐','✨','🎉'][Math.floor(Math.random()*4)];
+                    document.body.appendChild(el);
+                    el.addEventListener('animationend', () => el.remove());
+                }
+            }, 1300);
+        }
+    }
+
+    // Streak milestone confetti (7, 14, 30+ days)
+    if (streak >= 7 && !sessionStorage.getItem('ilh_streak_confetti_' + user.id)) {
+        sessionStorage.setItem('ilh_streak_confetti_' + user.id, '1');
+        setTimeout(() => spawnStreakConfetti(streak), 1200);
+    }
+}
+
+function renderAppCardProgress(user) {
+    APPS.forEach(app => {
+        const prog  = getUserProgress(app.id, user.id);
+        const m     = prog.mastered.length;
+        const pct   = app.total ? Math.round(m / app.total * 100) : 0;
+        const fill  = document.getElementById(`prog_${app.id}`);
+        const label = document.getElementById(`label_${app.id}`);
+        if (fill)  fill.style.width = pct + '%';
+        if (label) label.textContent = m > 0 ? `${m} / ${app.total} mastered (${pct}%)` : t('no_prog');
+    });
+}
+
+function calcStreak(userId) {
+    try {
+        const scores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        const users  = getUsers();
+        const u      = users.find(u => u.id === userId);
+        if (!u) return 0;
+        const playerName = (u.emoji + ' ' + u.name).trim();
+        const days = new Set(scores.filter(s => s.player === playerName).map(s => s.date));
+        const d = new Date();
+        // If today has no entry, start counting from yesterday
+        if (!days.has(d.toLocaleDateString())) d.setDate(d.getDate() - 1);
+        let streak = 0;
+        while (days.has(d.toLocaleDateString())) {
+            streak++;
+            d.setDate(d.getDate() - 1);
+        }
+        return streak;
+    } catch { return 0; }
+}
+
+// ── V7: Animated counter (rAF eased) ─────────────────────────────
+function animateCounter(el, target, duration = 900) {
+    const start = parseInt(el.textContent) || 0;
+    if (start === target) { el.textContent = target; return; }
+    const t0 = performance.now();
+    function step(now) {
+        const p = Math.min((now - t0) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3); // ease-out cubic
+        el.textContent = Math.round(start + (target - start) * eased);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+    }
+    requestAnimationFrame(step);
+}
+
+// ── V7: Total game score helper ──────────────────────────────────
+function getTotalGameScore(userId) {
+    try {
+        const users = getUsers();
+        const u     = users.find(u => u.id === userId);
+        if (!u) return 0;
+        const playerName = (u.emoji + ' ' + u.name).trim();
+        const scores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        return scores.filter(s => s.player === playerName).reduce((sum, s) => sum + (s.score || 0), 0);
+    } catch { return 0; }
+}
+
+// ── V7: Games played count ───────────────────────────────────────
+function getGamesPlayedCount(userId) {
+    try {
+        const users = getUsers();
+        const u     = users.find(u => u.id === userId);
+        if (!u) return 0;
+        const playerName = (u.emoji + ' ' + u.name).trim();
+        const scores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        return scores.filter(s => s.player === playerName).length;
+    } catch { return 0; }
+}
+
+function renderLeaderboard() {
+    const users    = getUsers();
+    const activeId = getActiveId();
+    const content  = document.getElementById('leaderboardContent');
+    const count    = document.getElementById('lbUserCount');
+
+    if (!users.length) {
+        content.innerHTML = '<div class="lb-empty">No learners yet — register to appear here!</div>';
+        count.textContent = '0 learners';
+        return;
+    }
+
+    // Build scores
+    const scores = users.map(u => {
+        const ayaM      = getUserProgress('quran_aya', u.id).mastered.length;
+        const wordsM    = getUserProgress('words', u.id).mastered.length;
+        const shooterHi = parseInt(localStorage.getItem(`ilh_topscore_spaceshooter_${u.id}`) || '0');
+        return { user: u, ayaM, wordsM, shooterHi, total: ayaM + wordsM };
+    }).sort((a,b) => b.total - a.total);
+
+    count.textContent = `${users.length} learner${users.length !== 1 ? 's' : ''}`;
+
+    const rankLabels = ['gold-rank','silver-rank','bronze-rank'];
+    const rankEmojis = ['🥇','🥈','🥉'];
+
+    content.innerHTML = `
+        <table class="lb-table">
+            <thead>
+                <tr>
+                    <th style="width:44px;">#</th>
+                    <th>Learner</th>
+                    <th>Ayahs</th>
+                    <th>Words</th>
+                    <th title="Star Word Defender high score">🚀 Shooter</th>
+                    <th>Progress</th>
+                    <th style="text-align:right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${scores.map((s,i) => {
+                    const isMe    = s.user.id === activeId;
+                    const maxTotal= scores[0].total || 1;
+                    const pct     = Math.round(s.total / maxTotal * 100);
+                    const rankCls = rankLabels[i] || '';
+                    const medal   = rankEmojis[i] || `#${i+1}`;
+                    return `<tr${isMe?' class="me"':''}>
+                        <td><span class="lb-rank ${rankCls}">${medal}</span></td>
+                        <td><div class="lb-user"><span class="lb-avatar">${s.user.emoji}</span><span class="lb-name">${s.user.name}${isMe?' <span style="font-size:0.65rem;color:var(--gold);font-weight:700;">YOU</span>':''}</span></div></td>
+                        <td>${s.ayaM}</td>
+                        <td>${s.wordsM}</td>
+                        <td style="color:var(--gold);font-size:0.78rem;">${s.shooterHi > 0 ? '⭐'+s.shooterHi : '—'}</td>
+                        <td><div class="lb-bar-wrap"><div class="lb-bar"><div class="lb-bar-fill" style="width:${pct}%"></div></div></div></td>
+                        <td class="lb-score">${s.total}</td>
+                    </tr>`;
+                }).join('')}
+            </tbody>
+        </table>`;
+}
+
+// ================================================================
+// GLOBAL LEADERBOARD
+// ================================================================
+let glbCurrentFilter = 'all';
+
+// Category groupings — all game name strings used across apps
+const GLB_CATS = {
+    memory:    ['🎨 Pattern Memory','🌈 Color Sequence','🧠 Sequential Memory','🃏 Memory Pairs'],
+    words:     ['🔤 Word Builder','📝 Word Maker','🔡 Word Maker','👂 Listen & Find','🚀 Space Shooter'],
+    quran:     ['📖 Quran Pages','📖 Page Challenge','📖 Aya Challenge'],
+    kids:      ['🫧 Bubble Letters','🔍 Find the Letter','🌹 Ahlul Bayt Quiz'],
+    flashcards:['flashcards','📖 Word Flashcards','📖 Aya Flashcards'],
+};
+
+// ================================================================
+// V8: CARD PERSONAL BEST BADGES
+// ================================================================
+// Maps each app filename → game name(s) used in ilh_scores
+const CARD_GAMES = {
+    'quran_aya_by_aya_flash_card_memorizer.html':    ['📖 Aya Flashcards'],
+    'words_flash_card_memorizer.html':               ['📖 Word Flashcards'],
+    'quran_ayas_first_last_word_memorizer_game.html':['📖 Quran Pages'],
+    'memory_quran_game_skip_gram_by_page.html':      ['📖 Page Challenge'],
+    'memory_quran_aya_skip_gram_game.html':          ['📖 Aya Challenge'],
+    'space_shooter_words_game.html':                 ['🚀 Space Shooter'],
+    'quran_word_maker.html':                         ['📝 Word Maker'],
+    'bubble_pop_arabic.html':                        ['🫧 Bubble Letters'],
+    'find_the_letter.html':                          ['🔍 Find the Letter'],
+    'memory_pairs_quran.html':                       ['🃏 Memory Pairs'],
+    'word_builder_quran.html':                       ['🔤 Word Builder'],
+    'sequential_memory_quran.html':                  ['🧠 Sequential Memory'],
+    'listen_and_find_quran.html':                    ['👂 Listen & Find'],
+    'ahlulbayt_cards.html':                          ['🌹 Ahlul Bayt Quiz'],
+    'photo_memory_by_pattern.html':                  ['🎨 Pattern Memory','🌈 Color Sequence'],
+};
+
+function getActivePlayerLabel() {
+    const u = getActiveUser();
+    return u ? `${u.emoji || ''} ${u.name}`.trim() : null;
+}
+
+function updateCardBadges(user) {
+    try {
+        const playerLabel = `${user.emoji || ''} ${user.name}`.trim();
+        const scores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        const bests = {};
+        scores.forEach(e => {
+            if (e.player === playerLabel && e.score > 0) {
+                if (!bests[e.game] || e.score > bests[e.game]) bests[e.game] = e.score;
+            }
+        });
+        document.querySelectorAll('.app-card[href]').forEach(card => {
+            const filename = (card.getAttribute('href') || '').split('/').pop();
+            const gameNames = CARD_GAMES[filename];
+            if (!gameNames) return;
+            let best = 0;
+            gameNames.forEach(gn => { if ((bests[gn] || 0) > best) best = bests[gn] || 0; });
+            const footer = card.querySelector('.card-footer');
+            if (!footer) return;
+            let badge = card.querySelector('.card-best');
+            if (best > 0) {
+                if (!badge) { badge = document.createElement('span'); badge.className = 'card-best'; footer.insertBefore(badge, footer.firstChild); }
+                badge.textContent = `⭐ ${best.toLocaleString()}`;
+                card.classList.add('card-played');
+            } else {
+                if (badge) badge.remove();
+                card.classList.remove('card-played');
+            }
+        });
+    } catch(e) {}
+}
+
+// ================================================================
+// V8: ACHIEVEMENT TOASTS
+// ================================================================
+function spawnStreakConfetti(streak) {
+    const emojis = streak >= 30 ? ['⚡','🌙','⭐','✨','🏆'] : streak >= 14 ? ['🌙','⭐','✨','🔥'] : ['🔥','⭐','✨'];
+    const count = streak >= 30 ? 30 : streak >= 14 ? 20 : 14;
+    for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.style.cssText = `position:fixed;top:-30px;left:${5 + Math.random()*90}%;font-size:${1.2+Math.random()*1}rem;pointer-events:none;z-index:999;animation:fall ${1.5+Math.random()*2}s ${Math.random()*0.8}s linear forwards;`;
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        document.body.appendChild(el);
+        el.addEventListener('animationend', () => el.remove());
+    }
+}
+
+function showAchievementToast(icon, title, msg) {
+    const old = document.getElementById('achieveToast');
+    if (old) old.remove();
+    const toast = document.createElement('div');
+    toast.id = 'achieveToast';
+    toast.className = 'achieve-toast';
+    toast.innerHTML = `<span class="at-icon">${icon}</span><div><div class="at-title">${title}</div><div class="at-msg">${msg}</div></div>`;
+    document.body.appendChild(toast);
+    setTimeout(() => { toast.classList.add('hiding'); setTimeout(() => toast.remove(), 400); }, 4500);
+}
+
+function getAchievementsList(user) {
+    const played = getGamesPlayedCount(user.id);
+    const score  = getTotalGameScore(user.id);
+    const streak = calcStreak(user.id);
+    return [
+        { id:'score_50000', cond:score>=50000, icon:'👑', title:t('ach_t_50k'), msg:t('ach_m_50k') },
+        { id:'score_10000', cond:score>=10000, icon:'💍', title:t('ach_t_10k'), msg:t('ach_m_10k') },
+        { id:'score_5000',  cond:score>=5000,  icon:'💎', title:t('ach_t_5k'),  msg:t('ach_m_5k')  },
+        { id:'score_1000',  cond:score>=1000,  icon:'🏆', title:t('ach_t_1k'),  msg:t('ach_m_1k')  },
+        { id:'score_500',   cond:score>=500,   icon:'⭐', title:t('ach_t_500'), msg:t('ach_m_500') },
+        { id:'streak_30',   cond:streak>=30,   icon:'⚡', title:t('ach_t_s30'), msg:t('ach_m_s30') },
+        { id:'streak_14',   cond:streak>=14,   icon:'🌙', title:t('ach_t_s14'), msg:t('ach_m_s14') },
+        { id:'streak_7',    cond:streak>=7,    icon:'🔥', title:t('ach_t_s7'),  msg:t('ach_m_s7')  },
+        { id:'streak_3',    cond:streak>=3,    icon:'🔥', title:t('ach_t_s3'),  msg:t('ach_m_s3', {n:streak}) },
+        { id:'plays_50',    cond:played>=50,   icon:'🎓', title:t('ach_t_p50'), msg:t('ach_m_p50') },
+        { id:'plays_25',    cond:played>=25,   icon:'📚', title:t('ach_t_p25'), msg:t('ach_m_p25') },
+        { id:'ten_games',   cond:played>=10,   icon:'🌟', title:t('ach_t_p10'), msg:t('ach_m_p10') },
+        { id:'five_games',  cond:played>=5,    icon:'🎯', title:t('ach_t_p5'),  msg:t('ach_m_p5')  },
+        { id:'first_game',  cond:played>=1,    icon:'🎮', title:t('ach_t_p1'),  msg:t('ach_m_p1')  },
+    ];
+}
+
+function checkAchievements(user) {
+    try {
+        const key = `ilh_ach_${user.id}`;
+        const seen = JSON.parse(localStorage.getItem(key) || '[]');
+        const achievements = getAchievementsList(user);
+        for (const ach of achievements) {
+            if (ach.cond && !seen.includes(ach.id)) {
+                seen.push(ach.id);
+                localStorage.setItem(key, JSON.stringify(seen));
+                setTimeout(() => showAchievementToast(ach.icon, ach.title, ach.msg), 1500);
+                break;
+            }
+        }
+    } catch(e) {}
+}
+
+// V10: Trophy Case — visual gallery of all badges (locked + unlocked)
+function showTrophyCase() {
+    const user = getActiveUser();
+    if (!user) return;
+    const old = document.getElementById('trophyOverlay');
+    if (old) old.remove();
+    const achievements = getAchievementsList(user).slice().reverse(); // easiest-first display order
+    const unlockedCount = achievements.filter(a => a.cond).length;
+    const overlay = document.createElement('div');
+    overlay.className = 'tut-overlay';
+    overlay.id = 'trophyOverlay';
+    overlay.innerHTML = `<div class="tut-card" style="max-width:540px;">
+        <div class="tut-step-badge">🏆 ${t('trophy_count', {n:unlockedCount, total:achievements.length})}</div>
+        <h2 class="tut-title">${t('trophy_title')}</h2>
+        <div class="trophy-grid">
+            ${achievements.map(a => `
+                <div class="trophy-cell ${a.cond ? 'unlocked' : 'locked'}">
+                    <span class="trophy-icon">${a.cond ? a.icon : '🔒'}</span>
+                    <span class="trophy-name">${a.cond ? a.title : '???'}</span>
+                </div>`).join('')}
+        </div>
+        <button class="tut-next" style="width:100%;">${t('btn_back')}</button>
+    </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('.tut-next').onclick = () => overlay.remove();
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+// V10: Family Dashboard — compare every learner on this device
+function showFamilyDashboard() {
+    const old = document.getElementById('familyOverlay');
+    if (old) old.remove();
+    const users = getUsers();
+    const rows = users.map(u => {
+        const score  = getTotalGameScore(u.id);
+        const streak = calcStreak(u.id);
+        const lvl    = getLevelInfo(score);
+        return { u, score, streak, lvl };
+    }).sort((a, b) => b.score - a.score);
+    const overlay = document.createElement('div');
+    overlay.className = 'tut-overlay';
+    overlay.id = 'familyOverlay';
+    overlay.innerHTML = `<div class="tut-card" style="max-width:560px;">
+        <span class="tut-em">👨‍👩‍👧‍👦</span>
+        <h2 class="tut-title">${t('family_title')}</h2>
+        <div class="family-list">
+            ${rows.map((r, i) => `
+                <div class="family-row">
+                    <span class="family-rank">${i===0 ? '🥇' : i===1 ? '🥈' : i===2 ? '🥉' : (i+1)}</span>
+                    <span class="family-emoji">${r.u.emoji}</span>
+                    <span class="family-name">${r.u.name}</span>
+                    <span class="family-level">${r.lvl.emoji} ${t(r.lvl.title)}</span>
+                    <span class="family-score">${r.score.toLocaleString()} ${t('stat_points')}</span>
+                </div>`).join('') || `<p style="color:var(--muted);font-size:0.85rem;">${t('no_prog')}</p>`}
+        </div>
+        <button class="tut-next" style="width:100%;">${t('btn_back')}</button>
+    </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('.tut-next').onclick = () => overlay.remove();
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+// V11: Sticker Collection — one collectible sticker per unique game
+function getUniqueGamesList() {
+    const seen = new Set();
+    const list = [];
+    Object.entries(GAME_META).forEach(([name, meta]) => {
+        if (seen.has(meta.url)) return;
+        seen.add(meta.url);
+        list.push({ name, em: meta.em, url: meta.url });
+    });
+    return list;
+}
+
+function getEarnedGameUrls(user) {
+    const earned = new Set();
+    try {
+        const playerName = (user.emoji + ' ' + user.name).trim();
+        const scores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        scores.filter(s => s.player === playerName).forEach(s => {
+            const meta = GAME_META[s.game];
+            if (meta) earned.add(meta.url);
+        });
+    } catch(e) {}
+    return earned;
+}
+
+function showStickerBook() {
+    const user = getActiveUser();
+    if (!user) return;
+    const old = document.getElementById('stickerOverlay');
+    if (old) old.remove();
+    const games = getUniqueGamesList();
+    const earnedUrls = getEarnedGameUrls(user);
+    const earnedCount = games.filter(g => earnedUrls.has(g.url)).length;
+    const overlay = document.createElement('div');
+    overlay.className = 'tut-overlay';
+    overlay.id = 'stickerOverlay';
+    overlay.innerHTML = `<div class="tut-card" style="max-width:560px;">
+        <div class="tut-step-badge">🎟️ ${t('sticker_count', { n: earnedCount, total: games.length })}</div>
+        <h2 class="tut-title">${t('sticker_title')}</h2>
+        <div class="sticker-grid">
+            ${games.map((g, i) => {
+                const isEarned = earnedUrls.has(g.url);
+                return `<div>
+                    <div class="sticker-cell ${isEarned ? 'earned' : 'locked'}" style="--rot:${(i % 5 - 2) * 4}deg;" title="${isEarned ? g.name : '???'}">
+                        <span class="sticker-icon">${isEarned ? g.em : '⬜'}</span>
+                    </div>
+                    ${isEarned ? `<span class="sticker-name">${g.name.replace(/^[\p{Emoji}\s]+/u, '').trim()}</span>` : ''}
+                </div>`;
+            }).join('')}
+        </div>
+        <button class="tut-next" style="width:100%;">${t('btn_back')}</button>
+    </div>`;
+    document.body.appendChild(overlay);
+    overlay.querySelector('.tut-next').onclick = () => overlay.remove();
+    overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+// V11: Notify when a brand-new sticker is unlocked (checked once per portal load)
+function checkNewStickers(user) {
+    try {
+        const key = `ilh_stickers_seen_${user.id}`;
+        const rawSeen = localStorage.getItem(key);
+        const earned = getEarnedGameUrls(user);
+        if (rawSeen === null) {
+            // First time this feature runs for this user: baseline silently, don't
+            // retroactively celebrate games they already played before V11 existed.
+            localStorage.setItem(key, JSON.stringify([...earned]));
+            return;
+        }
+        const seen  = new Set(JSON.parse(rawSeen));
+        const games = getUniqueGamesList();
+        let newest = null;
+        earned.forEach(url => { if (!seen.has(url)) { newest = games.find(g => g.url === url) || newest; seen.add(url); } });
+        if (newest) {
+            localStorage.setItem(key, JSON.stringify([...seen]));
+            setTimeout(() => showAchievementToast(
+                `<span class="sticker-toast-icon">${newest.em}</span>`,
+                t('sticker_unlocked_title'),
+                t('sticker_unlocked_msg', { game: newest.name.replace(/^[\p{Emoji}\s]+/u, '').trim() })
+            ), 1700);
+        }
+    } catch(e) {}
+}
+
+// V11: Surprise Me — picks a random visible game card to play
+function surpriseMe() {
+    const cards = [...document.querySelectorAll('.app-card')].filter(c => !c.classList.contains('hidden'));
+    if (!cards.length) return;
+    const btn = document.getElementById('surpriseBtn');
+    if (btn) { btn.style.transform = 'scale(0.9) rotate(8deg)'; setTimeout(() => { btn.style.transform = ''; }, 200); }
+    playTone(660, 'sine', 0.07, 0.06);
+    setTimeout(() => playTone(990, 'sine', 0.07, 0.1), 90);
+    const pick = cards[Math.floor(Math.random() * cards.length)];
+    pick.classList.add('surprise-pick');
+    pick.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => { window.open(pick.href, '_blank'); pick.classList.remove('surprise-pick'); }, 650);
+}
+
+// V11: Mascot Companion — friendly tips on tap
+const MASCOT_TIP_KEYS = [
+    'mascot_tip1','mascot_tip2','mascot_tip3','mascot_tip4','mascot_tip5',
+    'mascot_tip6','mascot_tip7','mascot_tip8','mascot_tip9','mascot_tip10',
+];
+let _mascotTipIdx = -1;
+let _mascotHideTimer = null;
+function showMascotTip() {
+    const bubble = document.getElementById('mascotBubble');
+    if (!bubble) return;
+    const user = getActiveUser();
+    let key;
+    if (user) {
+        const score = getTotalGameScore(user.id);
+        const lvl = getLevelInfo(score);
+        const personalized = [
+            t('mascot_greet', { name: user.name }),
+            t('lvl_to_next', { n: lvl.next !== null ? (lvl.next - score).toLocaleString() : '0' }),
+        ];
+        if (Math.random() < 0.35) {
+            bubble.textContent = personalized[Math.floor(Math.random() * personalized.length)];
+            bubble.classList.remove('show'); void bubble.offsetWidth; bubble.classList.add('show');
+            playTone(880, 'sine', 0.05, 0.08);
+            clearTimeout(_mascotHideTimer);
+            _mascotHideTimer = setTimeout(() => bubble.classList.remove('show'), 5000);
+            return;
+        }
+    }
+    _mascotTipIdx = (_mascotTipIdx + 1) % MASCOT_TIP_KEYS.length;
+    key = MASCOT_TIP_KEYS[_mascotTipIdx];
+    bubble.textContent = t(key);
+    bubble.classList.remove('show'); void bubble.offsetWidth; bubble.classList.add('show');
+    playTone(880, 'sine', 0.05, 0.08);
+    clearTimeout(_mascotHideTimer);
+    _mascotHideTimer = setTimeout(() => bubble.classList.remove('show'), 5000);
+}
+
+// Names that mean "no real player attached" — legacy or default values
+const ANON_NAMES = new Set(['—', 'Player', 'Student', 'Hafiz', '', 'Guest']);
+function isAnon(name) { return !name || ANON_NAMES.has(name.trim()); }
+function displayName(name) { return isAnon(name) ? '👤 Guest' : name; }
+
+function buildGlobalEntries() {
+    const entries = [];
+
+    // 1. Main scores store (all 15 games write here since fixes)
+    try {
+        const arr = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        arr.forEach(e => {
+            if ((e.score || 0) <= 0) return;               // skip zero-score junk
+            entries.push({game: e.game || '?', player: e.player || '—', score: e.score, extra: e.extra || '', date: e.date || '—'});
+        });
+    } catch(e) {}
+
+    // 2. Legacy Pattern Memory history (before ilh_scores migration)
+    try {
+        const pu = JSON.parse(localStorage.getItem('patternMemoryUsersUnlimited') || '[]');
+        pu.forEach(u => (u.scoreHistory || []).forEach(h => {
+            if (!h.points || h.points <= 0) return;        // skip zero-score entries
+            const dup = entries.find(x => x.game === '🎨 Pattern Memory' && x.player.includes(u.name) && x.score === h.points);
+            if (!dup) entries.push({game: '🎨 Pattern Memory', player: `${u.emoji || ''} ${u.name}`.trim(), score: h.points, extra: `Lv.${h.levelAtTime}`, date: h.date || '—'});
+        }));
+    } catch(e) {}
+
+    // 3. Legacy single-best fallback — only if NO named entry exists at all for that game
+    //    'Player' counts as named here (prevents duplicate row alongside the ilh_scores entry)
+    const hasNamed = (g) => entries.some(e => e.game === g && e.player !== '—');
+    if (!hasNamed('🌈 Color Sequence')) { const v=parseInt(localStorage.getItem('colorseq_best')||'0'); if(v>0) entries.push({game:'🌈 Color Sequence',player:'—',score:v,extra:'Personal best',date:'—'}); }
+    if (!hasNamed('🧠 Sequential Memory')) { const v=parseInt(localStorage.getItem('seq_best')||'0'); if(v>0) entries.push({game:'🧠 Sequential Memory',player:'—',score:v,extra:'Personal best',date:'—'}); }
+    if (!hasNamed('🃏 Memory Pairs')) { const v=parseInt(localStorage.getItem('mem_pairs_best')||'0'); if(v>0) entries.push({game:'🃏 Memory Pairs',player:'—',score:v,extra:'Personal best',date:'—'}); }
+
+    // 4. Quran Pages legacy (file-upload drag-drop game)
+    try {
+        const ql = JSON.parse(localStorage.getItem('quranLeaderboard') || '[]');
+        ql.forEach(e => {
+            if ((e.score || 0) <= 0) return;
+            const dup = entries.find(x => x.game === '📖 Quran Pages' && x.player === (e.player||'Hafiz') && x.score === (e.score||0));
+            if (!dup) entries.push({game: '📖 Quran Pages', player: e.player || '—', score: e.score, extra: `Page ${e.page}`, date: e.date || '—'});
+        });
+    } catch(e) {}
+
+    // 5. Word Maker level progress — only if no named scores already exist for this player
+    try {
+        const wm = JSON.parse(localStorage.getItem('wm_progress') || '{}');
+        const done = Object.values(wm).filter(Boolean).length;
+        if (done > 0) {
+            const aid = localStorage.getItem('ilh_active_user');
+            const u   = JSON.parse(localStorage.getItem('ilh_users') || '[]').find(u => u.id === aid);
+            const pl  = u ? `${u.emoji || ''} ${u.name}`.trim() : '—';
+            // Only add if we don't already have a scored Word Maker entry for this player
+            const alreadyHas = entries.some(e => e.game === '📝 Word Maker' && e.player === pl && e.score > 0);
+            if (!alreadyHas) entries.push({game: '📝 Word Maker', player: pl, score: done * 10, extra: `${done} / 100 levels`, date: '—'});
+        }
+    } catch(e) {}
+
+    // 6. Flashcard totals per user
+    try {
+        const fUsers = JSON.parse(localStorage.getItem('ilh_users') || '[]');
+        fUsers.forEach(u => {
+            const ayaM   = getUserProgress('quran_aya', u.id).mastered.length;
+            const wordsM = getUserProgress('words', u.id).mastered.length;
+            const total  = ayaM + wordsM;
+            if (total > 0) {
+                const pl = `${u.emoji || ''} ${u.name}`.trim();
+                // Update existing flashcard entry rather than duplicate
+                const ex = entries.find(x => x.game === 'flashcards' && x.player === pl);
+                if (ex) { ex.score = Math.max(ex.score, total); ex.extra = `${ayaM} ayahs · ${wordsM} words`; }
+                else entries.push({game: 'flashcards', player: pl, score: total, extra: `${ayaM} ayahs · ${wordsM} words`, date: '—'});
+            }
+        });
+    } catch(e) {}
+
+    return entries;
+}
+
+function renderGlobalLeaderboard() {
+    const all = buildGlobalEntries();
+    const myLabel = getActivePlayerLabel();
+
+    // Update "Mine" button label with count
+    const mineBtn = document.getElementById('glbMineBtn');
+    if (mineBtn) {
+        const myCount = myLabel ? all.filter(e => e.player === myLabel).length : 0;
+        mineBtn.textContent = myCount > 0 ? `👤 Mine (${myCount})` : '👤 Mine';
+    }
+
+    let filtered;
+    if (glbCurrentFilter === 'mine') {
+        filtered = myLabel ? all.filter(e => e.player === myLabel) : [];
+    } else if (glbCurrentFilter === 'all') {
+        filtered = all;
+    } else {
+        const cat = GLB_CATS[glbCurrentFilter];
+        filtered = cat ? all.filter(e => cat.includes(e.game)) : all.filter(e => e.game === glbCurrentFilter);
+    }
+
+    const sorted = [...filtered].sort((a, b) => b.score - a.score);
+    const content = document.getElementById('glbContent');
+    const count   = document.getElementById('glbCount');
+
+    count.textContent = `${sorted.length} entr${sorted.length !== 1 ? 'ies' : 'y'}`;
+
+    if (!sorted.length) {
+        const emptyMsg = glbCurrentFilter === 'mine'
+            ? 'No scores yet — play any game to see your personal history here! 🎮'
+            : 'No scores yet in this category — play a game to appear here! 🎮';
+        content.innerHTML = `<div class="glb-no-scores">${emptyMsg}</div>`;
+        return;
+    }
+
+    const medals = ['r1','r2','r3'];
+    const medalEmojis = ['🥇','🥈','🥉'];
+    content.innerHTML = `
+        <table class="glb-table">
+            <thead><tr>
+                <th style="width:36px;">#</th>
+                <th>Game</th>
+                <th>Player</th>
+                <th style="text-align:right;">Score</th>
+                <th>Detail</th>
+                <th>Date</th>
+            </tr></thead>
+            <tbody>${sorted.slice(0, 50).map((e, i) => {
+                const gameName = e.game === 'flashcards' ? '📚 Flashcards' : e.game;
+                const rankCls  = medals[i] || '';
+                const medal    = medalEmojis[i] || `#${i+1}`;
+                const isMe     = myLabel && e.player === myLabel;
+                return `<tr${isMe ? ' class="my-row"' : ''}>
+                    <td><span class="glb-rank ${rankCls}">${medal}</span></td>
+                    <td><span class="glb-game-badge">${gameName}</span></td>
+                    <td>${displayName(e.player)}${isMe ? ' <span style="font-size:0.6rem;color:rgba(212,175,90,0.6);font-weight:700;letter-spacing:.04em;">YOU</span>' : ''}</td>
+                    <td style="text-align:right;" class="glb-score">${e.score.toLocaleString()}</td>
+                    <td style="color:rgba(255,255,255,0.4);font-size:0.75rem;">${e.extra}</td>
+                    <td style="color:rgba(255,255,255,0.3);font-size:0.72rem;">${e.date}</td>
+                </tr>`;
+            }).join('')}</tbody>
+        </table>`;
+}
+
+function filterGLB(btn, cat) {
+    document.querySelectorAll('.glb-filter').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    glbCurrentFilter = cat;
+    renderGlobalLeaderboard();
+}
+
+// ================================================================
+// V7: SEARCH
+// ================================================================
+function initSearch() {
+    const input  = document.getElementById('gameSearch');
+    const clear  = document.getElementById('searchClear');
+    const noRes  = document.getElementById('noResults');
+    const noTerm = document.getElementById('noResultsTerm');
+    if (!input) return;
+
+    function doSearch(q) {
+        q = q.trim().toLowerCase();
+        clear.style.display = q ? 'block' : 'none';
+        const cards = document.querySelectorAll('.app-card');
+        let anyVisible = false;
+        cards.forEach(card => {
+            const text = card.textContent.toLowerCase();
+            const match = !q || text.includes(q);
+            card.classList.toggle('hidden', !match);
+            if (match) anyVisible = true;
+        });
+        // Show/hide sections that are fully hidden
+        document.querySelectorAll('section.section').forEach(sec => {
+            const visibleCards = sec.querySelectorAll('.app-card:not(.hidden)');
+            sec.classList.toggle('all-hidden', visibleCards.length === 0);
+        });
+        noRes.style.display = (!anyVisible && q) ? 'block' : 'none';
+        if (noTerm) noTerm.textContent = q;
+    }
+
+    input.addEventListener('input', e => doSearch(e.target.value));
+    clear.addEventListener('click', () => { input.value = ''; input.focus(); doSearch(''); });
+    // Keyboard shortcut: / to focus search
+    document.addEventListener('keydown', e => {
+        if (e.key === '/' && document.activeElement !== input) {
+            e.preventDefault(); input.focus();
+        }
+        if (e.key === 'Escape' && document.activeElement === input) {
+            input.value = ''; doSearch(''); input.blur();
+        }
+    });
+}
+
+// ================================================================
+// V7: STAGGERED CARD ANIMATION
+// ================================================================
+function animateCards() {
+    document.querySelectorAll('.app-card').forEach((card, i) => {
+        card.style.animationDelay = `${i * 0.04}s`;
+    });
+}
+
+// ================================================================
+// PORTAL BUTTON HANDLERS
+// ================================================================
+function initPortalButtons() {
+    document.getElementById('switchUserBtn').addEventListener('click', () => {
+        localStorage.removeItem('ilh_active_user');
+        showScreen('login');
+        initLoginScreen();
+    });
+
+    document.getElementById('addUserBtn').addEventListener('click', () => {
+        showScreen('login');
+        initLoginScreen();
+        showRegistrationForm(false);
+    });
+
+    document.getElementById('tutorialBtn').addEventListener('click', showTutorial);
+    document.getElementById('certificateBtn').addEventListener('click', showCertificate);
+    document.getElementById('trophyBtn').addEventListener('click', showTrophyCase);
+    document.getElementById('familyBtn').addEventListener('click', showFamilyDashboard);
+    document.getElementById('stickerBtn').addEventListener('click', showStickerBook);
+    document.getElementById('mascotBtn')?.addEventListener('click', showMascotTip);
+    document.getElementById('surpriseBtn')?.addEventListener('click', surpriseMe);
+    document.getElementById('soundBtn').addEventListener('click', toggleSound);
+
+    document.getElementById('clearScoresBtn').addEventListener('click', () => {
+        const user = getActiveUser();
+        if (!user) return;
+        if (!confirm(`Clear all game scores for "${user.name}"? Flashcard progress will NOT be affected.`)) return;
+        try {
+            const playerName = (user.emoji + ' ' + user.name).trim();
+            const scores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+            localStorage.setItem('ilh_scores', JSON.stringify(scores.filter(s => s.player !== playerName)));
+            // Clear per-game best keys that belong to this user
+            ['colorseq_best','seq_best','mem_pairs_best'].forEach(k => localStorage.removeItem(k));
+            localStorage.removeItem('pm_pb_' + user.id);
+            localStorage.removeItem('ilh_ach_' + user.id);
+            renderProgHero(user);
+            renderGlobalLeaderboard();
+            updateCardBadges(user);
+        } catch(e) {}
+    });
+}
+
+// ================================================================
+// V7: KEYBOARD SHORTCUT FOR LOGIN
+// ================================================================
+function initLoginKeyboard() {
+    document.addEventListener('keydown', e => {
+        // Tutorial arrow-key navigation
+        const tut = document.getElementById('tutOverlay');
+        if (tut) {
+            if (e.key === 'ArrowRight') { tut.querySelector('#tutNext')?.click(); return; }
+            if (e.key === 'ArrowLeft')  { tut.querySelector('#tutPrev')?.click(); return; }
+            if (e.key === 'Escape') { (tut.querySelector('#tutSkip') || tut.querySelector('#tutNext'))?.click(); return; }
+        }
+        if (e.key !== 'Enter') return;
+        // Guard: only handle login-screen Enter shortcuts while the login screen is actually visible.
+        // Without this, stale inner-div display state (#userPicker/#registrationForm never reset
+        // after a successful login) could re-trigger Continue/Create clicks while on the portal.
+        if (document.getElementById('screenLogin')?.style.display === 'none') return;
+        const continueBtn = document.getElementById('continueBtn');
+        const createBtn   = document.getElementById('createProfileBtn');
+        const dupBtn       = document.getElementById('dupSignInBtn');
+        const dupWarn      = document.getElementById('dupNameWarning');
+        if (continueBtn && !continueBtn.disabled && continueBtn.closest('#userPicker')?.style.display !== 'none') {
+            continueBtn.click();
+        } else if (dupBtn && dupWarn && dupWarn.style.display !== 'none' && document.getElementById('registrationForm')?.style.display !== 'none') {
+            dupBtn.click();
+        } else if (createBtn && !createBtn.disabled && document.getElementById('registrationForm')?.style.display !== 'none') {
+            createBtn.click();
+        }
+    });
+}
+
+// ================================================================
+// V10: SOUND SYSTEM
+// ================================================================
+let _audioCtx = null;
+function getAudioCtx() {
+    if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return _audioCtx;
+}
+let soundEnabled = localStorage.getItem('ilh_sound') !== '0';
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    localStorage.setItem('ilh_sound', soundEnabled ? '1' : '0');
+    const btn = document.getElementById('soundBtn');
+    if (btn) {
+        btn.textContent = soundEnabled ? t('sound_on_lbl') : t('sound_off_lbl');
+        btn.className = 'user-bar-btn ' + (soundEnabled ? 'sound-on' : 'sound-off');
+    }
+}
+
+function playTone(freq = 660, type = 'sine', vol = 0.08, dur = 0.06) {
+    if (!soundEnabled) return;
+    try {
+        const ctx = getAudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = type; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.start(); osc.stop(ctx.currentTime + dur);
+    } catch {}
+}
+
+// Patch all user-bar buttons + category pills to play sounds
+function initSoundHooks() {
+    const btn = document.getElementById('soundBtn');
+    if (btn) {
+        btn.textContent = soundEnabled ? t('sound_on_lbl') : t('sound_off_lbl');
+        btn.className = 'user-bar-btn ' + (soundEnabled ? 'sound-on' : 'sound-off');
+    }
+    document.querySelectorAll('.user-bar-btn, .cat-pill, .tut-next, .tut-prev, .btn-login, .mascot-btn, .surprise-btn').forEach(el => {
+        el.addEventListener('pointerdown', () => playTone(700, 'sine', 0.06, 0.05), { passive: true });
+    });
+    document.querySelectorAll('.app-card').forEach(el => {
+        el.addEventListener('pointerdown', () => playTone(820, 'sine', 0.05, 0.07), { passive: true });
+    });
+}
+
+// ================================================================
+// V10: DAILY CHALLENGE
+// ================================================================
+const DAILY_POOL = [
+    { em:'🫧', name:'Bubble Pop Arabic Letters',   url:'apps/bubble_pop_arabic.html',           desc:'Pop bubbles to learn all 28 Arabic letters' },
+    { em:'🔍', name:'Find the Letter',              url:'apps/find_the_letter.html',              desc:'Identify Arabic letters against the clock' },
+    { em:'🃏', name:'Quran Memory Pairs',           url:'apps/memory_pairs_quran.html',           desc:'Match Arabic words with their meanings' },
+    { em:'🔤', name:'Quran Word Builder',           url:'apps/word_builder_quran.html',           desc:'Arrange letter tiles to build Quranic words' },
+    { em:'🧠', name:'Sequential Memory',            url:'apps/sequential_memory_quran.html',      desc:'Simon Says with Quranic words' },
+    { em:'👂', name:'Listen &amp; Find',            url:'apps/listen_and_find_quran.html',        desc:'Hear a word in Arabic, pick the right card' },
+    { em:'🚀', name:'Star Word Defender',           url:'apps/space_shooter_words_game.html',     desc:'Space shooter — defend against Quranic words' },
+    { em:'🔡', name:'Quran Word Maker',             url:'apps/quran_word_maker.html',             desc:'100 levels of Arabic letter tiles' },
+    { em:'📄', name:'Page Word Challenge',          url:'apps/memory_quran_game_skip_gram_by_page.html', desc:'Fill missing words across a Quran page' },
+    { em:'🔤', name:'Aya Word Challenge',           url:'apps/memory_quran_aya_skip_gram_game.html',     desc:'Fill missing Arabic words in any verse' },
+    { em:'🧠', name:'Quran Page Memory Match',      url:'apps/quran_ayas_first_last_word_memorizer_game.html', desc:'Match first &amp; last words of Quran pages' },
+    { em:'🎨', name:'Pattern &amp; Color Memory',  url:'apps/photo_memory_by_pattern.html',      desc:'Memorise patterns and colour sequences' },
+    { em:'🌹', name:'Ahlul Bayt Flashcards',        url:'apps/ahlulbayt_cards.html',              desc:'14 Masoumeen · flashcards, quiz &amp; order' },
+    { em:'📖', name:'Quran Aya Flashcards',         url:'apps/quran_aya_by_aya_flash_card_memorizer.html', desc:'Memorise every aya with translations' },
+    { em:'📝', name:'Words Flashcard Memorizer',    url:'apps/words_flash_card_memorizer.html',   desc:'2798 Quranic words with translations' },
+];
+
+function getDailyIndex() {
+    const d = new Date();
+    const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    return seed % DAILY_POOL.length;
+}
+
+function renderDailyChallenge() {
+    const wrap = document.getElementById('dailyChallengeWrap');
+    if (!wrap) return;
+    const g = DAILY_POOL[getDailyIndex()];
+    const today = new Date().toLocaleDateString('en-GB', { weekday:'long', month:'short', day:'numeric' });
+    wrap.innerHTML = `
+    <a class="daily-card" href="${g.url}" target="_blank" rel="noopener">
+        <span class="daily-badge">${t('daily_badge')}</span>
+        <span class="daily-em">${g.em}</span>
+        <div class="daily-text">
+            <div class="daily-label">${today}</div>
+            <div class="daily-name">${g.name}</div>
+            <div class="daily-desc">${g.desc}</div>
+        </div>
+        <span class="daily-arrow">→</span>
+    </a>`;
+}
+
+// ================================================================
+// V10: RECENTLY PLAYED
+// ================================================================
+// Maps game name (from ilh_scores) → { em, url }
+const GAME_META = {
+    '🎨 Pattern Memory':     { em:'🎨', url:'apps/photo_memory_by_pattern.html' },
+    '🌈 Color Sequence':     { em:'🌈', url:'apps/photo_memory_by_pattern.html' },
+    '🧠 Sequential Memory':  { em:'🧠', url:'apps/sequential_memory_quran.html' },
+    '🃏 Memory Pairs':       { em:'🃏', url:'apps/memory_pairs_quran.html' },
+    '🔤 Word Builder':       { em:'🔤', url:'apps/word_builder_quran.html' },
+    '📝 Word Maker':         { em:'🔡', url:'apps/quran_word_maker.html' },
+    '🔡 Word Maker':         { em:'🔡', url:'apps/quran_word_maker.html' },
+    '👂 Listen & Find':      { em:'👂', url:'apps/listen_and_find_quran.html' },
+    '🚀 Space Shooter':      { em:'🚀', url:'apps/space_shooter_words_game.html' },
+    '📖 Quran Pages':        { em:'🧠', url:'apps/quran_ayas_first_last_word_memorizer_game.html' },
+    '📖 Page Challenge':     { em:'📄', url:'apps/memory_quran_game_skip_gram_by_page.html' },
+    '📖 Aya Challenge':      { em:'🔤', url:'apps/memory_quran_aya_skip_gram_game.html' },
+    '🫧 Bubble Letters':     { em:'🫧', url:'apps/bubble_pop_arabic.html' },
+    '🔍 Find the Letter':    { em:'🔍', url:'apps/find_the_letter.html' },
+    '🌹 Ahlul Bayt Quiz':    { em:'🌹', url:'apps/ahlulbayt_cards.html' },
+    '📖 Aya Flashcards':     { em:'📖', url:'apps/quran_aya_by_aya_flash_card_memorizer.html' },
+    '📖 Word Flashcards':    { em:'📝', url:'apps/words_flash_card_memorizer.html' },
+};
+
+function renderRecentlyPlayed(user) {
+    const wrap = document.getElementById('recentlyPlayedWrap');
+    if (!wrap) return;
+    try {
+        const playerName = `${user.emoji || ''} ${user.name}`.trim();
+        const scores = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        const mine = scores.filter(s => s.player === playerName);
+        if (!mine.length) { wrap.innerHTML = ''; return; }
+
+        // Deduplicate by game, keep most recent
+        const seen = new Set();
+        const recent = [];
+        for (let i = mine.length - 1; i >= 0 && recent.length < 4; i--) {
+            const s = mine[i];
+            if (!seen.has(s.game)) { seen.add(s.game); recent.push(s); }
+        }
+        if (!recent.length) { wrap.innerHTML = ''; return; }
+
+        const chips = recent.map(s => {
+            const meta = GAME_META[s.game] || { em:'🎮', url:'#' };
+            return `<a class="recent-chip" href="${meta.url}" target="_blank" rel="noopener">
+                <span class="recent-chip-em">${meta.em}</span>
+                <div class="recent-chip-info">
+                    <div class="recent-chip-name">${s.game.replace(/^[\p{Emoji}\s]+/u,'').trim()}</div>
+                    <div class="recent-chip-score">⭐ ${s.score.toLocaleString()} pts · ${s.date}</div>
+                </div>
+            </a>`;
+        }).join('');
+
+        wrap.innerHTML = `
+        <div class="recent-section">
+            <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:8px;">${t('recently_lbl')}</div>
+            <div class="recent-row">${chips}</div>
+        </div>`;
+    } catch { wrap.innerHTML = ''; }
+}
+
+// ================================================================
+// MULTILINGUAL SYSTEM — EN · AR · FA · UR
+// ================================================================
+const LANGS = {
+    en: { name:'English',  dir:'ltr', flag:'🇬🇧' },
+    ar: { name:'العربية', dir:'rtl', flag:'🇸🇦' },
+    fa: { name:'فارسی',   dir:'rtl', flag:'🇮🇷' },
+    ur: { name:'اردو',    dir:'rtl', flag:'🇵🇰' },
+};
+let _lang = localStorage.getItem('ilh_lang') || 'en';
+
+const S = {
+// ─── login ───────────────────────────────────────────────────────
+who_learning:   {en:"Who's learning today?",ar:"من يتعلم اليوم؟",fa:"امروز چه کسی یاد می‌گیرد؟",ur:"آج کون سیکھ رہا ہے؟"},
+select_profile: {en:"Select your profile to continue",ar:"اختر ملفك للمتابعة",fa:"پروفایل خود را انتخاب کنید",ur:"جاری رکھنے کے لیے اپنا پروفائل منتخب کریں"},
+btn_continue:   {en:"Continue →",ar:"متابعة ←",fa:"ادامه ←",ur:"جاری رکھیں ←"},
+welcome_create: {en:"Welcome! Create your profile",ar:"مرحباً! أنشئ ملفك الشخصي",fa:"خوش آمدید! پروفایل خود را بسازید",ur:"خوش آمدید! اپنا پروفائل بنائیں"},
+setup_profile:  {en:"Set up your learning profile to get started",ar:"أعدّ ملفك التعليمي للبدء",fa:"پروفایل یادگیری خود را تنظیم کنید",ur:"شروع کرنے کے لیے اپنا سیکھنے کا پروفائل ترتیب دیں"},
+your_name:      {en:"Your name",ar:"اسمك",fa:"نام شما",ur:"آپ کا نام"},
+name_hint:      {en:"e.g. Ahmed, Sara, Dad…",ar:"مثل: أحمد، سارة، أبي...",fa:"مثلاً: احمد، سارا، بابا...",ur:"مثلاً: احمد، سارہ، ابو..."},
+lbl_password:   {en:"Password",ar:"كلمة المرور",fa:"رمز عبور",ur:"پاس ورڈ"},
+optional_lbl:   {en:"(optional)",ar:"(اختياري)",fa:"(اختیاری)",ur:"(اختیاری)"},
+pwd_blank:      {en:"Leave blank for no password",ar:"اتركه فارغاً بدون كلمة مرور",fa:"برای بدون رمز، خالی بگذارید",ur:"بغیر پاس ورڈ کے خالی چھوڑیں"},
+pwd_hint_txt:   {en:"🔒 Protects your profile on shared devices. You can add or change this later.",ar:"🔒 يحمي ملفك على الأجهزة المشتركة. يمكنك إضافته لاحقاً.",fa:"🔒 پروفایل شما را در دستگاه‌های مشترک محافظت می‌کند. می‌توانید بعداً تغییر دهید.",ur:"🔒 مشترکہ آلات پر آپ کا پروفائل محفوظ۔ بعد میں شامل یا تبدیل کر سکتے ہیں۔"},
+pick_avatar:    {en:"Pick your avatar",ar:"اختر صورتك الرمزية",fa:"آواتار خود را انتخاب کنید",ur:"اپنا اوتار منتخب کریں"},
+btn_start:      {en:"Start Learning →",ar:"ابدأ التعلم →",fa:"شروع یادگیری →",ur:"سیکھنا شروع کریں →"},
+btn_back:       {en:"← Back",ar:"→ رجوع",fa:"→ برگشت",ur:"→ واپس"},
+enter_confirm:  {en:"Press Enter to confirm",ar:"اضغط Enter للتأكيد",fa:"Enter را برای تأیید فشار دهید",ur:"تصدیق کے لیے Enter دبائیں"},
+dup_name_text:  {en:"This name is already registered.",ar:"هذا الاسم مسجل مسبقاً.",fa:"این نام قبلاً ثبت شده است.",ur:"یہ نام پہلے سے رجسٹرڈ ہے۔"},
+dup_signin_lbl: {en:"Sign In Instead",ar:"تسجيل الدخول بدلاً من ذلك",fa:"به جای آن وارد شوید",ur:"اس کے بجائے سائن ان کریں"},
+tagline:        {en:"Quran · Arabic · Memory · Knowledge",ar:"القرآن · العربية · الذاكرة · المعرفة",fa:"قرآن · عربی · حافظه · دانش",ur:"قرآن · عربی · یادداشت · علم"},
+// ─── user bar ────────────────────────────────────────────────────
+switch_user:    {en:"Switch User",ar:"تغيير المستخدم",fa:"تغییر کاربر",ur:"صارف تبدیل کریں"},
+add_learner:    {en:"+ Add Learner",ar:"+ متعلم",fa:"+ یادگیرنده",ur:"+ شامل"},
+clear_scores:   {en:"🗑️ Clear Scores",ar:"🗑️ مسح النقاط",fa:"🗑️ پاک کردن امتیازات",ur:"🗑️ صاف کریں"},
+how_to_play:    {en:"❓ How to Play",ar:"❓ كيف تلعب",fa:"❓ نحوه بازی",ur:"❓ کیسے کھیلیں"},
+sound_on_lbl:   {en:"🔊 Sound",ar:"🔊 صوت",fa:"🔊 صدا",ur:"🔊 آواز"},
+sound_off_lbl:  {en:"🔇 Sound",ar:"🔇 صوت",fa:"🔇 صدا",ur:"🔇 آواز"},
+// ─── hero stats ──────────────────────────────────────────────────
+stat_ayahs:     {en:"Ayahs",ar:"آيات",fa:"آیات",ur:"آیات"},
+stat_words:     {en:"Words",ar:"كلمات",fa:"کلمات",ur:"الفاظ"},
+stat_points:    {en:"🏆 Points",ar:"🏆 نقاط",fa:"🏆 امتیاز",ur:"🏆 پوائنٹس"},
+stat_streak:    {en:"🔥 Streak",ar:"🔥 متواصل",fa:"🔥 روزهای متوالی",ur:"🔥 سلسلہ"},
+stat_streak0:   {en:"Streak",ar:"متواصل",fa:"روزهای متوالی",ur:"سلسلہ"},
+stat_today:     {en:"⚡ Today",ar:"⚡ اليوم",fa:"⚡ امروز",ur:"⚡ آج"},
+stat_today0:    {en:"Today",ar:"اليوم",fa:"امروز",ur:"آج"},
+gr_morning:     {en:"Good morning",ar:"صباح الخير",fa:"صبح بخیر",ur:"صبح بخیر"},
+gr_afternoon:   {en:"Good afternoon",ar:"مساء الخير",fa:"بعدازظهر بخیر",ur:"دوپہر بخیر"},
+gr_evening:     {en:"Good evening",ar:"مساء النور",fa:"عصر بخیر",ur:"شام بخیر"},
+gr_night:       {en:"Good night",ar:"تصبح على خير",fa:"شب بخیر",ur:"رات بخیر"},
+gr_owl:         {en:"Night owl",ar:"سهران الليل",fa:"شب‌زنده‌دار",ur:"رات کا جاگنے والا"},
+ph_played:      {en:"{n} game{s} played · {m} items mastered",ar:"{n} ألعاب ملعوبة · {m} عنصر محفوظ",fa:"{n} بازی انجام شده · {m} مورد یادگرفته",ur:"{n} کھیل کھیلے · {m} اشیاء یاد کیں"},
+ph_welcome:     {en:"Welcome {name}! Open any game below — your progress tracks here automatically.",ar:"أهلاً {name}! افتح أي لعبة أدناه — يُحفظ تقدمك تلقائياً.",fa:"خوش آمدید {name}! هر بازی را باز کنید — پیشرفت شما اینجا ثبت می‌شود.",ur:"خوش آمدید {name}! کوئی بھی گیم کھولیں — آپ کی پیشرفت خودبخود یہاں محفوظ ہوتی ہے۔"},
+// ─── V9: level system ───────────────────────────────────────────
+lvl_t1:         {en:"Seedling",ar:"بُرعُم",fa:"نهال",ur:"پودا"},
+lvl_t2:         {en:"Sprout",ar:"شتلة",fa:"جوانه",ur:"کونپل"},
+lvl_t3:         {en:"Sapling",ar:"غصن صغير",fa:"درختچه",ur:"چھوٹا درخت"},
+lvl_t4:         {en:"Student",ar:"طالب",fa:"دانش‌آموز",ur:"طالب علم"},
+lvl_t5:         {en:"Scholar",ar:"عالِم",fa:"دانشمند",ur:"عالم"},
+lvl_t6:         {en:"Star Learner",ar:"نجم التعلم",fa:"ستاره یادگیری",ur:"ستارہ سیکھنے والا"},
+lvl_t7:         {en:"Gem Scholar",ar:"عالِم جوهرة",fa:"دانشمند الماس",ur:"جوہر عالم"},
+lvl_t8:         {en:"Master",ar:"أستاذ",fa:"استاد",ur:"ماہر"},
+lvl_t9:         {en:"Legend",ar:"أسطورة",fa:"افسانه",ur:"لیجنڈ"},
+lvl_label:      {en:"Level {n}",ar:"المستوى {n}",fa:"سطح {n}",ur:"سطح {n}"},
+lvl_to_next:    {en:"{n} pts to next level",ar:"{n} نقطة للمستوى التالي",fa:"{n} امتیاز تا سطح بعد",ur:"اگلے درجے کے لیے {n} پوائنٹس"},
+lvl_max:        {en:"Max level reached! 🎉",ar:"تم الوصول للحد الأقصى! 🎉",fa:"حداکثر سطح! 🎉",ur:"زیادہ سے زیادہ سطح! 🎉"},
+lvl_up_title:   {en:"Level Up!",ar:"ترقية المستوى!",fa:"ارتقاء سطح!",ur:"لیول اپ!"},
+lvl_up_msg:     {en:"You reached {title} — Level {n}!",ar:"وصلت إلى {title} — المستوى {n}!",fa:"به {title} رسیدید — سطح {n}!",ur:"آپ {title} پر پہنچ گئے — سطح {n}!"},
+// ─── V9: certificate ────────────────────────────────────────────
+certificate_btn:{en:"🎓 Certificate",ar:"🎓 الشهادة",fa:"🎓 گواهی",ur:"🎓 سند"},
+cert_brand:     {en:"Islamic Learning Hub",ar:"مركز التعلم الإسلامي",fa:"مرکز یادگیری اسلامی",ur:"اسلامک لرننگ ہب"},
+cert_title:     {en:"Certificate of Achievement",ar:"شهادة إنجاز",fa:"گواهی موفقیت",ur:"سند کامیابی"},
+cert_sub:       {en:"This certificate is proudly awarded to",ar:"تُمنح هذه الشهادة بفخر إلى",fa:"این گواهی با افتخار اعطا می‌شود به",ur:"یہ سند فخر کے ساتھ دی جاتی ہے"},
+cert_print:     {en:"Print Certificate",ar:"طباعة الشهادة",fa:"چاپ گواهی",ur:"سند پرنٹ کریں"},
+// ─── V10: trophy case ───────────────────────────────────────────
+trophy_btn:     {en:"🏆 Trophies",ar:"🏆 الجوائز",fa:"🏆 جوایز",ur:"🏆 ٹرافیاں"},
+trophy_title:   {en:"My Trophy Case",ar:"خزانة جوائزي",fa:"جایزه‌های من",ur:"میری ٹرافیاں"},
+trophy_count:   {en:"{n} of {total} unlocked",ar:"{n} من {total} مفتوح",fa:"{n} از {total} باز شده",ur:"{n} میں سے {total} کھلے"},
+// ─── V10: family dashboard ──────────────────────────────────────
+family_btn:     {en:"👨‍👩‍👧 Family",ar:"👨‍👩‍👧 العائلة",fa:"👨‍👩‍👧 خانواده",ur:"👨‍👩‍👧 خاندان"},
+family_title:   {en:"Family Leaderboard",ar:"لوحة صدارة العائلة",fa:"جدول رتبه‌بندی خانواده",ur:"خاندانی لیڈر بورڈ"},
+// ─── V11: sticker collection ────────────────────────────────────
+sticker_btn:    {en:"🎟️ Stickers",ar:"🎟️ الملصقات",fa:"🎟️ استیکرها",ur:"🎟️ سٹیکرز"},
+sticker_title:  {en:"My Sticker Book",ar:"كتاب ملصقاتي",fa:"کتاب استیکر من",ur:"میری سٹیکر بک"},
+sticker_count:  {en:"{n} of {total} collected",ar:"{n} من {total} تم جمعها",fa:"{n} از {total} جمع‌آوری شده",ur:"{n} میں سے {total} جمع شدہ"},
+sticker_unlocked_title: {en:"New Sticker!",ar:"ملصق جديد!",fa:"استیکر جدید!",ur:"نیا سٹیکر!"},
+sticker_unlocked_msg:   {en:"You unlocked the {game} sticker!",ar:"لقد فتحت ملصق {game}!",fa:"استیکر {game} رو باز کردی!",ur:"آپ نے {game} کا سٹیکر کھول لیا!"},
+surprise_lbl:   {en:"Surprise Me!",ar:"فاجئني!",fa:"سورپرایزم کن!",ur:"مجھے حیران کریں!"},
+mascot_title:   {en:"Tap me for a tip!",ar:"اضغط علي للحصول على نصيحة!",fa:"برای نکته روی من بزن!",ur:"تجویز کے لیے مجھے دبائیں!"},
+// ─── V11: mascot companion ──────────────────────────────────────
+mascot_greet:   {en:"Hi {name}! Ready for another game? 🌟",ar:"أهلاً {name}! جاهز للعبة أخرى؟ 🌟",fa:"سلام {name}! آماده یک بازی دیگه‌ای؟ 🌟",ur:"ہیلو {name}! ایک اور گیم کے لیے تیار ہیں؟ 🌟"},
+mascot_tip1:    {en:"Tip: Play a little every day to keep your streak alive! 🔥",ar:"نصيحة: لعب القليل كل يوم يحافظ على سلسلتك! 🔥",fa:"نکته: هر روز کمی بازی کن تا رکوردت ادامه پیدا کنه! 🔥",ur:"تجویز: ہر روز تھوڑا کھیلیں تاکہ آپ کا سلسلہ جاری رہے! 🔥"},
+mascot_tip2:    {en:"Did you know? You can print your own Certificate! 🎓",ar:"هل تعلم؟ يمكنك طباعة شهادتك الخاصة! 🎓",fa:"می‌دونستی؟ می‌تونی گواهی خودت رو چاپ کنی! 🎓",ur:"کیا آپ جانتے ہیں؟ آپ اپنی سند پرنٹ کر سکتے ہیں! 🎓"},
+mascot_tip3:    {en:"Try the Trophy Case to see what badges you can unlock! 🏆",ar:"جرّب خزانة الجوائز لترى الشارات التي يمكنك فتحها! 🏆",fa:"صندوق جوایز رو ببین تا بفهمی چه نشان‌هایی می‌تونی باز کنی! 🏆",ur:"ٹرافی کیس آزمائیں تاکہ دیکھیں کون سے بیجز کھول سکتے ہیں! 🏆"},
+mascot_tip4:    {en:"Every game you play helps you level up — keep going! 🌱",ar:"كل لعبة تلعبها ترفع مستواك — استمر! 🌱",fa:"هر بازی که انجام بدی سطحت بالاتر می‌ره — ادامه بده! 🌱",ur:"ہر گیم آپ کا لیول بڑھاتی ہے — جاری رکھیں! 🌱"},
+mascot_tip5:    {en:"You can change the language anytime from the buttons up top! 🌍",ar:"يمكنك تغيير اللغة في أي وقت من الأزرار في الأعلى! 🌍",fa:"هر وقت خواستی می‌تونی زبان رو از بالا عوض کنی! 🌍",ur:"آپ کسی بھی وقت اوپر سے زبان بدل سکتے ہیں! 🌍"},
+mascot_tip6:    {en:"If you have brothers or sisters playing too, check the Family board! 👨‍👩‍👧",ar:"إذا كان لديك إخوة يلعبون أيضاً، تحقق من لوحة العائلة! 👨‍👩‍👧",fa:"اگه خواهر و برادرت هم بازی می‌کنن، تابلوی خانواده رو ببین! 👨‍👩‍👧",ur:"اگر آپ کے بہن بھائی بھی کھیلتے ہیں تو فیملی بورڈ دیکھیں! 👨‍👩‍👧"},
+mascot_tip7:    {en:"Bismillah! Starting with a good niyyah makes learning sweeter. 🌙",ar:"بسم الله! البدء بنية حسنة يجعل التعلم أحلى. 🌙",fa:"بسم الله! شروع با نیت خوب، یادگیری رو شیرین‌تر می‌کنه. 🌙",ur:"بسم اللہ! اچھی نیت سے شروع کرنا سیکھنے کو میٹھا بنا دیتا ہے۔ 🌙"},
+mascot_tip8:    {en:"Stuck on a word? Use the Hint button — no shame in a little help! 💡",ar:"عالق في كلمة؟ استخدم زر التلميح — لا حرج في المساعدة! 💡",fa:"روی یک کلمه گیر کردی؟ از دکمه راهنما استفاده کن! 💡",ur:"کسی لفظ پر پھنس گئے؟ ہنٹ بٹن استعمال کریں! 💡"},
+mascot_tip9:    {en:"Try the Children's Quran Games section — perfect for beginners! 🌈",ar:"جرّب قسم ألعاب الأطفال — مثالي للمبتدئين! 🌈",fa:"بخش بازی‌های کودکان رو ببین — عالیه برای تازه‌کارها! 🌈",ur:"بچوں کے قرآنی کھیل دیکھیں — شروعات کرنے والوں کے لیے بہترین! 🌈"},
+mascot_tip10:   {en:"You're doing great — Allah loves those who keep learning! 💚",ar:"أنت تقوم بعمل رائع — الله يحب من يستمر في التعلم! 💚",fa:"خیلی خوب پیش می‌ری — خداوند کسانی که یاد می‌گیرن رو دوست داره! 💚",ur:"آپ بہت اچھا کر رہے ہیں — اللہ سیکھنے والوں کو پسند کرتا ہے! 💚"},
+// ─── V9: what's new ─────────────────────────────────────────────
+whatsnew_badge: {en:"Version 9",ar:"الإصدار 9",fa:"نسخه ۹",ur:"ورژن 9"},
+whatsnew_title: {en:"What's New",ar:"ما الجديد",fa:"چه چیز جدید است",ur:"نیا کیا ہے"},
+whatsnew_1:     {en:"Now available in English, Arabic, Persian & Urdu",ar:"متوفر الآن بالإنجليزية والعربية والفارسية والأردية",fa:"اکنون به زبان‌های انگلیسی، عربی، فارسی و اردو",ur:"اب انگریزی، عربی، فارسی اور اردو میں دستیاب"},
+whatsnew_2:     {en:"Every game redesigned — brighter, friendlier, easier for kids",ar:"تم إعادة تصميم كل لعبة — أكثر إشراقاً وسهولة للأطفال",fa:"همه بازی‌ها بازطراحی شدند — روشن‌تر و آسان‌تر برای کودکان",ur:"ہر گیم دوبارہ ڈیزائن کی گئی — بچوں کے لیے روشن اور آسان"},
+whatsnew_3:     {en:"New: printable Certificate of Achievement",ar:"جديد: شهادة إنجاز قابلة للطباعة",fa:"جدید: گواهی موفقیت قابل چاپ",ur:"نیا: قابل پرنٹ سند کامیابی"},
+whatsnew_4:     {en:"New: Level system — climb from Seedling to Legend!",ar:"جديد: نظام المستويات — تصاعد من البرعم إلى الأسطورة!",fa:"جدید: سیستم سطح — از نهال تا افسانه!",ur:"نیا: لیول سسٹم — پودے سے لیجنڈ تک!"},
+whatsnew_btn:   {en:"Let's go! 🚀",ar:"هيا بنا! 🚀",fa:"بزن بریم! 🚀",ur:"چلو چلیں! 🚀"},
+learner_count:  {en:"{n} learner{s} on this device",ar:"{n} متعلم على هذا الجهاز",fa:"{n} یادگیرنده در این دستگاه",ur:"اس آلے پر {n} سیکھنے والے"},
+// ─── sections ────────────────────────────────────────────────────
+sec_memorizers: {en:"Memorizers & Flashcards",ar:"الحفظ والبطاقات",fa:"حافظه‌سازی و فلش‌کارت",ur:"حفظ اور فلیش کارڈ"},
+sec_memory:     {en:"Memory Games",ar:"ألعاب الذاكرة",fa:"بازی‌های حافظه",ur:"یادداشت کے کھیل"},
+sec_word:       {en:"Word Games",ar:"ألعاب الكلمات",fa:"بازی‌های کلمه",ur:"لفظی کھیل"},
+sec_kids:       {en:"Children's Quran Games",ar:"ألعاب قرآنية للأطفال",fa:"بازی‌های قرآن برای کودکان",ur:"بچوں کے قرآنی کھیل"},
+sec_ahlulbayt:  {en:"Ahlul Bayt",ar:"أهل البيت",fa:"اهل البیت",ur:"اہل بیت"},
+sec_pattern:    {en:"Pattern & Visual Games",ar:"ألعاب الأنماط البصرية",fa:"بازی‌های الگو و بصری",ur:"نمونہ اور بصری کھیل"},
+sec_leaderboard:{en:"Global Leaderboard",ar:"لوحة الصدارة العالمية",fa:"جدول رتبه‌بندی جهانی",ur:"عالمی لیڈر بورڈ"},
+// ─── difficulty & age badges ───────────────────────────────────────
+diff_easy:      {en:"⭐ Easy",ar:"⭐ سهل",fa:"⭐ آسان",ur:"⭐ آسان"},
+diff_medium:    {en:"⭐⭐ Medium",ar:"⭐⭐ متوسط",fa:"⭐⭐ متوسط",ur:"⭐⭐ درمیانہ"},
+diff_hard:      {en:"⭐⭐⭐ Hard",ar:"⭐⭐⭐ صعب",fa:"⭐⭐⭐ سخت",ur:"⭐⭐⭐ مشکل"},
+age_4:          {en:"👶 Ages 4+",ar:"👶 من 4 سنوات",fa:"👶 سن ۴ به بالا",ur:"👶 عمر 4+"},
+age_5:          {en:"👶 Ages 5+",ar:"👶 من 5 سنوات",fa:"👶 سن ۵ به بالا",ur:"👶 عمر 5+"},
+age_6:          {en:"👦 Ages 6+",ar:"👦 من 6 سنوات",fa:"👦 سن ۶ به بالا",ur:"👦 عمر 6+"},
+age_7:          {en:"👦 Ages 7+",ar:"👦 من 7 سنوات",fa:"👦 سن ۷ به بالا",ur:"👦 عمر 7+"},
+age_8:          {en:"👦 Ages 8+",ar:"👦 من 8 سنوات",fa:"👦 سن ۸ به بالا",ur:"👦 عمر 8+"},
+age_10:         {en:"👨 Ages 10+",ar:"👨 من 10 سنوات",fa:"👨 سن ۱۰ به بالا",ur:"👨 عمر 10+"},
+// ─── category nav ────────────────────────────────────────────────
+cat_memorizers: {en:"📖 Memorizers",ar:"📖 الحفظ",fa:"📖 حافظه‌سازی",ur:"📖 حفظ"},
+cat_memory:     {en:"🧠 Memory",ar:"🧠 الذاكرة",fa:"🧠 حافظه",ur:"🧠 یادداشت"},
+cat_word:       {en:"🚀 Word Games",ar:"🚀 الكلمات",fa:"🚀 کلمه",ur:"🚀 لفظی"},
+cat_kids:       {en:"🌙 Children's",ar:"🌙 الأطفال",fa:"🌙 کودکان",ur:"🌙 بچوں کا"},
+cat_ahlulbayt:  {en:"🌹 Ahlul Bayt",ar:"🌹 أهل البيت",fa:"🌹 اهل البیت",ur:"🌹 اہل بیت"},
+cat_pattern:    {en:"🎨 Pattern",ar:"🎨 الأنماط",fa:"🎨 الگو",ur:"🎨 نمونہ"},
+cat_lb:         {en:"🏆 Leaderboard",ar:"🏆 الصدارة",fa:"🏆 رتبه‌بندی",ur:"🏆 لیڈر بورڈ"},
+// ─── search ──────────────────────────────────────────────────────
+search_ph:      {en:"Search games & apps… (press / to focus)",ar:"ابحث في الألعاب… (اضغط /)",fa:"جستجوی بازی‌ها… (/ را فشار دهید)",ur:"گیمز تلاش کریں… (/ دبائیں)"},
+no_results_lbl: {en:'No games match "',ar:'لا توجد ألعاب تطابق "',fa:'هیچ بازی مطابق "',ur:'کوئی گیم نہیں ملا "'},
+// ─── daily challenge ─────────────────────────────────────────────
+daily_badge:    {en:"🎯 Daily Challenge",ar:"🎯 تحدي اليوم",fa:"🎯 چالش روزانه",ur:"🎯 روزانہ چیلنج"},
+recently_lbl:   {en:"🕐 Recently Played",ar:"🕐 تم اللعب مؤخراً",fa:"🕐 اخیراً بازی شده",ur:"🕐 حال ہی میں کھیلا"},
+// ─── tutorial ────────────────────────────────────────────────────
+tut_step_of:    {en:"Step {n} of {total}",ar:"الخطوة {n} من {total}",fa:"مرحله {n} از {total}",ur:"مرحلہ {n} از {total}"},
+tut_next_btn:   {en:"Next →",ar:"التالي →",fa:"بعدی →",ur:"اگلا →"},
+tut_back_btn:   {en:"← Back",ar:"→ السابق",fa:"→ قبلی",ur:"→ واپس"},
+tut_finish:     {en:"🚀 Start Learning!",ar:"🚀 ابدأ التعلم!",fa:"🚀 شروع یادگیری!",ur:"🚀 سیکھنا شروع کریں!"},
+tut_skip_lbl:   {en:"Skip tutorial",ar:"تخطي الشرح",fa:"رد کردن آموزش",ur:"ٹیوٹوریل چھوڑیں"},
+ts1t:{en:"Welcome to Islamic Learning Hub!",ar:"مرحباً بك في مركز التعلم الإسلامي!",fa:"به مرکز یادگیری اسلامی خوش آمدید!",ur:"اسلامی لرننگ ہب میں خوش آمدید!"},
+ts1d:{en:"16 free Islamic educational games — all in one place. Your scores, streaks, and progress are saved automatically on this device.",ar:"١٦ لعبة إسلامية تعليمية مجانية في مكان واحد. نقاطك وتقدمك تُحفظ تلقائياً.",fa:"۱۶ بازی آموزشی اسلامی رایگان — همه در یک جا. امتیازات و پیشرفت شما به‌طور خودکار ذخیره می‌شود.",ur:"۱۶ مفت اسلامی تعلیمی گیمز — ایک جگہ۔ آپ کے اسکور اور پیشرفت خودبخود محفوظ ہوتی ہے۔"},
+ts2t:{en:"How to Start Playing",ar:"كيف تبدأ اللعب",fa:"چطور بازی کنیم",ur:"کھیلنا کیسے شروع کریں"},
+ts2d:{en:"Scroll down to see all 16 games. Click any game card to open it. Each game explains its own rules — just tap and explore!",ar:"مرر للأسفل لترى ١٦ لعبة. انقر على أي بطاقة لفتحها. كل لعبة تشرح قواعدها!",fa:"به پایین اسکرول کنید تا ۱۶ بازی را ببینید. روی هر کارت کلیک کنید. هر بازی قوانین خودش را توضیح می‌دهد!",ur:"تمام ۱۶ گیمز دیکھنے کے لیے نیچے سکرول کریں۔ کوئی بھی گیم کارڈ کلک کریں۔ ہر گیم اپنے قوانین خود بتاتا ہے!"},
+ts3t:{en:"Your Progress is Tracked",ar:"يتم تتبع تقدمك",fa:"پیشرفت شما ثبت می‌شود",ur:"آپ کی پیشرفت ریکارڈ ہوتی ہے"},
+ts3d:{en:"After playing, come back here to see your scores, personal bests, and streak on your dashboard. The 🔥 streak grows every day you play at least one game.",ar:"بعد اللعب، عد هنا لترى نقاطك وأفضل نتائجك. تنمو سلسلة 🔥 كل يوم تلعب فيه.",fa:"بعد از بازی، اینجا برگردید تا امتیازات خود را ببینید. 🔥 هر روز که بازی می‌کنید رشد می‌کند.",ur:"کھیلنے کے بعد، اسکور اور بہترین نتائج دیکھنے کے لیے واپس آئیں۔ 🔥 ہر روز کھیلنے سے بڑھتا ہے۔"},
+ts4t:{en:"Leaderboard",ar:"لوحة الصدارة",fa:"جدول رتبه‌بندی",ur:"لیڈر بورڈ"},
+ts4d:{en:"Scroll to the bottom to see the Global Leaderboard. Tap 'Mine' to see only your own scores. Try to beat your personal best each session!",ar:"انتقل للأسفل لرؤية المتصدرين. اضغط 'ألعابي' لرؤية نقاطك. حاول تحسين أفضل نتائجك!",fa:"به پایین اسکرول کنید. 'مال من' را بزنید تا فقط امتیازات خود را ببینید.",ur:"عالمی لیڈر بورڈ دیکھنے کے لیے نیچے جائیں۔ 'میرے' پر ٹیپ کریں۔"},
+ts5t:{en:"Family Friendly",ar:"مناسب للعائلة",fa:"مناسب برای خانواده",ur:"خاندان کے لیے موزوں"},
+ts5d:{en:"Multiple learners can share this device. Tap '+ Add Learner' to create more profiles. Protect any profile with a 🔒 password from the user card.",ar:"يمكن لعدة متعلمين مشاركة الجهاز. اضغط '+ إضافة متعلم'. احمِ أي ملف بكلمة مرور 🔒.",fa:"چند یادگیرنده می‌توانند این دستگاه را به اشتراک بگذارند. برای پروفایل‌های بیشتر روی '+ افزودن یادگیرنده' ضربه بزنید.",ur:"متعدد سیکھنے والے اس آلے کو شیئر کر سکتے ہیں۔ '+ سیکھنے والا شامل کریں' پر ٹیپ کریں۔"},
+ts6t:{en:"Find Your Way Home",ar:"العودة إلى الرئيسية",fa:"راه بازگشت",ur:"گھر کا راستہ"},
+ts6d:{en:"Every game has a '← Back' button at the top and a '🏠 Hub' button when you finish. They bring you straight back to this portal.",ar:"كل لعبة لها زر '← رجوع' في الأعلى وزر '🏠 الرئيسية' عند الانتهاء.",fa:"هر بازی یک دکمه '← برگشت' در بالا و '🏠 هاب' دارد که شما را به اینجا برمی‌گرداند.",ur:"ہر گیم میں '← واپس' اور '🏠 ہب' بٹن ہے جو یہاں واپس لاتا ہے۔"},
+ts7t:{en:"You're All Set!",ar:"أنت جاهز تماماً!",fa:"کاملاً آماده‌اید!",ur:"آپ بالکل تیار ہیں!"},
+ts7d:{en:"May Allah bless your learning journey. 🤲 Start with any game below — and come back every day to keep your streak going!",ar:"بارك الله في رحلتك التعليمية. 🤲 ابدأ بأي لعبة وعد كل يوم!",fa:"ان‌شاءالله در مسیر یادگیری شما برکت باشد. 🤲 با هر بازی شروع کنید و هر روز برگردید!",ur:"اللہ آپ کے سیکھنے کے سفر میں برکت دے۔ 🤲 کوئی بھی گیم شروع کریں اور ہر روز واپس آئیں!"},
+// ─── achievements ─────────────────────────────────────────────────
+ach_t_50k:  {en:"50,000 Points!",ar:"٥٠٬٠٠٠ نقطة!",fa:"۵۰٬۰۰۰ امتیاز!",ur:"۵۰٬۰۰۰ پوائنٹس!"},
+ach_m_50k:  {en:"Fifty thousand points — سبحان الله! Truly extraordinary!",ar:"خمسون ألف نقطة! سبحان الله، أنت بطل!",fa:"پنجاه هزار امتیاز! سبحان‌الله، شگفت‌انگیز!",ur:"پچاس ہزار پوائنٹس! سبحان اللہ، واقعی غیر معمولی!"},
+ach_t_10k:  {en:"10,000 Points!",ar:"١٠٬٠٠٠ نقطة!",fa:"۱۰٬۰۰۰ امتیاز!",ur:"۱۰٬۰۰۰ پوائنٹس!"},
+ach_m_10k:  {en:"Ten thousand points! Truly remarkable. ما شاء الله",ar:"عشرة آلاف نقطة! ما شاء الله!",fa:"ده هزار امتیاز! ما شاء الله، شگفت‌انگیز!",ur:"دس ہزار پوائنٹس! ما شاء اللہ!"},
+ach_t_5k:   {en:"5,000 Points!",ar:"٥٬٠٠٠ نقطة!",fa:"۵٬۰۰۰ امتیاز!",ur:"۵٬۰۰۰ پوائنٹس!"},
+ach_m_5k:   {en:"Five thousand points across all games. جزاك الله خيرًا",ar:"خمسة آلاف نقطة في جميع الألعاب. جزاك الله خيراً!",fa:"پنج هزار امتیاز در تمام بازی‌ها. جزاک الله خیراً!",ur:"تمام گیمز میں پانچ ہزار پوائنٹس۔ جزاک اللہ خیرًا!"},
+ach_t_1k:   {en:"1,000 Points!",ar:"١٬٠٠٠ نقطة!",fa:"۱٬۰۰۰ امتیاز!",ur:"۱٬۰۰۰ پوائنٹس!"},
+ach_m_1k:   {en:"1,000 points earned. Masha'Allah, keep going!",ar:"ألف نقطة! ما شاء الله، استمر!",fa:"هزار امتیاز کسب شد. ماشاءالله، ادامه بده!",ur:"۱٬۰۰۰ پوائنٹس کمائے۔ ما شاء اللہ، آگے بڑھیں!"},
+ach_t_500:  {en:"500 Points!",ar:"٥٠٠ نقطة!",fa:"۵۰۰ امتیاز!",ur:"۵۰۰ پوائنٹس!"},
+ach_m_500:  {en:"You've earned 500 total points. Great start!",ar:"٥٠٠ نقطة! بداية رائعة!",fa:"۵۰۰ امتیاز کسب کردید. شروع خوبی است!",ur:"۵۰۰ پوائنٹس کمائے۔ بہترین آغاز!"},
+ach_t_s30:  {en:"30-Day Streak!",ar:"سلسلة ٣٠ يوماً!",fa:"۳۰ روز متوالی!",ur:"۳۰ دن کا سلسلہ!"},
+ach_m_s30:  {en:"Thirty consecutive days! Allah loves consistent deeds. الله أكبر",ar:"ثلاثون يوماً متواصلاً! الله يحب المداومة. الله أكبر",fa:"سی روز متوالی! الله اعمال مداوم را دوست دارد. الله اکبر",ur:"تیس مسلسل دن! اللہ مستقل اعمال کو پسند کرتا ہے۔ اللہ اکبر"},
+ach_t_s14:  {en:"14-Day Streak!",ar:"سلسلة ١٤ يوماً!",fa:"۱۴ روز متوالی!",ur:"۱۴ دن کا سلسلہ!"},
+ach_m_s14:  {en:"Two full weeks of daily learning. سبحان الله",ar:"أسبوعان من التعلم اليومي! سبحان الله",fa:"دو هفته یادگیری روزانه. سبحان‌الله!",ur:"دو پورے ہفتے روزانہ سیکھنا۔ سبحان اللہ"},
+ach_t_s7:   {en:"7-Day Streak!",ar:"سلسلة ٧ أيام!",fa:"۷ روز متوالی!",ur:"۷ دن کا سلسلہ!"},
+ach_m_s7:   {en:"A full week of learning every day. Subhan'Allah!",ar:"أسبوع كامل من التعلم اليومي! سبحان الله!",fa:"یک هفته کامل یادگیری روزانه. سبحان‌الله!",ur:"پورے ایک ہفتے روزانہ سیکھنا۔ سبحان اللہ!"},
+ach_t_s3:   {en:"3-Day Streak!",ar:"سلسلة ٣ أيام!",fa:"۳ روز متوالی!",ur:"۳ دن کا سلسلہ!"},
+ach_m_s3:   {en:"{n} days in a row — you're building a habit!",ar:"{n} أيام متواصلة — أنت تبني عادة!",fa:"{n} روز متوالی — دارید عادت می‌سازید!",ur:"{n} دن مسلسل — آپ ایک عادت بنا رہے ہیں!"},
+ach_t_p50:  {en:"50 Sessions!",ar:"٥٠ جلسة!",fa:"۵۰ نشست!",ur:"۵۰ سیشن!"},
+ach_m_p50:  {en:"50 learning sessions — you are truly committed!",ar:"خمسون جلسة تعليمية — أنت ملتزم حقاً!",fa:"۵۰ نشست یادگیری — شما واقعاً متعهد هستید!",ur:"۵۰ سیکھنے کے سیشن — آپ واقعی پرعزم ہیں!"},
+ach_t_p25:  {en:"25 Sessions!",ar:"٢٥ جلسة!",fa:"۲۵ نشست!",ur:"۲۵ سیشن!"},
+ach_m_p25:  {en:"25 sessions done — a real learner's habit!",ar:"خمس وعشرون جلسة — عادة المتعلم الحقيقي!",fa:"۲۵ نشست تمام شد — عادت یک یادگیرنده واقعی!",ur:"۲۵ سیشن مکمل — ایک حقیقی سیکھنے والے کی عادت!"},
+ach_t_p10:  {en:"10 Sessions!",ar:"١٠ جلسات!",fa:"۱۰ نشست!",ur:"۱۰ سیشن!"},
+ach_m_p10:  {en:"10 sessions completed. Dedicated learner!",ar:"عشر جلسات مكتملة! متعلم مخلص!",fa:"۱۰ نشست تکمیل شد. یادگیرنده متعهد!",ur:"۱۰ سیشن مکمل۔ سرگرم سیکھنے والے!"},
+ach_t_p5:   {en:"5 Sessions!",ar:"٥ جلسات!",fa:"۵ نشست!",ur:"۵ سیشن!"},
+ach_m_p5:   {en:"You've played 5 times. Momentum is building!",ar:"خمس جلسات! الزخم آخذ في التصاعد!",fa:"۵ بار بازی کردید. شتاب گرفته‌اید!",ur:"آپ نے ۵ مرتبہ کھیلا۔ رفتار بڑھ رہی ہے!"},
+ach_t_p1:   {en:"First Session!",ar:"أول جلسة!",fa:"اولین نشست!",ur:"پہلا سیشن!"},
+ach_m_p1:   {en:"Welcome to Islamic Learning Hub! May Allah bless your learning.",ar:"أهلاً بك! بارك الله في تعلمك.",fa:"خوش آمدید! ان‌شاءالله در یادگیری شما برکت باشد.",ur:"خوش آمدید! اللہ آپ کی تعلیم میں برکت دے۔"},
+// ─── game card names ──────────────────────────────────────────────
+gn_aya_flash:   {en:"Quran Aya Flashcards",ar:"بطاقات آيات القرآن",fa:"فلش‌کارت آیات قرآن",ur:"قرآنی آیات فلیش کارڈ"},
+gn_words_flash: {en:"Words Flashcard Memorizer",ar:"حفظ الكلمات بالبطاقات",fa:"حافظه کلمات با فلش‌کارت",ur:"الفاظ فلیش کارڈ حافظہ"},
+gn_page_match:  {en:"Quran Page Memory Match",ar:"تطابق ذاكرة صفحات القرآن",fa:"تطبیق حافظه صفحات قرآن",ur:"قرآن صفحہ میموری میچ"},
+gn_page_chall:  {en:"Page Word Challenge",ar:"تحدي كلمات الصفحة",fa:"چالش کلمات صفحه",ur:"صفحہ لفظ چیلنج"},
+gn_aya_chall:   {en:"Aya Word Challenge",ar:"تحدي كلمات الآية",fa:"چالش کلمات آیه",ur:"آیت لفظ چیلنج"},
+gn_space:       {en:"Star Word Defender",ar:"مدافع كلمات النجوم",fa:"مدافع کلمات ستاره‌ای",ur:"ستارہ لفظ محافظ"},
+gn_word_maker:  {en:"Quran Word Maker",ar:"صانع كلمات القرآن",fa:"سازنده کلمات قرآن",ur:"قرآنی لفظ بنانے والا"},
+gn_bubble:      {en:"Bubble Pop Arabic Letters",ar:"فقاعات الحروف العربية",fa:"حباب حروف عربی",ur:"بلبلہ پھوڑو عربی حروف"},
+gn_find_letter: {en:"Find the Letter",ar:"ابحث عن الحرف",fa:"حرف را پیدا کن",ur:"حرف تلاش کریں"},
+gn_pairs:       {en:"Quran Memory Pairs",ar:"أزواج الذاكرة القرآنية",fa:"جفت‌های حافظه قرآنی",ur:"قرآنی میموری جوڑے"},
+gn_word_builder:{en:"Quran Word Builder",ar:"منشئ كلمات القرآن",fa:"سازنده کلمات قرآن",ur:"قرآنی لفظ ساز"},
+gn_sequential:  {en:"Sequential Memory",ar:"الذاكرة التسلسلية",fa:"حافظه توالی",ur:"ترتیبی یادداشت"},
+gn_listen:      {en:"Listen & Find",ar:"استمع وابحث",fa:"گوش بده و پیدا کن",ur:"سنیں اور تلاش کریں"},
+gn_ahlulbayt:   {en:"Ahlul Bayt Flashcards",ar:"بطاقات أهل البيت",fa:"فلش‌کارت اهل البیت",ur:"اہل بیت فلیش کارڈ"},
+gn_pattern:     {en:"Pattern & Color Memory",ar:"ذاكرة الأنماط والألوان",fa:"حافظه الگو و رنگ",ur:"نمونہ اور رنگ حافظہ"},
+// ─── game card descriptions ───────────────────────────────────────
+gd_aya_flash:   {en:"Memorise every aya with audio, translations, range repeat and progress tracking",ar:"احفظ كل آية مع الصوت والترجمات وتتبع التقدم",fa:"هر آیه را با صدا، ترجمه و پیگیری پیشرفت حفظ کنید",ur:"ہر آیت کو آڈیو، ترجمہ اور پیشرفت ٹریکنگ کے ساتھ یاد کریں"},
+gd_words_flash: {en:"2798 common Quranic words with English, Urdu & Persian translations",ar:"٢٧٩٨ كلمة قرآنية شائعة مع الترجمات",fa:"۲۷۹۸ کلمه رایج قرآنی با ترجمه به چند زبان",ur:"۲۷۹۸ عام قرآنی الفاظ انگریزی، اردو اور فارسی ترجموں کے ساتھ"},
+gd_page_match:  {en:"Drag & drop first/last words of each Ayah — all 604 Quran pages, jump to any Juz",ar:"اسحب أول وآخر كلمة في كل آية — جميع صفحات القرآن الـ604، انتقل إلى أي جزء",fa:"اول و آخر کلمه هر آیه را بکشید — تمام ۶۰۴ صفحه قرآن، پرش به هر جزء",ur:"ہر آیت کا پہلا/آخری لفظ کھینچیں — قرآن کے تمام 604 صفحات، کسی بھی پارے پر جائیں"},
+gd_page_chall:  {en:"Fill missing words across a Quran page — 604 pages, 10 levels each",ar:"أكمل الكلمات الناقصة في صفحة قرآنية — ٦٠٤ صفحة، ١٠ مستويات",fa:"کلمات جاافتاده در صفحات قرآن را کامل کنید — ۶۰۴ صفحه، ۱۰ سطح",ur:"قرآن کے صفحے پر خالی الفاظ بھریں — ۶۰۴ صفحات، ۱۰ مراحل"},
+gd_aya_chall:   {en:"Fill missing Arabic words in any verse — 6236 ayahs, 10 difficulty levels",ar:"أكمل الكلمات العربية الناقصة في أي آية — ٦٢٣٦ آية، ١٠ مستويات",fa:"کلمات عربی جاافتاده را در هر آیه کامل کنید — ۶۲۳۶ آیه، ۱۰ سطح",ur:"کسی بھی آیت میں خالی عربی الفاظ بھریں — ۶۲۳۶ آیات، ۱۰ مشکل کی سطحیں"},
+gd_space:       {en:"Space shooter — defend against incoming Quranic words",ar:"لعبة الفضاء — دافع ضد الكلمات القرآنية الواردة",fa:"شوتر فضایی — در برابر کلمات قرآنی دفاع کنید",ur:"خلائی شوٹر — قرآنی الفاظ سے دفاع کریں"},
+gd_word_maker:  {en:"Combine Arabic letter tiles to form Quranic words — 100 levels · 1000+ words",ar:"اجمع حروف عربية لتكوين كلمات قرآنية — ١٠٠ مستوى",fa:"کاشی‌های حرف عربی را ترکیب کنید — ۱۰۰ سطح · ۱۰۰۰+ کلمه",ur:"قرآنی الفاظ بنانے کے لیے عربی حروف جوڑیں — ۱۰۰ مراحل"},
+gd_bubble:      {en:"Pop bubbles to learn all 28 Arabic letters — 3 difficulty levels",ar:"افقع الفقاعات لتتعلم ٢٨ حرفاً عربياً — ٣ مستويات صعوبة",fa:"حباب‌ها را بترکانید تا ۲۸ حرف عربی یاد بگیرید — ۳ سطح سختی",ur:"۲۸ عربی حروف سیکھنے کے لیے بلبلے پھوڑیں — ۳ مشکل کی سطحیں"},
+gd_find_letter: {en:"Recognise all 28 Arabic alphabet letters against the clock",ar:"تعرف على ٢٨ حرفاً من الأبجدية العربية في وقت محدد",fa:"۲۸ حرف الفبای عربی را در برابر زمان تشخیص دهید",ur:"وقت کے خلاف ۲۸ عربی حروف تہجی کو پہچانیں"},
+gd_pairs:       {en:"Match Arabic words with their meanings — 80+ Quranic words · 4 languages",ar:"طابق الكلمات العربية مع معانيها — ٨٠+ كلمة · ٤ لغات",fa:"کلمات عربی را با معانی‌شان تطبیق دهید — ۸۰+ کلمه · ۴ زبان",ur:"عربی الفاظ کو ان کے معانی سے ملائیں — ۸۰+ قرآنی الفاظ · ۴ زبانیں"},
+gd_word_builder:{en:"Arrange letter tiles to build Quranic words — 20 levels · 3 skips",ar:"رتب حروف الكلمات القرآنية — ٢٠ مستوى · ٣ تخطيات",fa:"کاشی‌های حرف را برای ساختن کلمات قرآنی مرتب کنید — ۲۰ سطح",ur:"قرآنی الفاظ بنانے کے لیے حروف کی ٹائلیں ترتیب دیں — ۲۰ مراحل"},
+gd_sequential:  {en:"Watch the sequence light up, then repeat it — Simon Says with Quranic words",ar:"انظر تسلسل الإضاءة ثم كرره — سيمون يقول بالكلمات القرآنية",fa:"دنباله را تماشا کنید سپس تکرار کنید — سایمون می‌گوید با کلمات قرآنی",ur:"روشنی کی ترتیب دیکھیں پھر دہرائیں — قرآنی الفاظ کے ساتھ سائمن کہتا ہے"},
+gd_listen:      {en:"Hear a Quranic word spoken in Arabic, then pick the correct card from 4 options",ar:"اسمع كلمة قرآنية باللغة العربية ثم اختر البطاقة الصحيحة من ٤ خيارات",fa:"یک کلمه قرآنی را به عربی بشنوید سپس کارت درست را از ۴ گزینه انتخاب کنید",ur:"عربی میں قرآنی لفظ سنیں پھر ۴ آپشن سے درست کارڈ چنیں"},
+gd_ahlulbayt:   {en:"14 Masoumeen · Flashcards + Quiz + Order game · 4 languages",ar:"١٤ معصوماً · بطاقات + اختبار + لعبة الترتيب · ٤ لغات",fa:"۱۴ معصوم · فلش‌کارت + آزمون + بازی ترتیب · ۴ زبان",ur:"۱۴ معصومین · فلیش کارڈ + کوئز + ترتیب کا کھیل · ۴ زبانیں"},
+gd_pattern:     {en:"Two games in one: memorise canvas patterns against the clock & Simon Says colour sequence",ar:"لعبتان في واحدة: احفظ الأنماط وتحدَّ نفسك في تسلسل الألوان",fa:"دو بازی در یک: الگوها را حفظ کنید و چالش دنباله رنگ",ur:"ایک میں دو کھیل: کینوس کے نمونے یاد کریں اور رنگوں کی ترتیب"},
+// ─── misc ─────────────────────────────────────────────────────────
+no_prog:        {en:"No progress yet",ar:"لا يوجد تقدم بعد",fa:"هنوز پیشرفتی نیست",ur:"ابھی کوئی پیشرفت نہیں"},
+lb_no_scores:   {en:"No scores yet. Play a game to appear here!",ar:"لا توجد نقاط بعد. العب لعبة لتظهر هنا!",fa:"هنوز امتیازی نیست. یک بازی انجام دهید!",ur:"ابھی کوئی اسکور نہیں۔ یہاں ظاہر ہونے کے لیے کوئی گیم کھیلیں!"},
+all_scores_local:{en:"All scores are stored locally on this device",ar:"جميع النقاط محفوظة محلياً على جهازك",fa:"تمام امتیازات به‌صورت محلی در دستگاه شما ذخیره شده‌اند",ur:"تمام اسکور مقامی طور پر آپ کے آلے پر محفوظ ہیں"},
+footer_install: {en:"📲 Install App",ar:"📲 تثبيت التطبيق",fa:"📲 نصب برنامه",ur:"📲 ایپ انسٹال کریں"},
+pwd_protected:  {en:"🔒 This profile is password protected",ar:"🔒 هذا الملف محمي بكلمة مرور",fa:"🔒 این پروفایل با رمز محافظت می‌شود",ur:"🔒 یہ پروفائل پاس ورڈ سے محفوظ ہے"},
+pwd_enter_ph:   {en:"Enter password",ar:"أدخل كلمة المرور",fa:"رمز عبور را وارد کنید",ur:"پاس ورڈ درج کریں"},
+pwd_unlock_btn: {en:"Unlock →",ar:"→ فتح",fa:"→ باز کردن",ur:"→ کھولیں"},
+pwd_cancel_btn: {en:"Cancel",ar:"إلغاء",fa:"لغو",ur:"منسوخ"},
+pwd_wrong_msg:  {en:"❌ Wrong password — try again",ar:"❌ كلمة مرور خاطئة — حاول مرة أخرى",fa:"❌ رمز اشتباه — دوباره امتحان کنید",ur:"❌ غلط پاس ورڈ — دوبارہ کوشش کریں"},
+};
+
+// Core translation function
+function t(key, vars) {
+    let str = S[key]?.[_lang] ?? S[key]?.en ?? key;
+    if (vars) str = str.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+    return str;
+}
+
+// Card filename → STRINGS keys
+const CARD_TRANS = {
+    'quran_aya_by_aya_flash_card_memorizer.html':    ['gn_aya_flash',   'gd_aya_flash'],
+    'words_flash_card_memorizer.html':               ['gn_words_flash', 'gd_words_flash'],
+    'quran_ayas_first_last_word_memorizer_game.html':['gn_page_match',  'gd_page_match'],
+    'memory_quran_game_skip_gram_by_page.html':      ['gn_page_chall',  'gd_page_chall'],
+    'memory_quran_aya_skip_gram_game.html':          ['gn_aya_chall',   'gd_aya_chall'],
+    'space_shooter_words_game.html':                 ['gn_space',       'gd_space'],
+    'quran_word_maker.html':                         ['gn_word_maker',  'gd_word_maker'],
+    'bubble_pop_arabic.html':                        ['gn_bubble',      'gd_bubble'],
+    'find_the_letter.html':                          ['gn_find_letter', 'gd_find_letter'],
+    'memory_pairs_quran.html':                       ['gn_pairs',       'gd_pairs'],
+    'word_builder_quran.html':                       ['gn_word_builder','gd_word_builder'],
+    'sequential_memory_quran.html':                  ['gn_sequential',  'gd_sequential'],
+    'listen_and_find_quran.html':                    ['gn_listen',      'gd_listen'],
+    'ahlulbayt_cards.html':                          ['gn_ahlulbayt',   'gd_ahlulbayt'],
+    'photo_memory_by_pattern.html':                  ['gn_pattern',     'gd_pattern'],
+};
+
+function applyTranslations() {
+    // Helper shorthand
+    const $  = sel => document.querySelector(sel);
+    const $$ = sel => document.querySelectorAll(sel);
+    const setText = (sel, key) => { const el = $(sel); if (el) el.textContent = t(key); };
+    const setPlh  = (sel, key) => { const el = $(sel); if (el) el.placeholder = t(key); };
+
+    // Login
+    setText('#lbl_who_learning', 'who_learning');
+    setText('#lbl_select_profile', 'select_profile');
+    setText('#continueBtn', 'btn_continue');
+    setText('#regTitle', 'welcome_create');
+    setText('#regSub', 'setup_profile');
+    setText('#lbl_your_name', 'your_name');
+    const pwdLabel = $('#lbl_password');
+    if (pwdLabel) { pwdLabel.childNodes[0].textContent = t('lbl_password') + ' '; }
+    setText('#lbl_optional', 'optional_lbl');
+    setText('#lbl_pwd_hint', 'pwd_hint_txt');
+    setText('#lbl_pick_avatar', 'pick_avatar');
+    setText('#createProfileBtn', 'btn_start');
+    setText('#backToPickerBtn', 'btn_back');
+    setText('#lbl_enter_confirm', 'enter_confirm');
+    setText('#dupNameText', 'dup_name_text');
+    setText('#dupSignInLbl', 'dup_signin_lbl');
+    setText('#heroTagline', 'tagline');
+    setPlh('#regName', 'name_hint');
+    setPlh('#regPassword', 'pwd_blank');
+    setPlh('#gameSearch', 'search_ph');
+    setText('#surpriseLbl', 'surprise_lbl');
+    const mascotBtnEl = $('#mascotBtn');
+    if (mascotBtnEl) mascotBtnEl.title = t('mascot_title');
+
+    // User bar
+    setText('#switchUserBtn', 'switch_user');
+    setText('#addUserBtn', 'add_learner');
+    setText('#clearScoresBtn', 'clear_scores');
+    setText('#certificateBtn', 'certificate_btn');
+    setText('#trophyBtn', 'trophy_btn');
+    setText('#stickerBtn', 'sticker_btn');
+    setText('#familyBtn', 'family_btn');
+    setText('#tutorialBtn', 'how_to_play');
+    const sndBtn = $('#soundBtn');
+    if (sndBtn) sndBtn.textContent = soundEnabled ? t('sound_on_lbl') : t('sound_off_lbl');
+
+    // Section titles
+    setText('#sec-memorizers .section-title', 'sec_memorizers');
+    setText('#sec-memory .section-title',     'sec_memory');
+    setText('#sec-word .section-title',       'sec_word');
+    setText('#sec-kids .section-title',       'sec_kids');
+    setText('#sec-ahlulbayt .section-title',  'sec_ahlulbayt');
+    setText('#sec-pattern .section-title',    'sec_pattern');
+    setText('#globalLBSection .section-title','sec_leaderboard');
+
+    // Category nav
+    setText('[href="#sec-memorizers"]', 'cat_memorizers');
+    setText('[href="#sec-memory"]',     'cat_memory');
+    setText('[href="#sec-word"]',       'cat_word');
+    setText('[href="#sec-kids"]',       'cat_kids');
+    setText('[href="#sec-ahlulbayt"]',  'cat_ahlulbayt');
+    setText('[href="#sec-pattern"]',    'cat_pattern');
+    setText('[href="#globalLBSection"]','cat_lb');
+
+    // Footer
+    setText('#footerInstall', 'footer_install');
+
+    // Game cards
+    $$('.app-card[href]').forEach(card => {
+        const file = card.getAttribute('href').split('/').pop();
+        const keys = CARD_TRANS[file];
+        if (!keys) return;
+        const nEl = card.querySelector('.card-name');
+        const dEl = card.querySelector('.card-desc');
+        if (nEl) nEl.textContent = t(keys[0]);
+        if (dEl) dEl.textContent = t(keys[1]);
+    });
+
+    // Progress "No progress yet" labels in flashcard cards
+    $$('[id^="label_"]').forEach(el => {
+        const noProgValues = Object.values(S.no_prog);
+        if (noProgValues.includes(el.textContent.trim())) el.textContent = t('no_prog');
+    });
+
+    // Leaderboard empty text
+    $$('.glb-no-scores').forEach(el => { el.textContent = t('lb_no_scores'); });
+
+    // Generic data-i18n handler (difficulty/age badges, etc.)
+    $$('[data-i18n]').forEach(el => { el.textContent = t(el.getAttribute('data-i18n')); });
+
+    // Highlight active lang buttons
+    $$('.lang-btn, .lang-btn-sm').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === _lang);
+    });
+}
+
+function setLang(lang, skipRerender) {
+    if (!LANGS[lang]) return;
+    _lang = lang;
+    localStorage.setItem('ilh_lang', lang);
+    const { dir } = LANGS[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = dir;
+    applyTranslations();
+    if (!skipRerender) {
+        const user = getActiveUser();
+        const portalVisible = document.getElementById('screenPortal')?.style.display !== 'none';
+        if (user && portalVisible) {
+            renderProgHero(user);
+            renderDailyChallenge();
+            renderRecentlyPlayed(user);
+        }
+    }
+}
+
+// ================================================================
+// V10: PWA INSTALL PROMPT
+// ================================================================
+let _pwaPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    _pwaPrompt = e;
+    // Show footer install link
+    const fi = document.getElementById('footerInstall');
+    if (fi) fi.style.display = '';
+    // Show install banner after a delay
+    setTimeout(() => {
+        const banner = document.getElementById('pwaBanner');
+        if (banner && localStorage.getItem('ilh_pwa_dismissed') !== '1') {
+            banner.classList.add('visible');
+        }
+    }, 3000);
+});
+
+window.addEventListener('appinstalled', () => {
+    document.getElementById('pwaBanner')?.classList.remove('visible');
+    _pwaPrompt = null;
+});
+
+async function triggerPWAInstall() {
+    if (!_pwaPrompt) return;
+    _pwaPrompt.prompt();
+    const { outcome } = await _pwaPrompt.userChoice;
+    if (outcome === 'accepted') {
+        document.getElementById('pwaBanner')?.classList.remove('visible');
+        _pwaPrompt = null;
+    }
+}
+
+function initPWABanner() {
+    document.getElementById('pwaInstallBtn')?.addEventListener('click', triggerPWAInstall);
+    document.getElementById('footerInstall')?.addEventListener('click', triggerPWAInstall);
+    document.getElementById('pwaDismissBtn')?.addEventListener('click', () => {
+        document.getElementById('pwaBanner')?.classList.remove('visible');
+        localStorage.setItem('ilh_pwa_dismissed', '1');
+    });
+}
+
+
+// ================================================================
+// INIT
+// ================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    initPortalButtons();
+    initLoginKeyboard();
+    initSoundHooks();
+    initPWABanner();
+
+    // Apply saved language (sets dir, updates all static labels)
+    setLang(_lang, true);
+
+    // Register service worker for offline/PWA support
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // Check if user is already logged in
+    const activeUser = getActiveUser();
+    if (activeUser) {
+        launchPortal();
+    } else {
+        showScreen('login');
+        initLoginScreen();
+    }
+});
+</script>
+</body>
+</html>

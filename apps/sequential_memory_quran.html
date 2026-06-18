@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🧠 Quran Sequential Memory | Islamic Learning Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;user-select:none;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:linear-gradient(160deg,#fff9c4 0%,#e8f5e9 50%,#e3f2fd 100%) fixed;background-attachment:fixed;font-family:'Baloo 2',sans-serif;display:flex;flex-direction:column;color:#333;}
+
+/* HEADER */
+.game-header{height:58px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 14px;background:white;border-bottom:3px solid #f9c940;box-shadow:0 3px 12px rgba(0,0,0,0.08);}
+.gh-back{color:#2e7d32;font-size:0.82rem;font-weight:700;text-decoration:none;padding:6px 14px;border-radius:40px;background:#e8f5e9;border:2px solid #66bb6a;transition:all 0.2s;}
+.gh-back:hover{background:#c8e6c9;border-color:#2e7d32;}
+.gh-title{font-family:'Baloo 2',sans-serif;font-size:1rem;font-weight:700;color:#333;flex:1;}
+.gh-title em{color:#e67e00;font-style:normal;}
+.gh-badge{background:linear-gradient(135deg,#f9c940,#f5a800);border:2px solid #e69500;border-radius:24px;padding:4px 14px;color:#5c3d00;font-size:0.85rem;font-weight:800;box-shadow:0 2px 6px rgba(245,168,0,0.35);}
+
+/* STATS ROW */
+#statsRow{flex-shrink:0;display:flex;align-items:center;background:white;border-bottom:2px solid rgba(249,201,64,0.4);}
+.stat-box{flex:1;text-align:center;padding:8px 4px;border-right:2px solid rgba(249,201,64,0.25);}
+.stat-box:last-child{border-right:none;}
+.stat-val{font-family:'Baloo 2',sans-serif;font-size:1.25rem;font-weight:800;color:#e67e00;}
+.stat-lbl{font-size:0.58rem;color:#888;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;}
+
+/* PHASE BAR */
+.phase-bar{flex-shrink:0;padding:9px 14px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.7);border-bottom:2px solid rgba(249,201,64,0.3);}
+#phaseText{font-size:0.92rem;color:#2e7d32;font-weight:700;letter-spacing:0.02em;}
+
+/* PLAY ZONE */
+.play-zone{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;}
+
+/* CARD GRID — Simon pads */
+#cardGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:460px;}
+
+.word-card{
+  border-radius:22px;
+  padding:10px 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  cursor:pointer;
+  transition:transform 0.15s,box-shadow 0.15s;
+  min-height:120px;min-width:120px;
+  box-shadow:0 5px 0 rgba(0,0,0,0.15),0 8px 18px rgba(0,0,0,0.12);
+  border:none;
+  position:relative;
+}
+/* Assign bright distinct colors by nth-child cycling over 4 Simon colors */
+.word-card:nth-child(4n+1){background:linear-gradient(145deg,#ff6b6b,#e53935);color:white;}
+.word-card:nth-child(4n+2){background:linear-gradient(145deg,#42a5f5,#1565c0);color:white;}
+.word-card:nth-child(4n+3){background:linear-gradient(145deg,#ffee58,#f9a825);color:#5c3d00;}
+.word-card:nth-child(4n+0){background:linear-gradient(145deg,#66bb6a,#2e7d32);color:white;}
+
+.word-card:hover:not(.disabled){transform:translateY(-3px) scale(1.04);box-shadow:0 8px 4px rgba(0,0,0,0.18),0 12px 24px rgba(0,0,0,0.15);}
+
+/* HIGHLIGHT: bright glow + scale pulse */
+.word-card.highlight{
+  box-shadow:0 0 0 5px rgba(255,255,255,0.9),0 0 36px 10px rgba(255,255,255,0.8),0 0 60px 16px rgba(255,220,50,0.7);
+  animation:seqFlash 0.4s ease;
+  transform:scale(1.13);
+  filter:brightness(1.35) saturate(1.2);
+  z-index:2;
+}
+.word-card.correct{animation:pulse 0.4s ease;box-shadow:0 0 0 4px #00e676,0 0 24px rgba(0,230,118,0.6);}
+.word-card.wrong{animation:shake 0.35s ease;box-shadow:0 0 0 4px #ff1744,0 0 24px rgba(255,23,68,0.6);}
+.word-card.disabled{pointer-events:none;opacity:0.85;}
+
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+@keyframes seqFlash{0%{transform:scale(1)}40%{transform:scale(1.16)}70%{transform:scale(1.10)}100%{transform:scale(1.13)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.wc-ar{font-family:'Amiri',serif;font-size:1.55rem;font-weight:700;line-height:1.2;}
+/* Adjust text color for yellow cards */
+.word-card:nth-child(4n+3) .wc-ar{color:#4a2800;}
+.word-card:nth-child(4n+3) .wc-en{color:#6b3d00;}
+.wc-en{font-size:0.62rem;opacity:0.85;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;}
+
+/* HEARTS */
+.hearts-row{display:flex;gap:8px;justify-content:center;padding:12px 0 0;}
+.heart{font-size:1.6rem;transition:transform 0.3s;}
+.heart.lost{filter:grayscale(1);opacity:0.3;transform:scale(0.8);}
+
+/* OVERLAYS */
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(180,220,180,0.55);backdrop-filter:blur(10px);z-index:100;}
+.overlay.active{display:flex;}
+@keyframes overlayIn{from{opacity:0;transform:scale(0.90) translateY(16px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.overlay.active .ov-card,.overlay.active>div{animation:overlayIn 0.35s cubic-bezier(0.34,1.56,0.64,1);}
+
+.ov-card{
+  background:white;
+  border:3px solid #f9c940;
+  border-radius:28px;
+  padding:34px 36px;
+  text-align:center;
+  max-width:420px;width:92%;
+  box-shadow:0 12px 40px rgba(0,0,0,0.18);
+}
+.ov-emoji{font-size:4rem;display:block;margin-bottom:12px;}
+.ov-title{font-family:'Baloo 2',sans-serif;font-size:1.5rem;font-weight:800;color:#2e7d32;margin-bottom:8px;}
+.ov-msg{color:#555;font-size:0.9rem;margin-bottom:24px;line-height:1.75;}
+
+.ov-btn{
+  padding:12px 28px;
+  background:linear-gradient(135deg,#f9c940,#f5a800);
+  color:#5c3d00;border:none;border-radius:40px;
+  font-size:0.98rem;font-weight:800;
+  cursor:pointer;font-family:'Baloo 2',sans-serif;
+  transition:all 0.2s;margin:5px;
+  box-shadow:0 4px 0 rgba(0,0,0,0.12),0 6px 16px rgba(245,168,0,0.35);
+}
+.ov-btn:hover{transform:translateY(-3px);box-shadow:0 6px 0 rgba(0,0,0,0.12),0 10px 24px rgba(245,168,0,0.45);}
+.ov-btn.sec{
+  background:linear-gradient(135deg,#e8f5e9,#c8e6c9);
+  color:#2e7d32;
+  border:2px solid #66bb6a;
+  box-shadow:0 4px 0 rgba(0,0,0,0.08),0 6px 14px rgba(102,187,106,0.25);
+}
+.ov-btn.sec:hover{background:linear-gradient(135deg,#c8e6c9,#a5d6a7);}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(46,125,50,0.95);color:white;font-weight:800;padding:10px 26px;border-radius:40px;font-size:0.9rem;opacity:0;transition:all 0.3s;pointer-events:none;z-index:500;font-family:'Baloo 2',sans-serif;}
+.toast.wrong-toast{background:rgba(229,57,53,0.95);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* CONFETTI */
+.confetti{position:fixed;top:-10px;pointer-events:none;z-index:200;font-size:1.3rem;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+
+<div class="game-header">
+  <a href="../index.html" class="gh-back">← Back</a>
+  <div class="gh-title">🧠 Sequential Memory | <em>Simon Says</em></div>
+  <div class="gh-badge" id="scoreDisplay">⭐ 0</div>
+  <div class="gh-badge" id="gh-player" style="display:none;font-size:0.75rem;max-width:110px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;"></div>
+</div>
+<div id="statsRow">
+  <div class="stat-box"><div class="stat-val" id="sScore">0</div><div class="stat-lbl">Score</div></div>
+  <div class="stat-box"><div class="stat-val" id="sRound">1</div><div class="stat-lbl">Round</div></div>
+  <div class="stat-box"><div class="stat-val" id="sSeq">0</div><div class="stat-lbl">Sequence</div></div>
+  <div class="stat-box"><div class="stat-val" id="sBest">0</div><div class="stat-lbl">Best</div></div>
+</div>
+<div class="phase-bar"><span id="phaseText">Get ready...</span></div>
+<div class="play-zone">
+  <div id="cardGrid"></div>
+  <div class="hearts-row" id="heartsRow"></div>
+</div>
+
+<div class="overlay active" id="startOverlay">
+  <div class="ov-card">
+    <span class="ov-emoji">🧠</span>
+    <div class="ov-title">Sequential Memory</div>
+    <div class="ov-msg">Watch the sequence of Quranic word cards light up, then repeat it in the correct order!<br>The sequence gets longer each round 🌟<br>You have 3 lives.</div>
+    <button class="ov-btn" onclick="startGame()">▶ Start!</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="ov-card">
+    <span class="ov-emoji" id="endEmoji">😔</span>
+    <div class="ov-title" id="endTitle">Game Over!</div>
+    <div class="ov-msg" id="endMsg">You reached round 1.</div>
+    <button class="ov-btn" onclick="startGame()">🔄 Play Again</button>
+    <button class="ov-btn sec" onclick="window.location='../index.html'">🏠 Home</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WORDS=[
+  {ar:'الله',en:'God'},
+  {ar:'نور',en:'Light'},
+  {ar:'صبر',en:'Patience'},
+  {ar:'رحمة',en:'Mercy'},
+  {ar:'إيمان',en:'Faith'},
+  {ar:'حمد',en:'Praise'},
+  {ar:'تقوى',en:'Piety'},
+  {ar:'جنة',en:'Paradise'},
+  {ar:'كتاب',en:'Book'},
+  {ar:'قرآن',en:'Quran'},
+  {ar:'نبي',en:'Prophet'},
+  {ar:'ملك',en:'Angel'},
+  {ar:'دعاء',en:'Prayer'},
+  {ar:'علم',en:'Knowledge'},
+  {ar:'حكمة',en:'Wisdom'},
+  {ar:'توبة',en:'Repentance'},
+  {ar:'شكر',en:'Gratitude'},
+  {ar:'عدل',en:'Justice'},
+  {ar:'أمانة',en:'Trust'},
+  {ar:'إخلاص',en:'Sincerity'},
+  {ar:'سلام',en:'Peace'},
+  {ar:'هدى',en:'Guidance'},
+  {ar:'ذكر',en:'Remembrance'},
+  {ar:'صلاة',en:'Prayer'},
+  {ar:'زكاة',en:'Charity'},
+  {ar:'حج',en:'Pilgrimage'},
+  {ar:'صوم',en:'Fasting'},
+  {ar:'إسلام',en:'Submission'},
+  {ar:'رب',en:'Lord'},
+  {ar:'رزق',en:'Provision'},
+  {ar:'أمل',en:'Hope'},
+  {ar:'نعمة',en:'Blessing'},
+  {ar:'قلب',en:'Heart'},
+  {ar:'حق',en:'Truth'},
+  {ar:'روح',en:'Spirit'},
+  {ar:'فتح',en:'Victory'},
+];
+
+let sequence=[],playerInput=[],round=1,lives=3,score=0,phase='idle';
+let best=parseInt(localStorage.getItem('seq_best')||'0');
+let muted=false;
+
+function startGame(){
+  document.getElementById('startOverlay').classList.remove('active');
+  document.getElementById('endOverlay').classList.remove('active');
+  sequence=[];playerInput=[];round=1;lives=3;score=0;phase='idle';
+  buildGrid();updateStats();updateHearts();nextRound();
+}
+
+function buildGrid(){
+  const g=document.getElementById('cardGrid');g.innerHTML='';
+  WORDS.forEach((w,i)=>{
+    const c=document.createElement('div');c.className='word-card disabled';c.dataset.idx=i;
+    c.innerHTML=`<div class="wc-ar">${w.ar}</div><div class="wc-en">${w.en}</div>`;
+    c.addEventListener('click',()=>onCardClick(i));g.appendChild(c);
+  });
+}
+
+function nextRound(){
+  phase='show';setPhase('Watch the sequence... 👀');disableCards();
+  const next=Math.floor(Math.random()*WORDS.length);sequence.push(next);
+  playerInput=[];updateStats();setTimeout(()=>playSequence(),700);
+}
+
+function playSequence(){
+  let i=0;
+  const interval=setInterval(()=>{
+    if(i>0){unhighlight(sequence[i-1]);}
+    if(i>=sequence.length){clearInterval(interval);setTimeout(()=>{phase='input';setPhase('Now repeat the sequence! 👆');enableCards();},400);return;}
+    highlight(sequence[i]);i++;
+  },800);
+}
+
+function highlight(idx){document.querySelectorAll('.word-card')[idx]?.classList.add('highlight');speakWord(idx);}
+function unhighlight(idx){document.querySelectorAll('.word-card')[idx]?.classList.remove('highlight');}
+function disableCards(){document.querySelectorAll('.word-card').forEach(c=>c.classList.add('disabled'));}
+function enableCards(){document.querySelectorAll('.word-card').forEach(c=>c.classList.remove('disabled'));}
+
+function onCardClick(idx){
+  if(phase!=='input')return;
+  const pos=playerInput.length;playerInput.push(idx);
+  if(idx===sequence[pos]){
+    const c=document.querySelectorAll('.word-card')[idx];c.classList.add('correct');setTimeout(()=>c.classList.remove('correct'),400);
+    if(playerInput.length===sequence.length){
+      const pts=sequence.length*5;score+=pts;
+      if(score>best){best=score;localStorage.setItem('seq_best',best);}
+      updateStats();
+      // Floating score popup
+      const fp=document.createElement('div');fp.textContent=`+${pts}`;
+      fp.style.cssText='position:fixed;font-family:Playfair Display,serif;font-size:2rem;font-weight:700;color:#d4af5a;pointer-events:none;z-index:500;transition:all 0.8s ease;text-shadow:0 2px 8px rgba(0,0,0,0.5);left:50%;top:40%;transform:translate(-50%,0);opacity:1;';
+      document.body.appendChild(fp);setTimeout(()=>{fp.style.opacity='0';fp.style.top='25%';},50);setTimeout(()=>fp.remove(),900);
+      showToast('Correct! ✨',false);launchConfetti(4);
+      setTimeout(()=>{round++;nextRound();},900);
+    }
+  } else {
+    const c=document.querySelectorAll('.word-card')[idx];c.classList.add('wrong');setTimeout(()=>c.classList.remove('wrong'),400);
+    lives--;updateHearts();showToast('Wrong! ❌',true);
+    if(lives<=0){setTimeout(endGame,600);}else{setTimeout(()=>{phase='show';setPhase('Watch again... 👀');disableCards();playerInput=[];setTimeout(()=>playSequence(),700);},800);}
+  }
+}
+
+function updateHearts(){
+  const row=document.getElementById('heartsRow');row.innerHTML='';
+  for(let i=0;i<3;i++){const h=document.createElement('span');h.className='heart'+(i>=lives?' lost':'');h.textContent='❤️';row.appendChild(h);}
+}
+
+function saveToGlobalScores(game, player, score, extra) {
+  try {
+    const arr = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+    arr.push({game, player, score: score||0, extra: extra||'', date: new Date().toLocaleDateString()});
+    arr.sort((a,b) => b.score - a.score);
+    localStorage.setItem('ilh_scores', JSON.stringify(arr.slice(0, 100)));
+  } catch(e) {}
+}
+function endGame(){
+  phase='idle';disableCards();
+  document.getElementById('endEmoji').textContent=round>=8?'🏆':round>=4?'⭐':'😔';
+  document.getElementById('endTitle').textContent=round>=8?'Champion! 🏆':round>=4?'Well done! 🌟':'Keep practising! 💪';
+  document.getElementById('endMsg').textContent=`You reached Round ${round} with a score of ${score}! Best: ${best}`;
+  document.getElementById('endOverlay').classList.add('active');
+  if(round>=4)launchConfetti(8);
+  saveToGlobalScores('🧠 Sequential Memory',(()=>{try{const a=localStorage.getItem('ilh_active_user');const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);return u?(u.emoji||'')+' '+u.name:'Player';}catch(e){return 'Player';}})(),score,`Round ${round}`);
+}
+
+function setPhase(msg){document.getElementById('phaseText').textContent=msg;}
+function updateStats(){
+  document.getElementById('sScore').textContent=score;document.getElementById('sRound').textContent=round;
+  document.getElementById('sSeq').textContent=sequence.length;document.getElementById('sBest').textContent=best;
+  document.getElementById('scoreDisplay').textContent=`⭐ ${score}`;
+}
+function speakWord(idx){
+  if(muted||!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(WORDS[idx].ar);u.lang='ar-SA';u.rate=0.8;speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+function showToast(msg,bad=false){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(bad?' wrong-toast':'');
+  void t.offsetWidth;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);
+}
+function launchConfetti(n){
+  const e=['⭐','✨','🎉','🌟','💫'];
+  for(let i=0;i<n;i++){setTimeout(()=>{const c=document.createElement('div');c.className='confetti';c.textContent=e[~~(Math.random()*e.length)];c.style.left=Math.random()*95+'vw';c.style.animationDuration=(1+Math.random()*0.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2500);},i*80);}
+}
+(function(){try{const a=localStorage.getItem('ilh_active_user');const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);if(u){const el=document.getElementById('gh-player');if(el){el.textContent=u.emoji+' '+u.name;el.style.display='';}};}catch(e){}})();
+</script>
+</body>
+</html>

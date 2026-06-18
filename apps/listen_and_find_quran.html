@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>👂 Listen & Find Quran | Islamic Learning Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;user-select:none;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:linear-gradient(160deg,#e8f5e9 0%,#e3f2fd 50%,#fce4ec 100%) fixed;font-family:'Baloo 2',sans-serif;display:flex;flex-direction:column;color:#2d3748;}
+
+/* ── Header ── */
+.game-header{height:56px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 14px;background:white;border-bottom:3px solid #f9c940;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
+.gh-back{display:inline-block;color:#2e7d32;font-size:0.82rem;text-decoration:none;padding:6px 16px;border-radius:999px;border:2px solid #66bb6a;background:#e8f5e9;font-weight:700;font-family:'Baloo 2',sans-serif;transition:all 0.2s;}
+.gh-back:hover{background:#c8e6c9;border-color:#43a047;}
+.gh-title{font-family:'Baloo 2',sans-serif;font-size:1rem;color:#2d3748;font-weight:700;flex:1;}
+.gh-title em{color:#e65100;font-style:normal;}
+.gh-badge{background:linear-gradient(135deg,#f9c940,#ffb300);border-radius:999px;padding:4px 14px;color:#4a2c00;font-size:0.82rem;font-weight:800;font-family:'Baloo 2',sans-serif;box-shadow:0 2px 6px rgba(249,201,64,0.4);}
+
+/* ── Stats row ── */
+#statsRow{flex-shrink:0;display:flex;align-items:center;background:white;border-bottom:2px solid #f0f0f0;box-shadow:0 1px 4px rgba(0,0,0,0.04);}
+.stat-box{flex:1;text-align:center;padding:8px 4px;border-right:1px solid #f0f0f0;}
+.stat-box:last-child{border-right:none;}
+.stat-val{font-family:'Baloo 2',sans-serif;font-size:1.15rem;color:#f57c00;font-weight:800;}
+.stat-lbl{font-size:0.58rem;color:#9e9e9e;text-transform:uppercase;letter-spacing:0.05em;font-family:'Baloo 2',sans-serif;}
+
+/* ── Timer bar ── */
+.timer-bar-wrap{flex-shrink:0;height:6px;background:#f5f5f5;}
+#timerBar{height:100%;background:linear-gradient(90deg,#66bb6a,#f9c940);transition:width 0.2s linear;width:100%;}
+
+/* ── Play zone ── */
+.play-zone{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:16px;}
+
+/* ── Audio card ── */
+.audio-card{background:white;border:2px solid #f9c940;border-radius:22px;padding:22px 28px;text-align:center;width:100%;max-width:440px;box-shadow:0 4px 16px rgba(249,201,64,0.18);}
+.q-label{font-size:0.68rem;color:#9e9e9e;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;font-family:'Baloo 2',sans-serif;}
+.play-audio-btn{background:linear-gradient(135deg,#43a047,#66bb6a);border:none;border-radius:50%;width:72px;height:72px;font-size:2rem;cursor:pointer;margin:0 auto 8px;display:block;transition:all 0.2s;box-shadow:0 4px 16px rgba(67,160,71,0.35);}
+.play-audio-btn:hover{transform:scale(1.08);box-shadow:0 7px 24px rgba(67,160,71,0.5);}
+@keyframes audioPlaying{0%,100%{box-shadow:0 4px 16px rgba(67,160,71,0.35),0 0 0 0 rgba(102,187,106,0.5);}50%{box-shadow:0 7px 24px rgba(67,160,71,0.5),0 0 0 14px rgba(102,187,106,0);}}
+.play-audio-btn.playing{animation:audioPlaying 0.9s ease infinite;}
+.audio-label{font-size:0.82rem;color:#757575;font-family:'Baloo 2',sans-serif;}
+#hintMode{font-size:0.75rem;color:#bdbdbd;margin-top:6px;font-family:'Baloo 2',sans-serif;}
+
+/* ── Choices grid ── */
+#choicesGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:440px;}
+.choice-card{min-height:80px;border:2px solid transparent;border-radius:20px;padding:14px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;transition:all 0.2s;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,0.08);}
+/* 6-colour rotation */
+.choice-card:nth-child(6n+1){background:linear-gradient(135deg,#fff9c4,#fff176);border-color:#f9c940;}
+.choice-card:nth-child(6n+2){background:linear-gradient(135deg,#c8e6c9,#a5d6a7);border-color:#66bb6a;}
+.choice-card:nth-child(6n+3){background:linear-gradient(135deg,#bbdefb,#90caf9);border-color:#42a5f5;}
+.choice-card:nth-child(6n+4){background:linear-gradient(135deg,#f8bbd0,#f48fb1);border-color:#ec407a;}
+.choice-card:nth-child(6n+5){background:linear-gradient(135deg,#e1bee7,#ce93d8);border-color:#ab47bc;}
+.choice-card:nth-child(6n+6){background:linear-gradient(135deg,#ffe0b2,#ffcc80);border-color:#ffa726;}
+.choice-card:hover:not(.disabled){transform:translateY(-3px);box-shadow:0 6px 18px rgba(0,0,0,0.13);filter:brightness(1.04);}
+.choice-card.correct{border-color:#43a047!important;box-shadow:0 0 0 4px rgba(67,160,71,0.35),0 4px 14px rgba(67,160,71,0.2)!important;background:linear-gradient(135deg,#c8e6c9,#a5d6a7)!important;}
+.choice-card.wrong{border-color:#e53935!important;box-shadow:0 0 0 4px rgba(229,57,53,0.28),0 4px 14px rgba(229,57,53,0.15)!important;}
+.choice-card.disabled{pointer-events:none;}
+.cc-ar{font-family:'Amiri',serif;font-size:2rem;direction:rtl;color:#2d3748;line-height:1.2;}
+.cc-hint{font-size:0.7rem;color:#616161;min-height:16px;font-family:'Baloo 2',sans-serif;}
+
+/* ── Difficulty selector ── */
+.diff-selector{display:flex;gap:8px;width:100%;max-width:440px;justify-content:center;}
+.diff-btn{padding:6px 16px;border-radius:20px;border:2px solid #e0e0e0;background:white;color:#757575;cursor:pointer;font-size:0.78rem;font-weight:700;transition:all 0.2s;font-family:'Baloo 2',sans-serif;}
+.diff-btn.active,.diff-btn:hover{border-color:#66bb6a;color:#2e7d32;background:#e8f5e9;}
+
+/* ── Overlays ── */
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.45);backdrop-filter:blur(8px);z-index:100;}
+.overlay.active{display:flex;}
+@keyframes overlayIn{from{opacity:0;transform:scale(0.94) translateY(12px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.overlay.active .ov-card{animation:overlayIn 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+.ov-card{background:white;border:3px solid #f9c940;border-radius:26px;padding:32px 36px;text-align:center;max-width:420px;width:92%;box-shadow:0 8px 32px rgba(249,201,64,0.2);}
+.ov-emoji{font-size:3.5rem;display:block;margin-bottom:12px;}
+.ov-title{font-family:'Baloo 2',sans-serif;font-size:1.4rem;color:#2e7d32;font-weight:800;margin-bottom:8px;}
+.ov-msg{color:#616161;font-size:0.88rem;margin-bottom:22px;line-height:1.7;font-family:'Baloo 2',sans-serif;}
+.ov-btn{padding:12px 28px;background:linear-gradient(135deg,#f9c940,#ffb300);color:#4a2c00;border:none;border-radius:40px;font-size:0.95rem;font-weight:800;cursor:pointer;font-family:'Baloo 2',sans-serif;transition:all 0.2s;margin:4px;box-shadow:0 3px 10px rgba(249,201,64,0.4);}
+.ov-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(249,201,64,0.5);}
+.ov-btn.sec{background:#f5f5f5;color:#757575;border:2px solid #e0e0e0;box-shadow:none;}
+.ov-btn.sec:hover{background:#eeeeee;box-shadow:none;}
+.diff-row{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap;}
+.ov-stats{display:flex;gap:18px;justify-content:center;margin-bottom:20px;}
+.ov-stat{text-align:center;}
+.ov-sv{font-family:'Baloo 2',sans-serif;font-size:1.7rem;color:#f57c00;font-weight:800;display:block;}
+.ov-sl{font-size:0.65rem;color:#9e9e9e;text-transform:uppercase;letter-spacing:0.05em;font-family:'Baloo 2',sans-serif;}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(67,160,71,0.92);color:white;font-weight:700;padding:10px 24px;border-radius:40px;font-size:0.9rem;opacity:0;transition:all 0.3s;pointer-events:none;z-index:500;font-family:'Baloo 2',sans-serif;}
+.toast.wrong-toast{background:rgba(229,57,53,0.9);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── Confetti ── */
+.confetti{position:fixed;top:-10px;pointer-events:none;z-index:200;font-size:1.2rem;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+
+<div id="speechWarning" style="display:none;background:#fff3cd;color:#856404;border:1px solid #ffc107;padding:10px 16px;border-radius:10px;margin:12px;text-align:center;font-family:Baloo 2,sans-serif;font-weight:700;">⚠️ Your browser does not support audio. Please use Chrome, Edge, or Safari.</div>
+
+<div class="game-header">
+  <a href="../index.html" class="gh-back">← Back</a>
+  <div class="gh-title">👂 Listen &amp; Find | <em>Quran Words</em></div>
+  <div class="gh-badge" id="scoreDisplay">⭐ 0</div>
+  <div class="gh-badge" id="gh-player" style="display:none;font-size:0.75rem;max-width:110px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;"></div>
+</div>
+<div id="statsRow">
+  <div class="stat-box"><div class="stat-val" id="sScore">0</div><div class="stat-lbl">Score</div></div>
+  <div class="stat-box"><div class="stat-val" id="sQ">0/20</div><div class="stat-lbl">Question</div></div>
+  <div class="stat-box"><div class="stat-val" id="sCorrect">0</div><div class="stat-lbl">Correct</div></div>
+  <div class="stat-box"><div class="stat-val" id="sStreak">0</div><div class="stat-lbl">Streak</div></div>
+</div>
+<div class="timer-bar-wrap"><div id="timerBar"></div></div>
+<div class="play-zone">
+  <div class="diff-selector">
+    <button class="diff-btn active" onclick="setDiff(this,'easy')">Easy 😊</button>
+    <button class="diff-btn" onclick="setDiff(this,'medium')">Medium 🙂</button>
+    <button class="diff-btn" onclick="setDiff(this,'hard')">Hard 😤</button>
+  </div>
+  <div class="audio-card">
+    <div class="q-label">Listen to the Arabic word</div>
+    <button class="play-audio-btn" id="playBtn" onclick="playAudio()">🔊</button>
+    <div class="audio-label">Tap to hear the word again</div>
+    <div id="hintMode"></div>
+  </div>
+  <div id="choicesGrid"></div>
+</div>
+
+<div class="overlay active" id="startOverlay">
+  <div class="ov-card">
+    <span class="ov-emoji">👂</span>
+    <div class="ov-title">Listen &amp; Find!</div>
+    <div class="ov-msg">Listen to the Arabic Quranic word, then pick the correct card from 4 choices!<br>20 questions per round 🎯</div>
+    <div class="diff-row">
+      <button class="diff-btn active" id="soDiff1" onclick="setDiffOverlay(this,'easy')">Easy 😊</button>
+      <button class="diff-btn" id="soDiff2" onclick="setDiffOverlay(this,'medium')">Medium 🙂</button>
+      <button class="diff-btn" id="soDiff3" onclick="setDiffOverlay(this,'hard')">Hard 😤</button>
+    </div>
+    <button class="ov-btn" onclick="startGame()">▶ Start!</button>
+  </div>
+</div>
+
+<div class="overlay" id="endOverlay">
+  <div class="ov-card">
+    <span class="ov-emoji" id="endEmoji">🏆</span>
+    <div class="ov-title" id="endTitle">All Done!</div>
+    <div class="ov-stats">
+      <div class="ov-stat"><span class="ov-sv" id="endScore">0</span><span class="ov-sl">Score</span></div>
+      <div class="ov-stat"><span class="ov-sv" id="endCorrect">0</span><span class="ov-sl">Correct</span></div>
+      <div class="ov-stat"><span class="ov-sv" id="endStreak">0</span><span class="ov-sl">Best Streak</span></div>
+    </div>
+    <button class="ov-btn" onclick="startGame()">🔄 Play Again</button>
+    <button class="ov-btn sec" onclick="window.location='../index.html'">🏠 Home</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WORDS=[
+  {ar:'الله',fa:'خدا',en:'God',ur:'اللہ'},
+  {ar:'نور',fa:'نور',en:'Light',ur:'نور'},
+  {ar:'ماء',fa:'آب',en:'Water',ur:'پانی'},
+  {ar:'نار',fa:'آتش',en:'Fire',ur:'آگ'},
+  {ar:'شمس',fa:'خورشید',en:'Sun',ur:'سورج'},
+  {ar:'قمر',fa:'ماه',en:'Moon',ur:'چاند'},
+  {ar:'نجم',fa:'ستاره',en:'Star',ur:'ستارہ'},
+  {ar:'ارض',fa:'زمین',en:'Earth',ur:'زمین'},
+  {ar:'سماء',fa:'آسمان',en:'Sky',ur:'آسمان'},
+  {ar:'بحر',fa:'دریا',en:'Sea',ur:'سمندر'},
+  {ar:'جبل',fa:'کوه',en:'Mountain',ur:'پہاڑ'},
+  {ar:'شجر',fa:'درخت',en:'Tree',ur:'درخت'},
+  {ar:'ريح',fa:'باد',en:'Wind',ur:'ہوا'},
+  {ar:'مطر',fa:'باران',en:'Rain',ur:'بارش'},
+  {ar:'قلم',fa:'قلم',en:'Pen',ur:'قلم'},
+  {ar:'كتاب',fa:'کتاب',en:'Book',ur:'کتاب'},
+  {ar:'بيت',fa:'خانه',en:'House',ur:'گھر'},
+  {ar:'مسجد',fa:'مسجد',en:'Mosque',ur:'مسجد'},
+  {ar:'جنة',fa:'بهشت',en:'Paradise',ur:'جنت'},
+  {ar:'صلاة',fa:'نماز',en:'Prayer',ur:'نماز'},
+  {ar:'إيمان',fa:'ایمان',en:'Faith',ur:'ایمان'},
+  {ar:'رحمة',fa:'رحمت',en:'Mercy',ur:'رحمت'},
+  {ar:'صبر',fa:'صبر',en:'Patience',ur:'صبر'},
+  {ar:'حمد',fa:'حمد',en:'Praise',ur:'حمد'},
+  {ar:'تقوى',fa:'تقوا',en:'Piety',ur:'تقویٰ'},
+  {ar:'قرآن',fa:'قرآن',en:'Quran',ur:'قرآن'},
+  {ar:'رسول',fa:'رسول',en:'Messenger',ur:'رسول'},
+  {ar:'نبي',fa:'پیامبر',en:'Prophet',ur:'نبی'},
+  {ar:'سلام',fa:'سلام',en:'Peace',ur:'سلام'},
+  {ar:'علم',fa:'علم',en:'Knowledge',ur:'علم'},
+  {ar:'قلب',fa:'قلب',en:'Heart',ur:'دل'},
+  {ar:'حياة',fa:'زندگی',en:'Life',ur:'زندگی'},
+  {ar:'يوم',fa:'روز',en:'Day',ur:'دن'},
+  {ar:'ليل',fa:'شب',en:'Night',ur:'رات'},
+  {ar:'فجر',fa:'سپیده‌دم',en:'Dawn',ur:'فجر'},
+  {ar:'نعمة',fa:'نعمت',en:'Blessing',ur:'نعمت'},
+  {ar:'شكر',fa:'شکر',en:'Gratitude',ur:'شکر'},
+  {ar:'دعاء',fa:'دعا',en:'Supplication',ur:'دعا'},
+  {ar:'توبة',fa:'توبه',en:'Repentance',ur:'توبہ'},
+  {ar:'هداية',fa:'هدایت',en:'Guidance',ur:'ہدایت'},
+  {ar:'خير',fa:'خیر',en:'Good',ur:'خیر'},
+  {ar:'حق',fa:'حق',en:'Truth',ur:'حق'},
+  {ar:'عدل',fa:'عدل',en:'Justice',ur:'عدل'},
+  {ar:'أب',fa:'پدر',en:'Father',ur:'باپ'},
+  {ar:'أم',fa:'مادر',en:'Mother',ur:'ماں'},
+  {ar:'ذهب',fa:'طلا',en:'Gold',ur:'سونا'},
+  {ar:'آخرة',fa:'آخرت',en:'Hereafter',ur:'آخرت'},
+  {ar:'قيامة',fa:'قیامت',en:'Resurrection',ur:'قیامت'},
+  {ar:'توحيد',fa:'توحید',en:'Monotheism',ur:'توحید'},
+  {ar:'حب',fa:'محبت',en:'Love',ur:'محبت'},
+];
+
+let diff='easy',hintLang='en',qIdx=0,score=0,correct=0,streak=0,bestStreak=0,qPool=[],currentWord=null,timerInterval,timeLeft=0,answered=false;
+const TIMERS={easy:15,medium:10,hard:7};
+
+function _syncDiffBtns(d){
+  const diffs=['easy','medium','hard'];
+  document.querySelectorAll('.diff-btn').forEach(b=>{
+    const t=b.textContent.toLowerCase();
+    b.classList.toggle('active',diffs.some(x=>x===d&&t.includes(x)));
+  });
+}
+function setDiff(btn,d){diff=d;_syncDiffBtns(d);}
+function setDiffOverlay(btn,d){diff=d;_syncDiffBtns(d);}
+
+function startGame(){
+  document.getElementById('startOverlay').classList.remove('active');
+  document.getElementById('endOverlay').classList.remove('active');
+  qPool=[...WORDS].sort(()=>Math.random()-0.5).slice(0,20);
+  qIdx=0;score=0;correct=0;streak=0;bestStreak=0;answered=false;
+  updateStats();nextQuestion();
+}
+
+function nextQuestion(){
+  if(qIdx>=20){endGame();return;}
+  clearInterval(timerInterval);
+  currentWord=qPool[qIdx];answered=false;
+  const choices=getChoices(currentWord);
+  renderChoices(choices);
+  updateStats();
+  if(diff!=='easy'){startTimer();}else{document.getElementById('timerBar').style.width='100%';}
+  setTimeout(()=>playAudio(),300);
+}
+
+function getChoices(correct){
+  const others=[...WORDS].filter(w=>w.ar!==correct.ar).sort(()=>Math.random()-0.5).slice(0,3);
+  return [...others,correct].sort(()=>Math.random()-0.5);
+}
+
+function renderChoices(choices){
+  const grid=document.getElementById('choicesGrid');grid.innerHTML='';
+  choices.forEach(w=>{
+    const c=document.createElement('div');c.className='choice-card';
+    c.innerHTML=`<div class="cc-ar">${w.ar}</div><div class="cc-hint">${hintLang==='none'?'':w[hintLang]||w.en}</div>`;
+    c.addEventListener('click',()=>onChoice(c,w));grid.appendChild(c);
+  });
+  document.getElementById('hintMode').textContent=hintLang==='none'?'No hints':'Hint: '+({'en':'English','fa':'Persian','ur':'Urdu'}[hintLang]||'');
+}
+
+function onChoice(el,word){
+  if(answered)return;answered=true;clearInterval(timerInterval);
+  document.querySelectorAll('.choice-card').forEach(c=>c.classList.add('disabled'));
+  if(word.ar===currentWord.ar){
+    el.classList.add('correct');correct++;streak++;bestStreak=Math.max(streak,bestStreak);
+    const pts=10+(diff==='hard'?5:diff==='medium'?2:0);
+    score+=pts;
+    // Floating score popup
+    const fp=document.createElement('div');fp.textContent=`+${pts}`;
+    fp.style.cssText='position:fixed;font-family:Playfair Display,serif;font-size:1.8rem;font-weight:700;color:#d4af5a;pointer-events:none;z-index:500;transition:all 0.8s ease;text-shadow:0 2px 8px rgba(0,0,0,0.5);';
+    const r=el.getBoundingClientRect();fp.style.left=r.left+r.width/2-20+'px';fp.style.top=r.top+'px';fp.style.opacity='1';fp.style.transform='translateY(0)';
+    document.body.appendChild(fp);setTimeout(()=>{fp.style.opacity='0';fp.style.transform='translateY(-50px)';},50);setTimeout(()=>fp.remove(),900);
+    showToast(streak>=3?'🔥 Hot streak!':'Well done! ✨',false);launchConfetti(3);
+  } else {
+    el.classList.add('wrong');streak=0;
+    document.querySelectorAll('.choice-card').forEach(c=>{if(c.querySelector('.cc-ar')?.textContent===currentWord.ar)c.classList.add('correct');});
+    showToast('That one was wrong! ❌',true);
+  }
+  updateStats();qIdx++;setTimeout(nextQuestion,1200);
+}
+
+function startTimer(){
+  timeLeft=TIMERS[diff];document.getElementById('timerBar').style.width='100%';
+  timerInterval=setInterval(()=>{
+    timeLeft-=0.2;
+    document.getElementById('timerBar').style.width=Math.max(0,(timeLeft/TIMERS[diff])*100)+'%';
+    if(timeLeft<=0){clearInterval(timerInterval);if(!answered){answered=true;streak=0;showToast('Too slow! ⏱',true);updateStats();qIdx++;setTimeout(nextQuestion,900);}}
+  },200);
+}
+
+function playAudio(){
+  if(!window.speechSynthesis||!currentWord)return;
+  const btn=document.getElementById('playBtn');
+  if(btn){btn.classList.add('playing');}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(currentWord.ar);u.lang='ar-SA';u.rate=0.75;
+  u.onend=()=>{const b=document.getElementById('playBtn');if(b){b.classList.remove('playing');b.textContent='🔊';}};
+  speechSynthesis.speak(u);
+  document.getElementById('playBtn').textContent='🔈';setTimeout(()=>{const b=document.getElementById('playBtn');if(b&&!b.classList.contains('playing'))b.textContent='🔊';},2000);
+}
+
+function updateStats(){
+  document.getElementById('sScore').textContent=score;document.getElementById('sQ').textContent=`${qIdx+1}/20`;
+  document.getElementById('sCorrect').textContent=correct;document.getElementById('sStreak').textContent=streak;
+  document.getElementById('scoreDisplay').textContent=`⭐ ${score}`;
+}
+function saveToGlobalScores(game, player, score, extra) {
+  try {
+    const arr = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+    arr.push({game, player, score: score||0, extra: extra||'', date: new Date().toLocaleDateString()});
+    arr.sort((a,b) => b.score - a.score);
+    localStorage.setItem('ilh_scores', JSON.stringify(arr.slice(0, 100)));
+  } catch(e) {}
+}
+function endGame(){
+  clearInterval(timerInterval);
+  document.getElementById('endEmoji').textContent=correct>=17?'🏆':correct>=12?'🌟':correct>=7?'👏':'💪';
+  document.getElementById('endTitle').textContent=correct>=17?'Champion! 🏆':correct>=12?'Excellent! 🌟':correct>=7?'Good job! 👏':'Keep practising! 💪';
+  document.getElementById('endScore').textContent=score;document.getElementById('endCorrect').textContent=`${correct}/20`;document.getElementById('endStreak').textContent=bestStreak;
+  document.getElementById('endOverlay').classList.add('active');if(correct>=12)launchConfetti(10);
+  saveToGlobalScores('👂 Listen & Find',(()=>{try{const a=localStorage.getItem('ilh_active_user');const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);return u?(u.emoji||'')+' '+u.name:'Player';}catch(e){return 'Player';}})(),score,`${correct}/20 ${diff}`);
+}
+function showToast(msg,bad=false){
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast'+(bad?' wrong-toast':'');
+  void t.offsetWidth;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600);
+}
+function launchConfetti(n){
+  const e=['⭐','✨','🎉','🌟','💫'];
+  for(let i=0;i<n;i++){setTimeout(()=>{const c=document.createElement('div');c.className='confetti';c.textContent=e[~~(Math.random()*e.length)];c.style.left=Math.random()*95+'vw';c.style.animationDuration=(1+Math.random()*0.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),2500);},i*80);}
+}
+(function(){
+    try{const a=localStorage.getItem('ilh_active_user');const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);if(u){const el=document.getElementById('gh-player');if(el){el.textContent=u.emoji+' '+u.name;el.style.display='';}}}catch(e){}
+    if(!window.speechSynthesis){
+        const warn=document.createElement('div');
+        warn.style.cssText='background:rgba(176,58,46,0.15);border:1px solid rgba(176,58,46,0.4);border-radius:12px;padding:12px 18px;margin:12px 16px;color:#ffaaaa;font-size:0.85rem;text-align:center;';
+        warn.textContent='⚠️ Your browser does not support audio playback. For the best experience, use Chrome or Edge.';
+        const pb=document.getElementById('playBtn');
+        if(pb){pb.disabled=true;pb.style.opacity='0.35';pb.title='Audio not supported in this browser';}
+        const az=document.querySelector('.play-zone');
+        if(az) az.insertBefore(warn,az.firstChild);
+    }
+})();
+document.addEventListener('DOMContentLoaded',function(){if(!window.speechSynthesis){document.getElementById('speechWarning').style.display='block';}});
+</script>
+</body>
+</html>

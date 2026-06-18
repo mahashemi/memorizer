@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Star Word Defender | Islamic Learning Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; user-select: none; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: linear-gradient(160deg,#e3f2fd 0%,#e8f5e9 50%,#fff9c4 100%) fixed; font-family: 'Baloo 2', sans-serif; }
+        body { display: flex; flex-direction: column; }
+
+        /* ── HEADER ── */
+        .game-header {
+            height: 56px; flex-shrink: 0; display: flex; align-items: center; gap: 12px;
+            padding: 0 16px;
+            background: #ffffff;
+            border-bottom: 3px solid #f9c940;
+            border-radius: 0 0 14px 14px;
+            box-shadow: 0 2px 12px rgba(249,201,64,0.18);
+        }
+        .gh-back {
+            background: #e8f5e9;
+            border: 2px solid #66bb6a;
+            color: #2e7d32;
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-weight: 700;
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 0.82rem;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+        .gh-back:hover { background: #c8e6c9; }
+        .gh-title { font-family: 'Baloo 2', sans-serif; font-size: 1.05rem; font-weight: 800; color: #2e7d32; }
+        .gh-title em { color: #f9a825; font-style: normal; }
+        .gh-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+        .gh-user  { color: #558b2f; font-size: 0.82rem; font-weight: 700; }
+        .gh-hiscore {
+            background: linear-gradient(135deg, #f9c940 0%, #f57f17 100%);
+            border-radius: 999px;
+            padding: 4px 14px;
+            color: #fff;
+            font-size: 0.82rem;
+            font-weight: 800;
+            font-family: 'Baloo 2', sans-serif;
+            box-shadow: 0 2px 8px rgba(249,201,64,0.35);
+        }
+
+        /* ── TABS ── */
+        .tabs {
+            display: flex; gap: 0; padding: 0 16px;
+            background: #f1f8e9;
+            border-bottom: 2px solid #f9c940;
+            flex-shrink: 0;
+        }
+        .tab-btn {
+            padding: 10px 18px; background: transparent; border: none;
+            color: #81c784;
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 0.85rem; font-weight: 700; cursor: pointer;
+            transition: all 0.15s; border-bottom: 3px solid transparent; margin-bottom: -2px;
+            letter-spacing: 0.02em;
+        }
+        .tab-btn:hover { color: #388e3c; }
+        .tab-btn.active { color: #2e7d32; border-bottom-color: #f9c940; }
+        .tab-content { display: none; flex: 1; overflow: hidden; }
+        .tab-content.active-tab { display: flex; flex-direction: column; }
+
+        /* ── SETTINGS TAB ── */
+        .settings-panel {
+            flex: 1; overflow-y: auto; padding: 20px; display: grid;
+            grid-template-columns: 1fr 1fr; gap: 16px; align-content: start;
+            background: transparent;
+        }
+        @media (max-width: 600px) { .settings-panel { grid-template-columns: 1fr; } }
+        .sp-card {
+            background: #ffffff;
+            border: 2px solid #f9c940;
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 4px 16px rgba(249,201,64,0.15);
+        }
+        .sp-title {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            color: #f57f17;
+            margin-bottom: 12px;
+        }
+        .sp-stat { display: flex; justify-content: space-between; font-size: 0.85rem; color: #558b2f; margin-bottom: 6px; font-family: 'Baloo 2', sans-serif; }
+        .sp-stat strong { color: #f9a825; font-weight: 800; }
+        .sp-arabic { font-family: 'Amiri', serif; font-size: 2rem; color: #2e7d32; text-align: center; direction: rtl; margin: 8px 0; min-height: 56px; }
+        .sp-slider-row { display: flex; align-items: center; gap: 8px; }
+        .sp-slider { flex: 1; height: 6px; appearance: none; -webkit-appearance: none; background: #e8f5e9; border-radius: 3px; outline: none; cursor: pointer; }
+        .sp-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg,#f9c940,#f57f17); cursor: pointer; box-shadow: 0 2px 6px rgba(249,201,64,0.4); }
+        .sp-slider-val { font-size: 1.1rem; font-family: 'Baloo 2', sans-serif; font-weight: 800; color: #f9a825; min-width: 24px; text-align: center; }
+        .sp-btn {
+            width: 100%; padding: 12px; border: none; border-radius: 40px;
+            font-family: 'Baloo 2', sans-serif; font-size: 0.95rem; font-weight: 800;
+            cursor: pointer; transition: all 0.15s; margin-bottom: 8px; letter-spacing: 0.02em;
+        }
+        .sp-btn-start {
+            background: linear-gradient(135deg, #66bb6a 0%, #388e3c 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 16px rgba(102,187,106,0.35);
+        }
+        .sp-btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(102,187,106,0.45); }
+        .sp-btn-reset {
+            background: #fff9c4;
+            color: #f57f17;
+            border: 2px solid #f9c940;
+        }
+        .sp-btn-reset:hover { background: #fff3e0; }
+        .sp-instruction { font-size: 0.78rem; color: #81c784; line-height: 1.7; font-family: 'Baloo 2', sans-serif; }
+
+        /* Power-up indicators in settings */
+        .powerup-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+        .pu-pill { padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; font-family: 'Baloo 2', sans-serif; }
+        .pu-shield  { background: #e3f2fd; color: #1565c0; border: 2px solid #90caf9; }
+        .pu-slow    { background: #f3e5f5; color: #7b1fa2; border: 2px solid #ce93d8; }
+        .pu-double  { background: #fff9c4; color: #f57f17; border: 2px solid #f9c940; }
+
+        /* ── GAME TAB ── */
+        .canvas-wrap {
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: transparent;
+            overflow: hidden; padding: 12px; gap: 10px;
+        }
+        canvas {
+            display: block; max-width: 100%; max-height: calc(100% - 52px);
+            border-radius: 22px;
+            border: 3px solid #f9c940;
+            box-shadow: 0 8px 40px rgba(249,201,64,0.22), 0 2px 0 rgba(255,255,255,0.8);
+        }
+        .game-controls-row { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
+        .gc-btn {
+            padding: 7px 20px;
+            border: 2px solid #66bb6a;
+            border-radius: 999px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 0.82rem; font-weight: 700;
+            cursor: pointer; transition: all 0.15s;
+        }
+        .gc-btn:hover { background: #c8e6c9; border-color: #388e3c; }
+        .gc-btn.pause-active { background: #fff9c4; color: #f57f17; border-color: #f9c940; }
+
+        /* ── LEADERBOARD TAB ── */
+        .lb-panel { flex: 1; overflow-y: auto; padding: 20px; background: transparent; }
+        .lb-panel h2 {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #2e7d32;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .lb-section-title {
+            font-size: 0.75rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 0.08em;
+            color: #81c784; margin: 14px 0 6px;
+            font-family: 'Baloo 2', sans-serif;
+        }
+        .lb-entry {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 16px; border-radius: 14px;
+            background: #ffffff;
+            border: 2px solid #f9c940;
+            margin-bottom: 8px;
+            font-size: 0.86rem; color: #558b2f;
+            font-family: 'Baloo 2', sans-serif;
+            box-shadow: 0 2px 8px rgba(249,201,64,0.1);
+        }
+        .lb-entry:first-child { background: #fff9c4; border-color: #f9a825; }
+        .lb-rank { font-family: 'Baloo 2', sans-serif; color: #f9a825; font-weight: 800; margin-right: 10px; min-width: 24px; }
+        .lb-score { color: #f57f17; font-weight: 800; }
+        .lb-empty { text-align: center; color: #a5d6a7; font-style: italic; padding: 30px; font-family: 'Baloo 2', sans-serif; }
+
+        /* Countdown modal */
+        .modal-countdown {
+            position: fixed; inset: 0; background: rgba(232,245,233,0.88); z-index: 999;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .countdown-number {
+            font-family: 'Baloo 2', sans-serif; font-size: 8rem; font-weight: 800;
+            color: #f9a825;
+            text-shadow: 0 0 40px rgba(249,201,64,0.5), 0 4px 24px rgba(249,201,64,0.3);
+            animation: cntPulse 0.8s ease;
+        }
+        @keyframes cntPulse { 0%{transform:scale(1.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+
+        /* Game over modal */
+        .game-over-modal {
+            position: fixed; inset: 0; background: rgba(200,230,201,0.75); z-index: 999;
+            display: flex; align-items: center; justify-content: center; padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+        @keyframes goIn{0%{opacity:0;transform:scale(.86) translateY(18px);}60%{transform:scale(1.02) translateY(-3px);}100%{opacity:1;transform:scale(1) translateY(0);}}
+        .game-over-content {
+            background: #ffffff;
+            border: 3px solid #f9c940;
+            border-radius: 24px;
+            padding: 36px; text-align: center; max-width: 400px; width: 100%;
+            box-shadow: 0 24px 72px rgba(249,201,64,0.25);
+            animation: goIn .4s cubic-bezier(.34,1.56,.64,1) both;
+        }
+        .go-pb-badge {
+            display: inline-block;
+            background: linear-gradient(135deg,#f9c940,#f57f17);
+            border-radius: 20px; padding: 4px 16px;
+            font-size: 0.75rem; font-weight: 800;
+            color: #fff;
+            letter-spacing: 0.04em; margin-bottom: 10px;
+            font-family: 'Baloo 2', sans-serif;
+            box-shadow: 0 2px 8px rgba(249,201,64,0.35);
+        }
+        .game-over-content h2 {
+            font-family: 'Baloo 2', sans-serif;
+            color: #2e7d32;
+            font-size: 1.7rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+        .game-over-content p { color: #558b2f; margin-bottom: 6px; font-family: 'Baloo 2', sans-serif; }
+        .game-over-content .final-score {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 2.2rem; font-weight: 800;
+            color: #f9a825;
+            margin: 10px 0;
+            text-shadow: 0 2px 8px rgba(249,201,64,0.3);
+        }
+        .go-btn {
+            padding: 11px 28px; border: none; border-radius: 40px;
+            cursor: pointer; font-family: 'Baloo 2', sans-serif; font-weight: 800; margin: 4px;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .go-btn:hover { transform: translateY(-2px); }
+        .go-btn-main {
+            background: linear-gradient(135deg,#66bb6a,#388e3c);
+            color: #ffffff;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 16px rgba(102,187,106,0.35);
+        }
+        .go-btn-sec  {
+            background: #f1f8e9;
+            color: #388e3c;
+            border: 2px solid #a5d6a7;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="game-header">
+    <a href="../index.html" class="gh-back">← Back</a>
+    <span style="color:#c8e6c9;">|</span>
+    <span class="gh-title">Star <em>Word Defender</em></span>
+    <div class="gh-right">
+        <span class="gh-user" id="ghUser">Guest</span>
+        <span class="gh-hiscore" id="ghHiscore">🏆 —</span>
+    </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+    <button class="tab-btn active" data-tab="settings-tab">⚙️ Settings</button>
+    <button class="tab-btn" data-tab="game-tab">🚀 Game Field</button>
+    <button class="tab-btn" data-tab="lb-tab">🏆 Leaderboard</button>
+</div>
+
+<!-- SETTINGS TAB -->
+<div id="settings-tab" class="tab-content active-tab">
+    <div class="settings-panel">
+        <!-- Hidden stat elements — still updated by JS, read by HUD -->
+        <div style="display:none;">
+            <span id="currentPlayerDisplay"></span>
+            <span id="currentArabicWord"></span>
+            <span id="wordsDoneDisplay">0</span>
+            <span id="wordsTotalDisplay">0</span>
+            <span id="hitsLeftDisplay">3</span>
+            <span id="scoreDisplay">0</span>
+            <span id="livesDisplay">3</span>
+            <span id="pointsPerHitDisplay">5</span>
+            <span id="comboDisplay">×1</span>
+        </div>
+
+        <!-- Speed -->
+        <div class="sp-card">
+            <div class="sp-title">⚡ Falling Speed</div>
+            <div class="sp-slider-row">
+                <span style="font-size:0.75rem;color:#a5d6a7;font-family:'Baloo 2',sans-serif;">Slow</span>
+                <input type="range" id="speedLevelSlider" class="sp-slider" min="1" max="10" value="1" step="1">
+                <span class="sp-slider-val" id="levelDisplay">1</span>
+            </div>
+            <div class="sp-stat" style="margin-top:6px;"><span>Higher level = more pts/hit</span></div>
+            <div class="powerup-row" style="margin-top:10px;">
+                <span class="pu-pill pu-shield">⚡ Shield</span>
+                <span class="pu-pill pu-slow">❄️ Slow-Mo</span>
+                <span class="pu-pill pu-double">×2 Double</span>
+                <span style="font-size:0.72rem;color:#a5d6a7;align-self:center;font-family:'Baloo 2',sans-serif;">Power-ups fall every 3 words</span>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="sp-card">
+            <div class="sp-title">🎮 Controls</div>
+            <button class="sp-btn sp-btn-start" id="startGameBtn">🚀 Start Game</button>
+            <button class="sp-btn sp-btn-reset" id="resetGameBtn">🔄 Reset</button>
+            <div class="sp-instruction">
+                🖱️ Move mouse (or finger) to steer · Click / tap to shoot<br>
+                ✅ Hit the <strong style="color:#f9a825;">correct translation</strong> of the Arabic word<br>
+                🎁 Collect power-up capsules for bonuses<br>
+                ❌ Wrong hit = −2 pts + lose a life
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- GAME TAB -->
+<div id="game-tab" class="tab-content">
+    <div class="canvas-wrap">
+        <canvas id="gameCanvas" width="1000" height="620"></canvas>
+        <div class="game-controls-row">
+            <button class="gc-btn" id="pauseBtn" title="Pause / Resume (P)">⏸ Pause</button>
+            <button class="gc-btn" id="gcStartBtn" title="Start a new game">🚀 New Game</button>
+            <span style="color:#81c784;font-size:0.75rem;align-self:center;font-family:'Baloo 2',sans-serif;">🖱 Move · Click to shoot · P = pause</span>
+        </div>
+    </div>
+</div>
+
+<!-- LEADERBOARD TAB -->
+<div id="lb-tab" class="tab-content">
+    <div class="lb-panel">
+        <h2>🏆 Leaderboard</h2>
+        <div class="lb-section-title">⭐ Top Scores — This Device</div>
+        <div id="lbLocalList"><div class="lb-empty">No scores yet — play to appear here!</div></div>
+        <div class="lb-section-title" style="margin-top:20px;">👥 All Players</div>
+        <div id="lbAllPlayers"><div class="lb-empty">—</div></div>
+    </div>
+</div>
+
+<script>
+// ================================================================
+// PORTAL
+// ================================================================
+function getPortalUser() {
+    try {
+        const uid = localStorage.getItem('ilh_active_user');
+        const u   = JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===uid);
+        return u || { id:'guest', name:'Guest', emoji:'👤' };
+    } catch { return { id:'guest', name:'Guest', emoji:'👤' }; }
+}
+function getPortalUserLabel() { const u=getPortalUser(); return `${u.emoji} ${u.name}`; }
+
+function saveToGlobalScores(game, player, score, extra) {
+    try {
+        const arr = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        arr.push({game, player, score: score||0, extra: extra||'', date: new Date().toLocaleDateString()});
+        arr.sort((a,b) => b.score - a.score);
+        localStorage.setItem('ilh_scores', JSON.stringify(arr.slice(0, 100)));
+    } catch(e) {}
+}
+function savePortalScore(score, wordsPlayed) {
+    try {
+        const u = getPortalUser();
+        // Detailed session history
+        const hkey = `ilh_scores_spaceshooter_${u.id}`;
+        const hist = JSON.parse(localStorage.getItem(hkey)||'[]');
+        hist.unshift({ score, words: wordsPlayed, level: currentSpeedLevel, date: new Date().toISOString().slice(0,10) });
+        localStorage.setItem(hkey, JSON.stringify(hist.slice(0,30)));
+        // Simple top score for portal leaderboard
+        const tkey = `ilh_topscore_spaceshooter_${u.id}`;
+        const cur  = parseInt(localStorage.getItem(tkey)||'0');
+        if (score > cur) localStorage.setItem(tkey, score);
+        // Legacy key for backward compat
+        const leg = JSON.parse(localStorage.getItem('wordDefenderLeaderboard')||'[]');
+        leg.push({ name: getPortalUserLabel(), score, date: new Date().toLocaleDateString() });
+        leg.sort((a,b)=>b.score-a.score);
+        localStorage.setItem('wordDefenderLeaderboard', JSON.stringify(leg.slice(0,10)));
+        // Global ILH leaderboard
+        saveToGlobalScores('🚀 Space Shooter', `${u.emoji} ${u.name}`, score, `Lv.${currentSpeedLevel} · ${wordsPlayed} words`);
+    } catch {}
+}
+
+// ================================================================
+// AUDIO
+// ================================================================
+let audioCtx = null;
+function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
+function tone(f,t,dur,vol=0.3,type='sine') {
+    ensureAudio();
+    try {
+        const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+        o.connect(g); g.connect(audioCtx.destination);
+        o.type=type; o.frequency.value=f;
+        const now=audioCtx.currentTime+t;
+        g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(vol,now+0.02);
+        g.gain.exponentialRampToValueAtTime(0.001,now+dur);
+        o.start(now); o.stop(now+dur+0.05);
+    } catch{}
+}
+function playCorrect(combo) {
+    const b = combo >= 3 ? 659.25 : 523.25;
+    tone(b,0,0.18); tone(b*1.26,0.1,0.18); tone(b*1.5,0.2,0.28,0.28);
+    if (combo>=5) tone(b*2,0.32,0.35,0.25);
+}
+function playWrong()   { tone(280,0,0.1,0.3,'sawtooth'); tone(200,0.12,0.1,0.25,'sawtooth'); }
+function playPowerUp() { tone(880,0,0.1); tone(1046,0.1,0.15); tone(1318,0.22,0.25,0.25); }
+
+// ================================================================
+// CONSTANTS & STATE
+// ================================================================
+const LANE_COUNT = 10, BULLET_SPEED = 520, DANGER_OFFSET = 72;
+const WAVE_SIZE  = 10;   // items per wave (3 correct + 7 distractors)
+const PU_COLORS  = { shield:'#64a0ff', slow:'#b478ff', double:'#ffe040' };
+
+let wordsDatabase=[], currentWordIndex=0, currentWord=null, pendingLanguages=[];
+let wordLivesLostThisWord=0, totalScore=0, lives=3, currentSpeedLevel=1;
+let fallingItems=[], bullets=[], powerUps=[], particles=[], stars=[];
+let planeX=500, planeTrail=[];
+let gameActive=false, gameEnded=false, animationId=null, previousTime=0;
+let lanePositions=[];
+
+// New systems
+let comboStreak=0, comboFlash=0;    // combo counter, flash timer
+let shakeAmt=0, shakeDur=0;          // screen shake
+let gamePaused=false;                // pause state
+let activeEffects={};                // {shield, slow, double} with expiry time
+let waveNum=0, waveFlash=0;          // wave number display
+let puSpawnCounter=0;                // words since last powerup spawn
+let idleAnim=0;                      // idle screen animation
+
+// DOM refs
+const $ = id => document.getElementById(id);
+let canvas, ctx;
+let scoreSpan, livesSpan, pphSpan, hitsLeftSpan, arabicSpan, sliderEl, levelSpan, comboSpan;
+
+// ================================================================
+// STARS (created once, drawn every frame)
+// ================================================================
+function initStars() {
+    stars = [];
+    for (let i=0;i<220;i++) {
+        stars.push({
+            x: Math.random()*1000, y: Math.random()*620,
+            r: Math.random()*1.6+0.2,
+            base: Math.random()*0.7+0.2,
+            phase: Math.random()*Math.PI*2,
+            speed: Math.random()*1.5+0.5
+        });
+    }
+}
+
+// ================================================================
+// PARTICLES
+// ================================================================
+function spawnExplosion(x, y, color, count=16) {
+    for (let i=0;i<count;i++) {
+        const angle = Math.random()*Math.PI*2;
+        const spd   = Math.random()*220+80;
+        particles.push({
+            x, y, vx: Math.cos(angle)*spd, vy: Math.sin(angle)*spd,
+            life:1, decay: Math.random()*1.5+1.5,
+            r: Math.random()*4+2, color
+        });
+    }
+}
+function updateParticles(dt) {
+    for (let i=particles.length-1;i>=0;i--) {
+        const p=particles[i]; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=60*dt; p.life-=p.decay*dt;
+        if (p.life<=0) particles.splice(i,1);
+    }
+}
+function drawParticles() {
+    for (const p of particles) {
+        ctx.save(); ctx.globalAlpha=Math.max(0,p.life);
+        ctx.fillStyle=p.color; ctx.shadowBlur=6; ctx.shadowColor=p.color;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r*p.life,0,Math.PI*2); ctx.fill();
+        ctx.restore();
+    }
+}
+
+// ================================================================
+// SCREEN SHAKE
+// ================================================================
+function triggerShake(amount=8, duration=0.3) { shakeAmt=amount; shakeDur=duration; }
+
+// ================================================================
+// POWER-UPS
+// ================================================================
+function spawnPowerUp() {
+    const types=['shield','slow','double'];
+    const t = types[Math.floor(Math.random()*types.length)];
+    const x = 150 + Math.random() * 700;
+    powerUps.push({ x, y:70, type:t, speed:40, r:18 });
+}
+function updatePowerUps(dt) {
+    for (let i=powerUps.length-1;i>=0;i--) {
+        powerUps[i].y += powerUps[i].speed * dt;
+        if (powerUps[i].y > canvas.height) powerUps.splice(i,1);
+    }
+    // Check bullet collision
+    for (let i=bullets.length-1;i>=0;i--) {
+        for (let j=powerUps.length-1;j>=0;j--) {
+            const b=bullets[i], p=powerUps[j];
+            if (!b||!p) continue;
+            const dx=b.x-p.x, dy=b.y-p.y;
+            if (Math.sqrt(dx*dx+dy*dy) < p.r+8) {
+                activatePowerUp(p.type, p.x, p.y);
+                powerUps.splice(j,1); bullets.splice(i,1); i--; break;
+            }
+        }
+    }
+}
+function drawPowerUps() {
+    const now = Date.now()/1000;
+    for (const p of powerUps) {
+        ctx.save();
+        const c = PU_COLORS[p.type];
+        ctx.shadowBlur=20; ctx.shadowColor=c;
+        // Capsule body
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y, p.r, p.r*1.5, 0, 0, Math.PI*2);
+        ctx.fillStyle = c+'66'; ctx.fill();
+        ctx.strokeStyle=c; ctx.lineWidth=2; ctx.stroke();
+        // Highlight
+        ctx.beginPath();
+        ctx.ellipse(p.x-4, p.y-4, p.r*0.4, p.r*0.5, -0.4, 0, Math.PI*2);
+        ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.fill();
+        // Icon
+        ctx.shadowBlur=0; ctx.font='bold 14px Segoe UI';
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillStyle='white';
+        ctx.fillText(p.type==='shield'?'⚡':p.type==='slow'?'❄':'×2', p.x, p.y+1);
+        // Pulsing ring
+        const pulse = 0.5 + 0.5*Math.sin(now*4);
+        ctx.beginPath(); ctx.arc(p.x,p.y,(p.r+4)+pulse*6,0,Math.PI*2);
+        ctx.strokeStyle=c+Math.round(pulse*100).toString(16).padStart(2,'0');
+        ctx.lineWidth=1.5; ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore();
+    }
+}
+function activatePowerUp(type, x, y) {
+    playPowerUp();
+    const colors = { shield:'#64a0ff', slow:'#b478ff', double:'#ffe040' };
+    spawnExplosion(x, y, colors[type], 20);
+    const now = Date.now()/1000;
+    if (type==='shield') activeEffects.shield = now + 12;
+    if (type==='slow')   activeEffects.slow   = now + 8;
+    if (type==='double') activeEffects.double = now + 10;
+    showWaveText(type==='shield'?'⚡ SHIELD ACTIVE!':type==='slow'?'❄️ SLOW-MO!':'×2 DOUBLE PTS!', colors[type]);
+}
+function drawPowerUpHUD() {
+    const now = Date.now()/1000;
+    let px = 14;
+    const items = [
+        { key:'shield', icon:'⚡', col:'#64a0ff' },
+        { key:'slow',   icon:'❄', col:'#b478ff' },
+        { key:'double', icon:'×2', col:'#ffe040' }
+    ];
+    for (const it of items) {
+        if (!activeEffects[it.key] || activeEffects[it.key] < now) continue;
+        const rem = activeEffects[it.key] - now;
+        ctx.fillStyle = it.col+'33';
+        ctx.beginPath(); ctx.roundRect(px, canvas.height-48, 52, 30, 8); ctx.fill();
+        ctx.strokeStyle = it.col; ctx.lineWidth=1.5; ctx.stroke();
+        ctx.fillStyle = it.col; ctx.font='bold 11px DM Sans'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(`${it.icon} ${rem.toFixed(1)}s`, px+26, canvas.height-33);
+        px += 60;
+    }
+}
+
+// ================================================================
+// WAVE TEXT FLASH
+// ================================================================
+let waveText='', waveTextCol='#d4af5a', waveTextLife=0;
+function showWaveText(text, col='#d4af5a', life=2) { waveText=text; waveTextCol=col; waveTextLife=life; }
+function drawWaveText(dt) {
+    if (waveTextLife<=0) return;
+    waveTextLife -= dt;
+    const a = Math.min(1, waveTextLife*2);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = 'bold 38px Playfair Display, serif';
+    ctx.fillStyle = waveTextCol;
+    ctx.shadowBlur = 20; ctx.shadowColor = waveTextCol;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(waveText, canvas.width/2, canvas.height/2);
+    ctx.restore();
+}
+
+// ================================================================
+// WORD AUDIO (pre-recorded WAV files)
+// ================================================================
+// Path: ../data/audio/all_words/chapter_001/verse_{id}_{lang}.wav
+// IDs match word JSON verse_number (10000, 10001, …)
+// Only ~350 words have audio so far — silently fail for the rest.
+
+let wordAudio = null;   // current HTMLAudioElement
+
+function wordAudioPath(wordId, lang) {
+    return `../data/audio/all_words/chapter_001/verse_${wordId}_${lang}.wav`;
+}
+
+function playWordFile(path) {
+    if (wordAudio) { try { wordAudio.pause(); } catch {} wordAudio = null; }
+    const a = new Audio(path);
+    wordAudio = a;
+    a.play().catch(() => {});  // silently ignore "file not found"
+}
+
+function playTargetArabic(delayMs = 0) {
+    if (!currentWord || !currentWord.id) return;
+    const path = wordAudioPath(currentWord.id, 'arabic');
+    if (delayMs > 0) setTimeout(() => playWordFile(path), delayMs);
+    else playWordFile(path);
+}
+
+function playHitAudio(wordId, lang) {
+    if (!wordId || !lang) return;
+    playWordFile(wordAudioPath(wordId, lang));
+}
+
+// ================================================================
+// PAUSE
+// ================================================================
+function togglePause() {
+    if (!gameActive || gameEnded) return;
+    gamePaused = !gamePaused;
+    const btn = document.getElementById('pauseBtn');
+    if (btn) btn.textContent = gamePaused ? '▶ Resume' : '⏸ Pause';
+    if (!gamePaused) previousTime = 0;  // reset delta so there's no time-jump on resume
+}
+
+function drawPauseOverlay() {
+    // Keep drawing the last game frame behind the overlay
+    draw(_now);
+    ctx.save();
+    ctx.fillStyle = 'rgba(4,14,8,0.72)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Panel
+    const pw=360, ph=180, px=canvas.width/2-pw/2, py=canvas.height/2-ph/2;
+    ctx.fillStyle='rgba(4,18,10,0.92)';
+    ctx.beginPath(); ctx.roundRect(px,py,pw,ph,20); ctx.fill();
+    ctx.strokeStyle='rgba(184,151,59,0.5)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.roundRect(px,py,pw,ph,20); ctx.stroke();
+    // Text
+    ctx.font="bold 36px 'Playfair Display',serif";
+    ctx.fillStyle='#d4af5a'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.shadowBlur=16; ctx.shadowColor='rgba(212,175,90,0.5)';
+    ctx.fillText('⏸ PAUSED', canvas.width/2, canvas.height/2 - 30);
+    ctx.shadowBlur=0;
+    ctx.font="16px 'DM Sans',sans-serif"; ctx.fillStyle='rgba(255,255,255,0.5)';
+    ctx.fillText('Press P or tap ⏸ Pause to resume', canvas.width/2, canvas.height/2 + 20);
+    ctx.restore();
+}
+
+// ================================================================
+// LEADERBOARD
+// ================================================================
+function renderLeaderboard() {
+    const u = getPortalUser();
+    // Local session history
+    const hkey = `ilh_scores_spaceshooter_${u.id}`;
+    const hist  = JSON.parse(localStorage.getItem(hkey)||'[]');
+    const localEl = $('lbLocalList');
+    if (!hist.length) { localEl.innerHTML = '<div class="lb-empty">No scores yet — play to appear here!</div>'; }
+    else localEl.innerHTML = hist.slice(0,10).map((s,i) =>
+        `<div class="lb-entry">
+            <span class="lb-rank">#${i+1}</span>
+            <span>${s.date} · Lv${s.level} · ${s.words} words</span>
+            <span class="lb-score">⭐ ${s.score}</span>
+        </div>`
+    ).join('');
+
+    // All players
+    const users = JSON.parse(localStorage.getItem('ilh_users')||'[]');
+    const allScores = users.map(u2 => ({
+        name: `${u2.emoji} ${u2.name}`,
+        score: parseInt(localStorage.getItem(`ilh_topscore_spaceshooter_${u2.id}`)||'0'),
+        isMe: u2.id === u.id
+    })).filter(s=>s.score>0).sort((a,b)=>b.score-a.score);
+    const allEl = $('lbAllPlayers');
+    if (!allScores.length) allEl.innerHTML = '<div class="lb-empty">No players yet</div>';
+    else allEl.innerHTML = allScores.map((s,i) =>
+        `<div class="lb-entry" ${s.isMe?'style="background:rgba(184,151,59,0.12);border-color:rgba(184,151,59,0.35);"':''}>
+            <span class="lb-rank">#${i+1}</span>
+            <span>${s.name}${s.isMe?' <span style="color:#d4af5a;font-size:0.7rem;">YOU</span>':''}</span>
+            <span class="lb-score">⭐ ${s.score}</span>
+        </div>`
+    ).join('');
+}
+
+// ================================================================
+// WORD SYSTEM
+// ================================================================
+function getValidLangs(word) {
+    return ['english','urdu','persian'].filter(l => word[l] && word[l].trim().length>0);
+}
+function loadWords(data) {
+    try {
+        const parsed = typeof data==='string' ? JSON.parse(data) : data;
+        let raw = parsed.common_quran_words || (Array.isArray(parsed)?parsed:[]);
+        // Normalise
+        wordsDatabase = raw.map((w,i)=>({
+            id:      w.id ?? w.verse_number ?? (10000+i),
+            arabic:  w.arabic  || w.arabic_text  || '',
+            english: w.english || w.english_text || '',
+            urdu:    w.urdu    || w.urdu_text    || '',
+            persian: w.persian || w.persian_text || '',
+        })).filter(w=>w.arabic && w.english);
+        if (!wordsDatabase.length) throw new Error('empty');
+        updateUI(); return true;
+    } catch { return false; }
+}
+function defaultWords() {
+    wordsDatabase = [
+        {id:1,arabic:"قَالَ",english:"He said",urdu:"اس نے کہا",persian:"او گفت"},
+        {id:2,arabic:"رَبّ",english:"Lord",urdu:"پروردگار",persian:"پروردگار"},
+        {id:3,arabic:"اللّٰه",english:"Allah",urdu:"اللہ",persian:"خدا"},
+        {id:4,arabic:"إِنَّ",english:"Indeed",urdu:"بے شک",persian:"همانا"},
+        {id:5,arabic:"يَوْم",english:"Day",urdu:"دن",persian:"روز"},
+        {id:6,arabic:"رَحْمَة",english:"Mercy",urdu:"رحمت",persian:"رحمت"},
+        {id:7,arabic:"نُور",english:"Light",urdu:"نور",persian:"نور"},
+        {id:8,arabic:"صَلَاة",english:"Prayer",urdu:"نماز",persian:"نماز"},
+    ];
+}
+
+// ================================================================
+// LANE & SPAWN
+// ================================================================
+function initLanes() {
+    const w = canvas.width/LANE_COUNT;
+    lanePositions = Array.from({length:LANE_COUNT},(_,i)=>i*w+w/2);
+}
+function randomItemColor(isCorrect=false) {
+    if (isCorrect) {
+        // Correct items get a slightly warm hue so they look "findable" without giving them away
+        const hue = 30 + Math.random()*60;  // orange to yellow range
+        return `hsl(${hue},75%,58%)`;
+    }
+    const hue = 160 + Math.random()*200;    // cool blues/purples/greens for distractors
+    return `hsl(${hue},65%,52%)`;
+}
+function spawnWave() {
+    if (!currentWord) return;
+    initLanes();
+
+    // Build correct items — only pending languages with actual text
+    const correctItems = pendingLanguages
+        .filter(l => currentWord[l] && String(currentWord[l]).trim().length > 0)
+        .map(l => ({ text: String(currentWord[l]).trim(), correct: true, lang: l }));
+
+    if (correctItems.length === 0) {
+        // Safety: if somehow no correct items, reload pending languages
+        pendingLanguages = getValidLangs(currentWord);
+        if (pendingLanguages.length === 0) { advanceToNextWord(); return; }
+        pendingLanguages
+            .filter(l => currentWord[l] && String(currentWord[l]).trim().length > 0)
+            .forEach(l => correctItems.push({ text: String(currentWord[l]).trim(), correct: true, lang: l }));
+    }
+
+    // Build distractors from other words — exclude the current word's own translations
+    const correctSet = new Set(correctItems.map(c => c.text));
+    let distractPool = [];
+    for (const w of wordsDatabase) {
+        if (w.id === currentWord.id) continue;
+        ['english','urdu','persian'].forEach(l => {
+            const t = w[l] && String(w[l]).trim();
+            if (t && !correctSet.has(t)) distractPool.push(t);
+        });
+    }
+    // Deduplicate and shuffle
+    distractPool = [...new Set(distractPool)];
+    for (let i=distractPool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[distractPool[i],distractPool[j]]=[distractPool[j],distractPool[i]];}
+
+    const needed = Math.max(0, WAVE_SIZE - correctItems.length);
+    const fallbacks = ['Galaxy','Nebula','Comet','Laser','Orbit','Prism','Photon'];
+    while (distractPool.length < needed) distractPool.push(fallbacks[distractPool.length % fallbacks.length]);
+    const distractors = distractPool.slice(0, needed).map(t => ({ text: t, correct: false, lang: null }));
+
+    // Shuffle all items together then assign each to a unique lane (index = lane)
+    const allItems = [...correctItems, ...distractors];
+    for (let i=allItems.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[allItems[i],allItems[j]]=[allItems[j],allItems[i]];}
+
+    // Play Arabic pronunciation of the target word slightly after items appear
+    playTargetArabic(350);
+
+    // Stagger starting heights so items don't all appear on the same horizontal line
+    fallingItems = allItems.map((item, i) => ({
+        text:         item.text,
+        displayText:  item.text,
+        x:            lanePositions[i],
+        y:            72 + (i % 5) * 28,   // stagger 0–112 px, no randomness so they're clearly separate
+        height:       46,
+        correct:      item.correct,
+        language:     item.lang,
+        speedOffset:  (Math.random() - 0.5) * 0.4,  // small offset only
+        color:        randomItemColor(item.correct),
+        lane:         i
+    }));
+}
+function respawnCorrectItem(langKey) {
+    if (!gameActive||gameEnded||!pendingLanguages.includes(langKey)) return;
+    const usedLanes = new Set(fallingItems.map(i=>i.lane));
+    const free = Array.from({length:LANE_COUNT},(_,i)=>i).filter(i=>!usedLanes.has(i));
+    const lane = free.length ? free[Math.floor(Math.random()*free.length)] : Math.floor(Math.random()*LANE_COUNT);
+    fallingItems.push({
+        text: currentWord[langKey], displayText: currentWord[langKey],
+        x: lanePositions[lane], y:72, height:46,
+        correct:true, language:langKey,
+        speedOffset:(Math.random()-.5)*0.7,
+        color: randomItemColor(true), lane
+    });
+}
+function advanceToNextWord() {
+    if (!wordsDatabase.length||gameEnded) return;
+    // Skip words that have no valid translations (would spawn 0 correct items)
+    let attempts = 0;
+    do {
+        currentWordIndex = (currentWordIndex + 1) % wordsDatabase.length;
+        currentWord = wordsDatabase[currentWordIndex];
+        attempts++;
+    } while (getValidLangs(currentWord).length === 0 && attempts < wordsDatabase.length);
+    if (getValidLangs(currentWord).length === 0) { endGame('No words with translations found.'); return; }
+    pendingLanguages = getValidLangs(currentWord);
+    wordLivesLostThisWord = 0;
+    puSpawnCounter++;
+    if (puSpawnCounter >= 3) { puSpawnCounter=0; spawnPowerUp(); }
+    if (currentWordIndex>0 && currentWordIndex%5===0) { waveNum++; showWaveText(`✨ WAVE ${waveNum+1}!`); }
+    if (!lives||gameEnded) return;
+    spawnWave(); updateUI();
+}
+
+// ================================================================
+// COMBAT
+// ================================================================
+function getCurrentPPH() {
+    const now=Date.now()/1000;
+    let base = Math.max(1, 5-wordLivesLostThisWord) + (currentSpeedLevel-1);
+    const comboBonus = comboStreak>=5?2:comboStreak>=3?1:0;
+    const doubleMul  = (activeEffects.double&&activeEffects.double>now)?2:1;
+    return (base + comboBonus) * doubleMul;
+}
+function handleCorrectHit(lang) {
+    if (!pendingLanguages.includes(lang)) return false;
+    comboStreak++; comboFlash=1.2;
+    const pts = getCurrentPPH(); totalScore += pts;
+    pendingLanguages = pendingLanguages.filter(l=>l!==lang);
+    // Play the translation audio for what was just hit, then the synth chime on top
+    playHitAudio(currentWord.id, lang);
+    playCorrect(comboStreak);
+    if (comboStreak>=5) showWaveText(`🔥 ${comboStreak}× COMBO! +${pts}`, '#ffe040');
+    else if (comboStreak===3) showWaveText('✨ 3× COMBO!','#d4af5a');
+    updateUI();
+    if (!pendingLanguages.length) advanceToNextWord();
+    return true;
+}
+function applyPenalty(isFall=false) {
+    if (!gameActive||gameEnded) return;
+    comboStreak=0; comboFlash=0;
+    lives--;
+    if (!isFall) { totalScore=Math.max(0,totalScore-2); playWrong(); }
+    triggerShake(isFall?5:10, 0.35);
+    if (wordLivesLostThisWord<2) wordLivesLostThisWord++;
+    updateUI();
+    if (lives<=0) endGame("Out of lives!");
+}
+function shootBullet() {
+    if (!gameActive||gameEnded) return;
+    // Shield grants one extra bullet spread at no cost
+    if (activeEffects.shield && activeEffects.shield > Date.now()/1000) {
+        bullets.push({x:planeX-12, y:canvas.height-72, r:6});
+        bullets.push({x:planeX,    y:canvas.height-72, r:6});
+        bullets.push({x:planeX+12, y:canvas.height-72, r:6});
+    } else {
+        bullets.push({x:planeX, y:canvas.height-72, r:6});
+    }
+}
+
+// ================================================================
+// GAME LOOP
+// ================================================================
+function updateGame(dt) {
+    if (!gameActive||gameEnded) return;
+    const now=Date.now()/1000;
+    const slowMod = (activeEffects.slow&&activeEffects.slow>now) ? 0.45 : 1;
+
+    // Move items
+    for (const item of fallingItems) {
+        const spd = Math.max(0.2, (currentSpeedLevel+(item.speedOffset||0))*slowMod) * 22 * dt;
+        item.y += spd;
+    }
+    // Move bullets
+    for (let i=bullets.length-1;i>=0;i--) {
+        bullets[i].y -= BULLET_SPEED*dt;
+        if (bullets[i].y+10<0) { bullets.splice(i,1); i--; }
+    }
+    // Update sub-systems
+    updateParticles(dt);
+    updatePowerUps(dt);
+
+    // Bullet-item collision
+    // IMPORTANT: handleCorrectHit may call spawnWave() which REPLACES the fallingItems array.
+    // We must NOT splice from the new array using the old index — that would remove a random
+    // item from the fresh wave. Save the reference before calling handlers and compare after.
+    for (let i=bullets.length-1;i>=0;i--) {
+        const b=bullets[i]; if(!b) continue;
+        let hit=-1;
+        for (let j=0;j<fallingItems.length;j++) {
+            const it=fallingItems[j];
+            const hw = (canvas.width/LANE_COUNT - 10) / 2;
+            if (b.x >= it.x-hw && b.x <= it.x+hw && b.y >= it.y && b.y <= it.y+it.height) { hit=j; break; }
+        }
+        if (hit !== -1) {
+            const it  = fallingItems[hit];
+            const col = it.correct ? '#d4af5a' : '#ff4444';
+            spawnExplosion(it.x, it.y+23, col, it.correct?22:14);
+            const prevItems = fallingItems;  // snapshot reference before any handler
+            if (it.correct) handleCorrectHit(it.language);
+            else            applyPenalty(false);
+            bullets.splice(i,1); i--;
+            // Only remove the hit item if spawnWave() didn't already replace the whole array
+            if (fallingItems === prevItems) fallingItems.splice(hit,1);
+        }
+    }
+
+    // Danger line — item crossed without being shot
+    const dangerY = canvas.height - DANGER_OFFSET;
+    for (let i=fallingItems.length-1;i>=0;i--) {
+        const it=fallingItems[i];
+        if (it.y+it.height >= dangerY) {
+            if (it.correct) {
+                const lang=it.language;
+                fallingItems.splice(i,1); i--;
+                applyPenalty(true);
+                // Respawn only if the word hasn't already advanced (lang still pending)
+                if (lang && pendingLanguages.includes(lang) && gameActive && !gameEnded) {
+                    respawnCorrectItem(lang);
+                }
+            } else {
+                fallingItems.splice(i,1); i--;
+            }
+        }
+    }
+
+    // Screen shake decay
+    if (shakeDur>0) { shakeDur-=dt; if(shakeDur<=0) shakeAmt=0; }
+    if (comboFlash>0) comboFlash-=dt*2;
+
+    // Plane trail
+    planeTrail.push({x:planeX, y:canvas.height-55, a:0.5});
+    if (planeTrail.length>12) planeTrail.shift();
+    planeTrail.forEach(t=>{ t.a-=0.04; });
+}
+
+// ================================================================
+// DRAWING
+// ================================================================
+function drawStarfield(now) {
+    ctx.fillStyle='#020c06'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    // Nebula glow
+    const g1=ctx.createRadialGradient(200,180,0,200,180,300);
+    g1.addColorStop(0,'rgba(28,80,50,0.18)'); g1.addColorStop(1,'transparent');
+    ctx.fillStyle=g1; ctx.fillRect(0,0,canvas.width,canvas.height);
+    const g2=ctx.createRadialGradient(820,440,0,820,440,280);
+    g2.addColorStop(0,'rgba(20,30,80,0.14)'); g2.addColorStop(1,'transparent');
+    ctx.fillStyle=g2; ctx.fillRect(0,0,canvas.width,canvas.height);
+    // Stars
+    for (const s of stars) {
+        const bri = s.base + 0.3*Math.sin(now*s.speed + s.phase);
+        ctx.globalAlpha = Math.max(0,Math.min(1,bri));
+        ctx.fillStyle='#fffce8'; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+}
+
+function drawFighter(now) {
+    const jx=planeX, jy=canvas.height-58;
+    // Exhaust trail
+    for (const t of planeTrail) {
+        ctx.globalAlpha=Math.max(0,t.a);
+        ctx.fillStyle='#ff6600';
+        ctx.beginPath(); ctx.ellipse(t.x,t.y+18,5,10,0,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    // Engine flame
+    const flameH = 14 + 6*Math.sin(now*14);
+    ctx.fillStyle='#ff6600aa';
+    ctx.beginPath(); ctx.ellipse(jx,jy+14,10,flameH,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#ffcc44'; ctx.beginPath(); ctx.ellipse(jx,jy+10,5,7,0,0,Math.PI*2); ctx.fill();
+
+    // Body
+    ctx.fillStyle='#5f9eff';
+    ctx.beginPath(); ctx.moveTo(jx,jy-24); ctx.lineTo(jx+28,jy+6); ctx.lineTo(jx+16,jy+6); ctx.lineTo(jx+16,jy+18); ctx.lineTo(jx,jy+28); ctx.lineTo(jx-16,jy+18); ctx.lineTo(jx-16,jy+6); ctx.lineTo(jx-28,jy+6); ctx.fill();
+    // Cockpit
+    ctx.fillStyle='#88ccff'; ctx.beginPath(); ctx.ellipse(jx,jy-8,10,9,0,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(jx-2,jy-10,3,4,0,0,Math.PI*2); ctx.fill();
+    // Wings
+    ctx.fillStyle='#4a7acc';
+    ctx.beginPath(); ctx.moveTo(jx+8,jy+7); ctx.lineTo(jx+38,jy+20); ctx.lineTo(jx+22,jy+20); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(jx-8,jy+7); ctx.lineTo(jx-38,jy+20); ctx.lineTo(jx-22,jy+20); ctx.fill();
+    // Shield ring (if active)
+    if (activeEffects.shield && activeEffects.shield > Date.now()/1000) {
+        const pulse=0.6+0.4*Math.sin(now*8);
+        ctx.save(); ctx.globalAlpha=0.5*pulse;
+        ctx.strokeStyle='#64a0ff'; ctx.lineWidth=3; ctx.shadowBlur=20; ctx.shadowColor='#64a0ff';
+        ctx.beginPath(); ctx.arc(jx,jy,46,0,Math.PI*2); ctx.stroke();
+        ctx.restore();
+    }
+}
+
+function drawBullets(now) {
+    for (const b of bullets) {
+        ctx.save();
+        ctx.shadowBlur=12; ctx.shadowColor='#ffdd44';
+        ctx.fillStyle='#ffee66'; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle='white'; ctx.beginPath(); ctx.arc(b.x,b.y,2,0,Math.PI*2); ctx.fill();
+        // Trail
+        ctx.strokeStyle='rgba(255,220,80,0.35)'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(b.x,b.y+20); ctx.stroke();
+        ctx.restore();
+    }
+}
+
+function drawFallingItem(item) {
+    const lw  = canvas.width/LANE_COUNT - 10;
+    const bw  = Math.floor(lw), bh = 46;
+    const xp  = item.x - bw/2, yp = item.y;
+    ctx.save();
+    ctx.shadowBlur=16; ctx.shadowColor=item.color;
+    ctx.beginPath(); ctx.roundRect(xp,yp,bw,bh,11); ctx.fillStyle=item.color; ctx.fill();
+    ctx.shadowBlur=0;
+    // Highlight
+    ctx.beginPath(); ctx.roundRect(xp+1,yp+1,bw-2,Math.floor(bh*.45),[11,11,0,0]);
+    ctx.fillStyle='rgba(255,255,255,0.22)'; ctx.fill();
+    // Border
+    ctx.beginPath(); ctx.roundRect(xp,yp,bw,bh,11); ctx.strokeStyle='rgba(255,255,255,0.3)'; ctx.lineWidth=1.5; ctx.stroke();
+    // Text — Arabic/Urdu/Persian get Amiri at larger base; Latin gets smaller sans-serif
+    let text = item.displayText || '';
+    const isRTL = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/.test(text);
+    const ff   = isRTL ? "'Amiri', serif" : "'Segoe UI', Arial, sans-serif";
+    let fs     = isRTL ? 18 : 14;
+    ctx.font   = `bold ${fs}px ${ff}`;
+    while (fs > 10 && ctx.measureText(text).width > bw - 10) { fs--; ctx.font = `bold ${fs}px ${ff}`; }
+    if (ctx.measureText(text).width > bw - 10) {
+        while (text.length > 3 && ctx.measureText(text + '…').width > bw - 10) text = text.slice(0, -1);
+        text += '…';
+    }
+    // Dark ink always — readable on all medium/light colors
+    // Add a thin white halo so it also pops on darker chips
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 3.5;
+    ctx.lineJoin = 'round';
+    ctx.strokeText(text, item.x, yp + bh / 2);
+    ctx.fillStyle = '#0d0400';   // deep brown-black, high contrast on any colour
+    ctx.fillText(text, item.x, yp + bh / 2);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.restore();
+}
+
+function drawDangerLine() {
+    const y=canvas.height-DANGER_OFFSET;
+    ctx.setLineDash([8,12]); ctx.strokeStyle='rgba(255,60,60,0.6)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,60,60,0.08)'; ctx.fillRect(0,y,canvas.width,canvas.height-y);
+}
+
+function drawTargetWord() {
+    if (!currentWord) return;
+    ctx.save();
+
+    const cx = canvas.width / 2;
+
+    // Measure Arabic text width to size the background panel
+    ctx.font = "bold 44px 'Amiri', serif";
+    const tw = ctx.measureText(currentWord.arabic).width;
+    const panelW = Math.max(tw + 48, 220);
+    const panelH = 68;
+    const panelX = cx - panelW / 2;
+    const panelY = 50;
+
+    // Dark semi-transparent panel with gold border
+    ctx.fillStyle = 'rgba(4, 14, 8, 0.82)';
+    ctx.beginPath(); ctx.roundRect(panelX, panelY, panelW, panelH, 14); ctx.fill();
+    ctx.strokeStyle = 'rgba(184,151,59,0.55)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.roundRect(panelX, panelY, panelW, panelH, 14); ctx.stroke();
+
+    // Arabic word — white with gold glow so it pops on any background
+    ctx.font = "bold 44px 'Amiri', serif";
+    ctx.fillStyle  = '#FFFFFF';
+    ctx.shadowBlur = 18; ctx.shadowColor = 'rgba(212,175,90,0.85)';
+    ctx.textAlign  = 'center'; ctx.textBaseline = 'top';
+    ctx.fillText(currentWord.arabic, cx, panelY + 8);
+    ctx.shadowBlur = 0;
+
+    // Translation-remaining dots below panel
+    const validLangs = getValidLangs(currentWord);
+    let px = cx - (validLangs.length - 1) * 14;
+    ctx.font = '10px DM Sans'; ctx.textBaseline = 'top';
+    for (const l of validLangs) {
+        const done = !pendingLanguages.includes(l);
+        ctx.fillStyle = done ? 'rgba(80,220,120,0.85)' : 'rgba(255,210,70,0.85)';
+        ctx.shadowBlur = done ? 6 : 8;
+        ctx.shadowColor = done ? '#50dc78' : '#ffd246';
+        ctx.beginPath(); ctx.arc(px, panelY + panelH + 7, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fillText(l.slice(0,2).toUpperCase(), px - 6, panelY + panelH + 15);
+        px += 28;
+    }
+
+    ctx.restore();
+}
+
+function drawHUD() {
+    // Top gradient bar
+    const barH=54;
+    const grd=ctx.createLinearGradient(0,0,0,barH);
+    grd.addColorStop(0,'rgba(2,8,4,0.9)'); grd.addColorStop(1,'rgba(2,8,4,0)');
+    ctx.fillStyle=grd; ctx.fillRect(0,0,canvas.width,barH);
+
+    ctx.font='bold 16px DM Sans'; ctx.textBaseline='middle';
+    // Hearts
+    const heartStr = '❤️'.repeat(Math.max(0,lives)) + '🖤'.repeat(Math.max(0,3-lives));
+    ctx.fillStyle='#ff7070'; ctx.textAlign='left'; ctx.fillText(heartStr, 14, 28);
+    // Score
+    ctx.fillStyle='#d4af5a'; ctx.fillText(`⭐ ${totalScore}`, 120, 28);
+    // Word counter
+    ctx.fillStyle='rgba(255,255,255,0.55)';
+    ctx.fillText(`📖 ${currentWordIndex}/${wordsDatabase.length}`, canvas.width/2-36, 28);
+    // Combo
+    if (comboStreak>=3) {
+        ctx.save();
+        const a=Math.min(1,comboFlash+0.3);
+        ctx.globalAlpha=a; ctx.fillStyle='#ffe040';
+        ctx.shadowBlur=14; ctx.shadowColor='#ffe040';
+        ctx.fillText(`🔥 ×${comboStreak}`, canvas.width-100, 28);
+        ctx.restore();
+    }
+    // Speed level
+    ctx.fillStyle='#7ecfb0'; ctx.textAlign='right';
+    ctx.fillText(`⚡ Lv${currentSpeedLevel}`, canvas.width-8, 28);
+    ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+
+    drawPowerUpHUD();
+}
+
+function draw(now) {
+    drawStarfield(now);
+
+    // Screen shake
+    if (shakeAmt > 0 && shakeDur > 0) {
+        const sx = (Math.random()-0.5)*shakeAmt*2;
+        const sy = (Math.random()-0.5)*shakeAmt*2;
+        ctx.save(); ctx.translate(sx, sy);
+    }
+
+    for (const it of fallingItems) drawFallingItem(it);
+    drawPowerUps();
+    drawBullets(now);
+    drawDangerLine();
+    drawFighter(now);
+    drawParticles();
+    drawTargetWord();
+    drawHUD();
+    drawWaveText(0);  // dt handled externally
+
+    if (shakeAmt>0&&shakeDur>0) ctx.restore();
+}
+
+function drawIdleScreen(now=0) {
+    drawStarfield(now);
+    ctx.save();
+    // Central panel
+    ctx.fillStyle='rgba(5,15,8,0.85)';
+    ctx.beginPath(); ctx.roundRect(canvas.width/2-260,canvas.height/2-120,520,240,20); ctx.fill();
+    ctx.strokeStyle='rgba(184,151,59,0.4)'; ctx.lineWidth=2; ctx.stroke();
+    // Title
+    ctx.font="bold 34px 'Playfair Display',serif";
+    ctx.fillStyle='#d4af5a'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.shadowBlur=20; ctx.shadowColor='#d4af5a';
+    ctx.fillText('⭐ STAR WORD DEFENDER ⭐', canvas.width/2, canvas.height/2-60);
+    ctx.shadowBlur=0;
+    // Sub
+    ctx.font="18px 'DM Sans',sans-serif"; ctx.fillStyle='rgba(255,255,255,0.55)';
+    ctx.fillText('Shoot the correct translations — collect power-ups', canvas.width/2, canvas.height/2-20);
+    // Pulsing start hint
+    const pulse=0.7+0.3*Math.sin((now||0)*3);
+    ctx.globalAlpha=pulse; ctx.fillStyle='#d4af5a'; ctx.font="bold 22px 'DM Sans',sans-serif";
+    ctx.fillText('🚀  Press START  ·  Go to Settings tab', canvas.width/2, canvas.height/2+40);
+    ctx.restore();
+}
+
+// ================================================================
+// GAME LOOP
+// ================================================================
+let _now=0;
+function gameLoop(ts) {
+    _now = ts/1000;
+    animationId = requestAnimationFrame(gameLoop);
+    if (!gameActive||gameEnded) { drawIdleScreen(_now); return; }
+    if (gamePaused) { drawPauseOverlay(); previousTime=ts; return; }
+    if (!previousTime) { previousTime=ts; return; }
+    const dt = Math.min(0.035, (ts-previousTime)/1000);
+    if (dt>0.001) updateGame(dt);
+    waveTextLife = Math.max(0, waveTextLife - dt);
+    draw(_now);
+    previousTime=ts;
+}
+
+// ================================================================
+// GAME LIFECYCLE
+// ================================================================
+function startGame() {
+    if (!wordsDatabase.length) defaultWords();
+    // Shuffle
+    for (let i=wordsDatabase.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wordsDatabase[i],wordsDatabase[j]]=[wordsDatabase[j],wordsDatabase[i]];}
+    totalScore=0; lives=3; wordLivesLostThisWord=0;
+    currentWordIndex=0; currentWord=wordsDatabase[0];
+    pendingLanguages=getValidLangs(currentWord);
+    bullets=[]; fallingItems=[]; particles=[]; powerUps=[];
+    planeTrail=[]; activeEffects={}; comboStreak=0; puSpawnCounter=0; gamePaused=false;
+    waveNum=1; waveTextLife=0;
+    gameActive=true; gameEnded=false; planeX=canvas.width/2;
+    spawnWave(); updateUI();
+    previousTime=0;
+    showWaveText('WAVE 1','#d4af5a',1.8);
+}
+
+function endGame(reason) {
+    if (gameEnded) return;
+    gameActive=false; gameEnded=true;
+    if (wordAudio) { try { wordAudio.pause(); } catch {} wordAudio=null; }
+    savePortalScore(totalScore, currentWordIndex);
+    renderLeaderboard();
+    // Update hi-score in header
+    const tkey=`ilh_topscore_spaceshooter_${getPortalUser().id}`;
+    $('ghHiscore').textContent=`🏆 ${localStorage.getItem(tkey)||0}`;
+    showGameOverScreen(reason);
+}
+
+function showGameOverScreen(reason) {
+    const m=document.createElement('div'); m.className='game-over-modal';
+    const u=getPortalUser();
+    const tkey=`ilh_topscore_spaceshooter_${u.id}`;
+    const prevBest=parseInt(localStorage.getItem(tkey)||'0');
+    const isNewBest=totalScore>0 && totalScore>=prevBest;
+    const emoji=totalScore>=500?'🏆':totalScore>=200?'⭐':totalScore>=50?'👏':'💪';
+    const title=totalScore>=500?'Champion!':totalScore>=200?'Well done!':totalScore>=50?'Good effort!':'Keep going!';
+    m.innerHTML=`<div class="game-over-content">
+        ${isNewBest?'<div class="go-pb-badge">🏅 NEW PERSONAL BEST</div>':''}
+        <h2 style="margin-bottom:6px;">${emoji} ${title}</h2>
+        <p style="margin-bottom:14px;">${reason}</p>
+        <div class="final-score">⭐ ${totalScore.toLocaleString()}</div>
+        <p style="font-size:0.82rem;margin-top:8px;">${u.emoji} ${u.name} · ${currentWordIndex} words · Level ${currentSpeedLevel}</p>
+        <div style="margin-top:22px;display:flex;gap:10px;justify-content:center;">
+            <button class="go-btn go-btn-main" id="goPlay">🚀 Play Again</button>
+            <button class="go-btn go-btn-sec" id="goLb">🏆 Scores</button>
+            <button class="go-btn go-btn-sec" id="goHub">🏠 Hub</button>
+        </div>
+    </div>`;
+    document.body.appendChild(m);
+    m.querySelector('#goPlay').onclick=()=>{m.remove();showCountdown(startGame);document.querySelector('[data-tab="game-tab"]').click();};
+    m.querySelector('#goLb').onclick=()=>{m.remove();document.querySelector('[data-tab="lb-tab"]').click();};
+    m.querySelector('#goHub').onclick=()=>{window.location.href='../index.html';};
+}
+
+function resetGameUI() {
+    gameActive=false; gameEnded=false; totalScore=0; lives=3; comboStreak=0;
+    bullets=[]; fallingItems=[]; particles=[]; powerUps=[]; planeTrail=[]; activeEffects={};
+    if (wordAudio) { try { wordAudio.pause(); } catch {} wordAudio=null; }
+    if (wordsDatabase.length) { currentWord=wordsDatabase[0]; pendingLanguages=getValidLangs(currentWord); }
+    updateUI(); previousTime=0;
+}
+
+function showCountdown(cb) {
+    const m=document.createElement('div'); m.className='modal-countdown';
+    const d=document.createElement('div'); d.className='countdown-number'; m.appendChild(d); document.body.appendChild(m);
+    let c=3;
+    function tick(){d.textContent=c;if(c===0){m.remove();cb();return;}c--;setTimeout(tick,900);}
+    tick();
+}
+
+function updateUI() {
+    if(scoreSpan)       scoreSpan.textContent     = totalScore;
+    if(livesSpan)       livesSpan.textContent      = '❤️'.repeat(Math.max(0,lives))+'🖤'.repeat(Math.max(0,3-lives));
+    if(pphSpan)         pphSpan.textContent        = getCurrentPPH();
+    if(hitsLeftSpan)    hitsLeftSpan.textContent   = pendingLanguages.length;
+    if(arabicSpan)      arabicSpan.textContent     = currentWord?.arabic||'—';
+    if(levelSpan)       levelSpan.textContent      = currentSpeedLevel;
+    if(comboSpan)       comboSpan.textContent      = `×${comboStreak||1}`;
+    const done=$('wordsDoneDisplay'), total=$('wordsTotalDisplay');
+    if(done)  done.textContent  = currentWordIndex;
+    if(total) total.textContent = wordsDatabase.length;
+}
+
+// ================================================================
+// INIT
+// ================================================================
+window.onload=()=>{
+    canvas=$('gameCanvas'); ctx=canvas.getContext('2d');
+    scoreSpan    = $('scoreDisplay');
+    livesSpan    = $('livesDisplay');
+    pphSpan      = $('pointsPerHitDisplay');
+    hitsLeftSpan = $('hitsLeftDisplay');
+    arabicSpan   = $('currentArabicWord');
+    sliderEl     = $('speedLevelSlider');
+    levelSpan    = $('levelDisplay');
+    comboSpan    = $('comboDisplay');
+
+    initStars();
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn=>{
+        btn.addEventListener('click',()=>{
+            document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active-tab'));
+            btn.classList.add('active');
+            $(btn.dataset.tab).classList.add('active-tab');
+            if(btn.dataset.tab==='lb-tab') renderLeaderboard();
+        });
+    });
+
+    // Controls
+    $('startGameBtn').addEventListener('click',()=>{
+        document.querySelector('[data-tab="game-tab"]').click();
+        gamePaused=false; showCountdown(startGame);
+    });
+    $('resetGameBtn').addEventListener('click', resetGameUI);
+    sliderEl.addEventListener('input',e=>{currentSpeedLevel=parseInt(e.target.value); updateUI();});
+
+    // Pause button in game field
+    const pauseBtn = $('pauseBtn');
+    if (pauseBtn) pauseBtn.addEventListener('click', ()=>{
+        togglePause();
+        pauseBtn.classList.toggle('pause-active', gamePaused);
+    });
+    const gcStart = $('gcStartBtn');
+    if (gcStart) gcStart.addEventListener('click', ()=>{
+        gamePaused=false; showCountdown(startGame);
+    });
+
+    // Keyboard: P = pause, Space = shoot
+    window.addEventListener('keydown', e=>{
+        if (e.code==='KeyP') {
+            togglePause();
+            const btn=$('pauseBtn'); if(btn) btn.classList.toggle('pause-active', gamePaused);
+        }
+        if (e.code==='Space' && gameActive && !gameEnded && !gamePaused) {
+            e.preventDefault(); shootBullet();
+        }
+    });
+
+    // Mouse controls
+    canvas.addEventListener('mousemove', e=>{
+        if(!gameActive||gameEnded) return;
+        const r=canvas.getBoundingClientRect(), sx=canvas.width/r.width;
+        planeX=Math.min(Math.max((e.clientX-r.left)*sx,40),canvas.width-40);
+    });
+    canvas.addEventListener('click', ()=>{ if(gameActive&&!gameEnded) shootBullet(); });
+
+    // Touch controls
+    canvas.addEventListener('touchmove', e=>{
+        e.preventDefault(); if(!gameActive||gameEnded) return;
+        const r=canvas.getBoundingClientRect(), sx=canvas.width/r.width;
+        planeX=Math.min(Math.max((e.touches[0].clientX-r.left)*sx,40),canvas.width-40);
+    },{passive:false});
+    canvas.addEventListener('touchstart', e=>{
+        e.preventDefault(); if(gameActive&&!gameEnded) shootBullet();
+    },{passive:false});
+
+    // Auto-load words
+    fetch('../data/books/all_words.json')
+        .then(r=>{ if(!r.ok) throw new Error(); return r.json(); })
+        .then(data=>{ if(!loadWords(data)) defaultWords(); resetGameUI(); })
+        .catch(()=>{ defaultWords(); resetGameUI(); });
+
+    // Portal user
+    const u=getPortalUser();
+    $('ghUser').textContent = `${u.emoji} ${u.name}`;
+    const tkey=`ilh_topscore_spaceshooter_${u.id}`;
+    $('ghHiscore').textContent=`🏆 ${localStorage.getItem(tkey)||'—'}`;
+    const pl=$('currentPlayerDisplay'); if(pl) pl.textContent=getPortalUserLabel();
+
+    updateUI();
+    animationId=requestAnimationFrame(gameLoop);
+};
+</script>
+</body>
+</html>

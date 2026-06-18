@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Quran Verse Memorizer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Child-friendly palette */
+            --cream: #f0faf4;
+            --parchment: #e8f5e9;
+            --gold: #f9a825;
+            --gold-light: #fbc02d;
+            --gold-pale: #fff9c4;
+            --forest: #2e7d32;
+            --forest-mid: #388e3c;
+            --forest-light: #66bb6a;
+            --ink: #1b2e1c;
+            --ink-mid: #2e4830;
+            --muted: #6a8f6b;
+            --border: #c8e6c9;
+            --white: #ffffff;
+            --red: #e53935;
+            --amber: #f57c00;
+            --sidebar-w: 220px;
+            --shadow-sm: 0 2px 10px rgba(46,125,50,0.08);
+            --shadow-md: 0 6px 24px rgba(46,125,50,0.13);
+            --shadow-lg: 0 16px 48px rgba(46,125,50,0.18);
+        }
+        :root { --player-h: 108px; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; }
+        body {
+            font-family: 'Baloo 2', sans-serif;
+            background: linear-gradient(160deg, #e3f2fd 0%, #e8f5e9 50%, #fff9c4 100%) fixed;
+            color: var(--ink);
+            display: flex;
+            flex-direction: row;
+            min-height: 100vh;
+        }
+
+        /* ══ SIDEBAR ══ */
+        .sidebar {
+            width: var(--sidebar-w);
+            min-width: var(--sidebar-w);
+            background: linear-gradient(180deg, #1b5e20 0%, #2e7d32 60%, #388e3c 100%);
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            flex-shrink: 0;
+            z-index: 100;
+            box-shadow: 3px 0 18px rgba(46,125,50,0.18);
+        }
+        .sidebar-brand {
+            padding: 22px 18px 20px;
+            border-bottom: 2px solid rgba(249,201,64,0.25);
+        }
+        .sidebar-brand .arabic-title {
+            font-family: 'Amiri', serif;
+            font-size: 1.6rem;
+            color: #fbc02d;
+            direction: rtl;
+            display: block;
+            line-height: 1.3;
+        }
+        .sidebar-brand .en-title {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.45);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            display: block;
+            margin-top: 3px;
+        }
+
+        /* App sections in sidebar */
+        .sidebar-section-label {
+            padding: 14px 18px 6px;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            font-family: 'Baloo 2', sans-serif;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 18px;
+            cursor: pointer;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.88rem;
+            font-weight: 600;
+            font-family: 'Baloo 2', sans-serif;
+            transition: all 0.18s;
+            border-left: 3px solid transparent;
+            user-select: none;
+        }
+        .nav-item:hover { color: white; background: rgba(255,255,255,0.1); }
+        .nav-item.active { color: #fbc02d; border-left-color: #fbc02d; background: rgba(249,201,64,0.12); }
+        .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
+        .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .sidebar-divider { height: 1px; background: rgba(255,255,255,0.1); margin: 8px 0; }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 16px 18px;
+            font-size: 0.68rem;
+            font-family: 'Baloo 2', sans-serif;
+            color: rgba(255,255,255,0.22);
+            line-height: 1.8;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-footer kbd {
+            background: rgba(255,255,255,0.12);
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-size: 0.66rem;
+        }
+
+        /* ══ MAIN CONTENT ══ */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            height: calc(100vh - var(--player-h));
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .page { display: none; }
+        .page.active { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; padding: 28px 32px 16px; animation: fadeIn 0.22s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .page-header { margin-bottom: 22px; flex-shrink: 0; }
+        .page-title { font-family: 'Baloo 2', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--forest); margin-bottom: 3px; }
+        .page-subtitle { font-size: 0.88rem; color: var(--muted); font-family: 'Baloo 2', sans-serif; }
+
+        /* ══ PANELS ══ */
+        .panel { background: var(--white); border-radius: 18px; padding: 20px 22px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+        .panel-title {
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--forest);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8f5e9;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        /* ══ FORMS ══ */
+        .form-group { margin-bottom: 13px; }
+        .form-group label { display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 5px; font-family: 'Baloo 2', sans-serif; }
+        input[type="text"], input[type="search"], input[type="file"], select, textarea {
+            width: 100%; padding: 8px 14px;
+            background: #f9fffe; border: 2px solid var(--border);
+            border-radius: 12px; font-family: 'Baloo 2', sans-serif;
+            font-size: 0.9rem; color: var(--ink); transition: border-color 0.2s;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--forest-light); background: white; }
+
+        /* ══ BUTTONS ══ */
+        .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 20px; border-radius: 999px; border: none; font-family: 'Baloo 2', sans-serif; font-size: 0.88rem; font-weight: 700; cursor: pointer; transition: all 0.16s; white-space: nowrap; min-height: 36px; }
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+        .btn-primary { background: linear-gradient(135deg, #43a047 0%, #2e7d32 100%); color: white; box-shadow: 0 2px 8px rgba(46,125,50,0.25); }
+        .btn-primary:hover:not(:disabled) { background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%); transform: translateY(-2px); box-shadow: 0 4px 14px rgba(46,125,50,0.3); }
+        .btn-gold { background: linear-gradient(135deg, #fbc02d 0%, #f9a825 100%); color: #4a3000; box-shadow: 0 2px 8px rgba(249,168,37,0.3); }
+        .btn-gold:hover:not(:disabled) { background: linear-gradient(135deg, #fdd835 0%, #fbc02d 100%); transform: translateY(-2px); }
+        .btn-amber { background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%); color: white; box-shadow: 0 2px 8px rgba(245,124,0,0.25); }
+        .btn-amber:hover:not(:disabled) { background: linear-gradient(135deg, #ffa726 0%, #ff9800 100%); transform: translateY(-2px); }
+        .btn-red { background: linear-gradient(135deg, #ef5350 0%, #e53935 100%); color: white; }
+        .btn-red:hover:not(:disabled) { background: linear-gradient(135deg, #f44336 0%, #ef5350 100%); transform: translateY(-2px); }
+        .btn-ghost { background: transparent; color: var(--muted); border: 2px solid var(--border); }
+        .btn-ghost:hover:not(:disabled) { background: #f1f8f1; color: var(--forest); border-color: var(--forest-light); }
+        .btn-sm { padding: 4px 14px; font-size: 0.78rem; min-height: 30px; }
+
+        /* ══ STATUS ══ */
+        .status-msg { padding: 9px 14px; border-radius: 12px; font-size: 0.84rem; margin-top: 9px; display: none; font-family: 'Baloo 2', sans-serif; font-weight: 600; }
+        .status-msg.success { background: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7; }
+        .status-msg.warning { background: #fff8e1; color: #e65100; border: 2px solid #ffe082; }
+
+        /* ══ HOME PAGE ══ */
+        .global-hero {
+            background: linear-gradient(135deg, #2e7d32 0%, #43a047 60%, #66bb6a 100%);
+            border-radius: 20px;
+            padding: 22px 28px;
+            color: white;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 6px 24px rgba(46,125,50,0.22);
+        }
+        .global-hero::before {
+            content: 'القرآن';
+            font-family: 'Amiri', serif;
+            font-size: 7rem;
+            color: rgba(255,255,255,0.05);
+            position: absolute;
+            right: 18px; top: -8px;
+            line-height: 1;
+            direction: rtl;
+            pointer-events: none;
+        }
+        .hero-stat { text-align: center; min-width: 70px; }
+        .hero-val { font-family: 'Baloo 2', sans-serif; font-size: 2.3rem; font-weight: 800; color: #fbc02d; line-height: 1; }
+        .hero-lbl { font-size: 0.7rem; color: rgba(255,255,255,0.6); margin-top: 3px; text-transform: uppercase; letter-spacing: 0.06em; font-family: 'Baloo 2', sans-serif; }
+        .hero-div { width: 1px; height: 44px; background: rgba(255,255,255,0.15); }
+        .hero-msg { flex: 1; min-width: 160px; }
+        .hero-msg h2 { font-family: 'Baloo 2', sans-serif; font-size: 1.15rem; font-weight: 800; margin-bottom: 3px; }
+        .hero-msg p { font-size: 0.8rem; color: rgba(255,255,255,0.6); font-family: 'Baloo 2', sans-serif; }
+
+        /* Surah table */
+        .surah-table-wrap { overflow-y: auto; flex: 1; min-height: 0; }
+        .surah-prog-header {
+            display: grid;
+            grid-template-columns: 40px 1fr 140px 56px 68px 34px;
+            gap: 10px;
+            padding: 6px 12px;
+            font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+            font-family: 'Baloo 2', sans-serif;
+            position: sticky; top: 0; background: var(--white); z-index: 2;
+            border-bottom: 2px solid #e8f5e9;
+        }
+        .surah-prog-row {
+            display: grid;
+            grid-template-columns: 40px 1fr 140px 56px 68px 34px;
+            gap: 10px;
+            align-items: center;
+            padding: 9px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-size: 0.86rem;
+            font-family: 'Baloo 2', sans-serif;
+        }
+        .surah-prog-row:hover { background: #f1f8e9; }
+        .surah-prog-row.active-surah { background: #e8f5e9; border: 2px solid #a5d6a7; }
+        .s-num { font-family: 'Baloo 2', sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--gold); text-align: center; }
+        .s-name { font-weight: 700; color: var(--ink); font-family: 'Baloo 2', sans-serif; }
+        .s-bar { position: relative; height: 6px; background: #e8f5e9; border-radius: 99px; overflow: hidden; }
+        .s-fill { position: absolute; left: 0; top: 0; height: 100%; background: linear-gradient(90deg, #43a047, #fbc02d); border-radius: 99px; transition: width 0.4s; }
+        .s-pct { font-size: 0.78rem; font-weight: 700; color: var(--forest); text-align: right; font-family: 'Baloo 2', sans-serif; }
+        .s-count { font-size: 0.74rem; color: var(--muted); text-align: right; font-family: 'Baloo 2', sans-serif; }
+        .s-reset-btn { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border); background: transparent; font-size: 0.72rem; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: all 0.14s; }
+        .s-reset-btn:hover { background: #ffebee; border-color: var(--red); color: var(--red); }
+
+        /* quick actions row */
+        .quick-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; flex-shrink: 0; }
+        .quick-row > .panel { flex: 1; min-width: 240px; }
+
+        /* ══ FLASHCARD PAGE ══ */
+        .fc-layout {
+            display: grid;
+            grid-template-columns: 1fr 250px;
+            gap: 18px;
+            flex: 1;
+            min-height: 0;
+        }
+        .fc-left { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+        .fc-right { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; }
+
+        /* Surah selector bar */
+        .selector-bar {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 11px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            box-shadow: var(--shadow-sm);
+        }
+        .selector-bar label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); white-space: nowrap; font-family: 'Baloo 2', sans-serif; }
+        .selector-bar select { flex: 1; min-width: 120px; }
+
+        /* Search bar */
+        .search-bar {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+        }
+        .search-bar .search-icon { font-size: 0.95rem; color: var(--muted); flex-shrink: 0; }
+        .search-input {
+            flex: 1;
+            background: none;
+            border: none;
+            outline: none;
+            font-size: 0.9rem;
+            color: var(--ink);
+            font-family: 'Baloo 2', sans-serif;
+        }
+        .search-input::placeholder { color: var(--muted); }
+        .search-results {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0; right: 0;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            box-shadow: var(--shadow-md);
+            z-index: 200;
+            max-height: 260px;
+            overflow-y: auto;
+            display: none;
+        }
+        .search-results.open { display: block; }
+        .search-result-item {
+            padding: 9px 14px;
+            cursor: pointer;
+            font-size: 0.86rem;
+            font-family: 'Baloo 2', sans-serif;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            border-bottom: 1px solid #e8f5e9;
+            transition: background 0.12s;
+        }
+        .search-result-item:last-child { border-bottom: none; }
+        .search-result-item:hover, .search-result-item.highlighted { background: #f1f8e9; }
+        .sr-surah-num { font-family: 'Baloo 2', sans-serif; font-weight: 800; color: var(--gold); font-size: 1rem; min-width: 28px; }
+        .sr-surah-name { font-weight: 700; color: var(--ink); font-family: 'Baloo 2', sans-serif; }
+        .sr-verse-num { font-size: 0.75rem; color: var(--muted); margin-left: auto; font-family: 'Baloo 2', sans-serif; }
+        .sr-verse-text { font-family: 'Amiri', serif; font-size: 0.98rem; color: var(--ink-mid); direction: rtl; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .search-no-results { padding: 14px; text-align: center; color: var(--muted); font-style: italic; font-size: 0.84rem; font-family: 'Baloo 2', sans-serif; }
+
+        /* Verse navigator */
+        .verse-nav {
+            background: var(--white);
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 9px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+        .vnav-btn { width: 34px; height: 34px; border-radius: 999px; background: #f1f8e9; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.82rem; transition: all 0.14s; flex-shrink: 0; }
+        .vnav-btn:hover:not(:disabled) { background: #dcedc8; border-color: var(--forest-light); }
+        .vnav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .vnav-select { flex: 1; min-width: 90px; font-size: 0.84rem; padding: 5px 10px; }
+        .vnav-label { font-size: 0.82rem; color: var(--muted); font-weight: 700; white-space: nowrap; font-family: 'Baloo 2', sans-serif; }
+        .vnav-random { font-size: 0.76rem; }
+
+        /* Flashcard */
+        .fc-card {
+            background: var(--white);
+            border-radius: 24px;
+            flex: 1;
+            min-height: 280px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            padding: 0;
+            border: 3px solid #f9c940;
+            box-shadow: 0 8px 32px rgba(249,168,37,0.13), var(--shadow-md);
+            cursor: pointer;
+            text-align: center;
+            position: relative;
+            transition: box-shadow 0.18s;
+            overflow: hidden;
+        }
+        /* Card inner panels — visibility controlled by JS (set flex explicitly, never empty string) */
+        #cardFront {
+            display: flex; flex-direction: column; align-items: center;
+            width: 100%; flex: 1; overflow-y: auto; min-height: 0;
+            padding: 18px 32px 28px;
+        }
+        /* Auto-margin spacers center content vertically when short; collapse when content is long */
+        #cardFront::before, #cardFront::after { content: ''; flex: 1; min-height: 8px; }
+        #cardBack {
+            display: flex; flex-direction: column; align-items: stretch;
+            width: 100%; flex: 1; overflow-y: auto; min-height: 0;
+            padding: 18px 32px 18px;
+        }
+        #cardBack::before, #cardBack::after { content: ''; flex: 1; min-height: 8px; }
+        #translationsList { width: 100%; }
+        .flip-hint-text { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); }
+        .fc-card:hover { box-shadow: 0 12px 40px rgba(249,168,37,0.22), var(--shadow-lg); }
+        .fc-card.flip-anim { animation: cardFlip 0.32s cubic-bezier(.4,0,.2,1); }
+        @keyframes cardFlip {
+            0%   { transform: perspective(900px) rotateY(0deg) scale(1);    opacity: 1; }
+            40%  { transform: perspective(900px) rotateY(-90deg) scale(0.96); opacity: 0.6; }
+            60%  { transform: perspective(900px) rotateY(90deg) scale(0.96);  opacity: 0.6; }
+            100% { transform: perspective(900px) rotateY(0deg) scale(1);    opacity: 1; }
+        }
+
+        .verse-badge {
+            position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(135deg, #fbc02d 0%, #f9a825 100%); color: #4a3000;
+            border-radius: 999px; padding: 4px 16px; font-size: 0.74rem; font-weight: 700;
+            white-space: nowrap; box-shadow: 0 2px 8px rgba(249,168,37,0.3);
+            font-family: 'Baloo 2', sans-serif;
+        }
+        /* Fixed comfortable size — wraps naturally, no dynamic size jumps */
+        .arabic-display {
+            font-family: 'Amiri', serif; font-size: 1.85rem; line-height: 2; direction: rtl;
+            color: var(--ink); margin-bottom: 8px; max-width: 100%;
+            overflow-y: auto; max-height: 240px; word-break: break-word;
+            text-shadow: 0 0 18px rgba(249,168,37,0.18);
+        }
+        .translit-display { font-size: 0.88rem; color: var(--muted); font-style: italic; font-family: 'Baloo 2', sans-serif; }
+        /* English/LTR display inside card — stable size, wraps naturally */
+        #targetWordDisplay[style*="ltr"] { font-size: 1.1rem !important; line-height: 1.65; font-family: 'Baloo 2', sans-serif !important; }
+        .flip-hint-text { position: absolute; bottom: 12px; font-size: 0.7rem; color: #c8e6c9; font-family: 'Baloo 2', sans-serif; }
+        .audio-play-btn { width: 42px; height: 42px; border-radius: 999px; background: #f1f8e9; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem; transition: all 0.14s; margin-bottom: 14px; }
+        .audio-play-btn:hover { background: #dcedc8; border-color: var(--forest-light); }
+        .audio-play-btn.playing { background: linear-gradient(135deg, #43a047, #2e7d32); color: white; border-color: var(--forest); animation: audioPulse 0.9s infinite; }
+        @keyframes audioPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(46,125,50,0.3); } 50% { box-shadow: 0 0 0 8px rgba(46,125,50,0); } }
+
+        .translation-row { display: flex; align-items: flex-start; gap: 9px; padding: 10px 0; border-bottom: 1px solid #e8f5e9; }
+        .translation-row:last-child { border-bottom: none; }
+        #translationsList { width: 100%; padding: 0 4px; }
+        .trans-text { font-size: 0.9rem; color: var(--ink-mid); flex: 1; line-height: 1.6; text-align: left; font-family: 'Baloo 2', sans-serif; }
+        .trans-lang { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); min-width: 72px; padding-top: 2px; font-family: 'Baloo 2', sans-serif; }
+        .trans-text.rtl { direction: rtl; font-family: 'Amiri', serif; font-size: 1rem; }
+        .trans-audio-btn { width: 30px; height: 30px; border-radius: 999px; background: #f1f8e9; border: 2px solid var(--border); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.78rem; flex-shrink: 0; transition: all 0.14s; }
+        .trans-audio-btn:hover { background: #dcedc8; border-color: var(--forest-light); }
+        .trans-audio-btn.playing { background: linear-gradient(135deg, #43a047, #2e7d32); color: white; }
+
+        /* Card actions */
+        .card-actions { display: flex; gap: 10px; flex-shrink: 0; flex-wrap: wrap; }
+        /* Override action buttons for child-friendly Known/Unknown style */
+        #masteredBtn { background: linear-gradient(135deg, #4caf50 0%, #2e7d32 100%); color: white; border-radius: 999px; min-height: 48px; font-size: 0.95rem; font-weight: 800; box-shadow: 0 3px 12px rgba(46,125,50,0.3); }
+        #masteredBtn:hover:not(:disabled) { background: linear-gradient(135deg, #66bb6a 0%, #388e3c 100%); transform: translateY(-2px); }
+        #laterBtn { background: linear-gradient(135deg, #ff7043 0%, #e53935 100%); color: white; border-radius: 999px; min-height: 48px; font-size: 0.95rem; font-weight: 800; box-shadow: 0 3px 12px rgba(229,57,53,0.25); }
+        #laterBtn:hover:not(:disabled) { background: linear-gradient(135deg, #ff8a65 0%, #ef5350 100%); transform: translateY(-2px); }
+
+        /* Repeat panel */
+        .repeat-panel { background: var(--white); border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px; flex-shrink: 0; }
+        .repeat-panel-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 9px; font-family: 'Baloo 2', sans-serif; }
+        .repeat-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .repeat-row label { font-size: 0.8rem; color: var(--muted); font-family: 'Baloo 2', sans-serif; }
+        .repeat-row select { width: auto; padding: 5px 10px; font-size: 0.84rem; }
+        #repeatStatus { font-size: 0.76rem; color: var(--forest-mid); margin-top: 7px; display: none; font-style: italic; font-family: 'Baloo 2', sans-serif; }
+
+        /* ── PLAYER PRIMITIVES (shared by bottom bar) ── */
+        .player-time { font-size: 0.66rem; color: rgba(255,255,255,0.45); min-width: 32px; font-variant-numeric: tabular-nums; font-family: 'Baloo 2', sans-serif; }
+        .player-seek { flex: 1; height: 4px; appearance: none; -webkit-appearance: none; background: rgba(255,255,255,0.18); border-radius: 2px; outline: none; cursor: pointer; }
+        .player-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #fbc02d; cursor: pointer; }
+        .player-seek::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; background: #fbc02d; border: none; cursor: pointer; }
+        .player-btn { width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.12); border: none; color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.84rem; transition: all 0.14s; }
+        .player-btn:hover { background: rgba(255,255,255,0.22); }
+        .player-btn.main-btn { width: 42px; height: 42px; background: linear-gradient(135deg, #fbc02d, #f9a825); font-size: 1.05rem; color: #4a3000; }
+        .player-btn.main-btn:hover { background: linear-gradient(135deg, #fdd835, #fbc02d); }
+        .player-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+        .speed-btn { padding: 3px 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; color: rgba(255,255,255,0.55); font-size: 0.68rem; cursor: pointer; font-family: 'Baloo 2', sans-serif; font-weight: 700; transition: all 0.14s; }
+        .speed-btn:hover, .speed-btn.active { background: linear-gradient(135deg, #fbc02d, #f9a825); border-color: #fbc02d; color: #4a3000; }
+        .player-vol-icon { font-size: 0.74rem; color: rgba(255,255,255,0.38); }
+        .player-vol { flex: 1; height: 4px; appearance: none; -webkit-appearance: none; background: rgba(255,255,255,0.18); border-radius: 2px; outline: none; cursor: pointer; }
+        .player-vol::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.6); cursor: pointer; }
+
+        /* ── BOTTOM PLAYER BAR (two-row) ── */
+        .bottom-player-bar {
+            position: fixed;
+            bottom: 0;
+            left: var(--sidebar-w);
+            right: 0;
+            z-index: 300;
+            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 70%, #388e3c 100%);
+            border-top: 2px solid rgba(249,201,64,0.25);
+            box-shadow: 0 -4px 24px rgba(0,0,0,0.22);
+            height: var(--player-h);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 16px;
+        }
+        .bp-row1 { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+        .bp-row2 { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; }
+        .bp-info { flex: 0 0 160px; min-width: 0; overflow: hidden; }
+        .bp-track-name { font-family: 'Baloo 2', sans-serif; font-size: 0.86rem; font-weight: 700; color: #fbc02d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bp-track-sub { font-size: 0.64rem; color: rgba(255,255,255,0.38); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Baloo 2', sans-serif; }
+        .bp-controls { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+        .bp-seek-wrap { flex: 1; display: flex; align-items: center; gap: 7px; min-width: 0; }
+        .bp-speed-row { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+        .bp-vol-row { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .bp-vol-row .player-vol { width: 72px; flex: none; }
+        .bp-mode-btns { display: flex; align-items: center; gap: 5px; flex-shrink: 0; margin-left: auto; }
+
+        /* Sidebar stats */
+        .side-stat { background: var(--white); border: 2px solid var(--border); border-radius: 16px; padding: 14px; text-align: center; flex-shrink: 0; box-shadow: var(--shadow-sm); }
+        .side-stat-val { font-family: 'Baloo 2', sans-serif; font-size: 2rem; font-weight: 800; line-height: 1; }
+        .side-stat-val.amber { color: var(--amber); }
+        .side-stat-val.forest { color: var(--forest-mid); }
+        .side-stat-lbl { font-size: 0.7rem; color: var(--muted); margin-top: 4px; font-family: 'Baloo 2', sans-serif; font-weight: 700; }
+        .prog-track { width: 100%; height: 8px; background: #e8f5e9; border-radius: 99px; overflow: hidden; }
+        .prog-fill { height: 100%; background: linear-gradient(90deg, #43a047, #fbc02d); border-radius: 99px; transition: width 0.5s ease; }
+
+        /* ══ APP CARDS ══ */
+        .apps-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; flex-shrink: 0; margin-bottom: 14px; }
+        .app-card { background: var(--white); border: 2px solid var(--border); border-radius: 16px; padding: 14px 16px; display: flex; gap: 11px; align-items: flex-start; cursor: pointer; transition: all 0.16s; box-shadow: var(--shadow-sm); }
+        .app-card:hover:not(.soon) { box-shadow: var(--shadow-md); border-color: var(--forest-light); transform: translateY(-2px); }
+        .app-card.soon { opacity: 0.5; cursor: default; }
+        .app-icon-lg { font-size: 1.8rem; flex-shrink: 0; padding-top: 2px; }
+        .app-card-body { flex: 1; min-width: 0; }
+        .app-card-name { font-family: 'Baloo 2', sans-serif; font-size: 0.92rem; font-weight: 700; color: var(--ink); }
+        .app-card-desc { font-size: 0.72rem; color: var(--muted); margin-top: 2px; font-family: 'Baloo 2', sans-serif; }
+        .app-card-bar { height: 5px; background: #e8f5e9; border-radius: 99px; margin-top: 8px; overflow: hidden; }
+        .app-card-fill { height: 100%; background: linear-gradient(90deg, #43a047, #fbc02d); border-radius: 99px; transition: width 0.5s; }
+        .app-card-stats { font-size: 0.68rem; color: var(--muted); margin-top: 4px; font-family: 'Baloo 2', sans-serif; }
+        .app-soon-tag { font-size: 0.62rem; background: #f1f8e9; color: var(--muted); border-radius: 999px; padding: 2px 8px; align-self: flex-start; white-space: nowrap; flex-shrink: 0; font-family: 'Baloo 2', sans-serif; }
+
+        /* ══ LEADERBOARD ══ */
+        .lb-header, .lb-row { display: grid; grid-template-columns: 40px 1fr 80px 1fr 64px; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #e8f5e9; font-size: 0.84rem; font-family: 'Baloo 2', sans-serif; }
+        .lb-header { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); border-bottom: 2px solid #e8f5e9; }
+        .lb-row:last-child { border-bottom: none; }
+        .lb-rank { font-family: 'Baloo 2', sans-serif; font-size: 1.05rem; color: var(--gold); font-weight: 800; }
+        .lb-empty { color: var(--muted); font-style: italic; padding: 22px 0; text-align: center; font-size: 0.88rem; font-family: 'Baloo 2', sans-serif; }
+
+        /* ══ MODAL ══ */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(27,94,32,0.45); display: flex; align-items: center; justify-content: center; z-index: 999; backdrop-filter: blur(4px); }
+        .modal-box { background: var(--white); border-radius: 24px; max-width: 600px; width: 92%; max-height: 80vh; overflow-y: auto; padding: 28px; box-shadow: var(--shadow-lg); border: 3px solid #fbc02d; }
+        .modal-box h3 { font-family: 'Baloo 2', sans-serif; font-size: 1.15rem; font-weight: 800; color: var(--forest); margin-bottom: 16px; }
+        .word-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #e8f5e9; gap: 10px; font-family: 'Baloo 2', sans-serif; }
+        .word-row:last-child { border-bottom: none; }
+
+        /* Settings grid */
+        .settings-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+
+        /* ── GLOBAL TOAST ── */
+        .g-toast {
+            position: fixed; top: 18px; right: 22px; z-index: 9999;
+            background: linear-gradient(135deg, #2e7d32, #388e3c); color: white;
+            padding: 12px 20px 12px 15px; border-radius: 14px;
+            box-shadow: var(--shadow-lg); font-size: 0.88rem;
+            font-family: 'Baloo 2', sans-serif; font-weight: 700;
+            display: flex; align-items: center; gap: 9px;
+            max-width: 340px; pointer-events: none;
+            animation: toastIn 0.28s cubic-bezier(.2,.8,.4,1);
+        }
+        .g-toast.error   { background: linear-gradient(135deg, #e53935, #c62828); }
+        .g-toast.warning { background: linear-gradient(135deg, #ff9800, #f57c00); }
+        .g-toast.fade-out { animation: toastOut 0.3s ease forwards; }
+        @keyframes toastIn  { from { opacity:0; transform:translateX(16px); } to { opacity:1; transform:translateX(0); } }
+        @keyframes toastOut { from { opacity:1; transform:translateX(0); }   to { opacity:0; transform:translateX(16px); } }
+
+        /* ── KARAOKE MODE ── */
+        /* Karaoke spans — no size change, only colour/background transitions */
+        .karaoke-word { display: inline; margin: 0 1px; padding: 1px 4px; border-radius: 6px; transition: color 0.2s, background 0.2s, text-shadow 0.2s; cursor: default; font-size: inherit; line-height: inherit; }
+        .karaoke-word.kw-active { color: #f9a825 !important; background: rgba(249,168,37,0.16); text-shadow: 0 0 14px rgba(249,168,37,0.5); }
+        .karaoke-word.kw-done  { color: var(--muted) !important; }
+        .karaoke-btn {
+            background: transparent; border: 2px solid var(--border); color: var(--muted);
+            font-size: 0.72rem; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+            font-family: 'Baloo 2', sans-serif; font-weight: 700;
+            transition: background 0.18s, border-color 0.18s, color 0.18s, box-shadow 0.18s;
+            display: inline-flex; align-items: center; gap: 5px;
+            min-width: 88px; justify-content: center; white-space: nowrap;
+        }
+        .karaoke-btn:hover { background: #f1f8e9; border-color: var(--forest-light); color: var(--forest); }
+        .karaoke-btn.active {
+            background: linear-gradient(135deg, #43a047, #2e7d32); color: white; border-color: var(--forest);
+            box-shadow: 0 0 0 3px rgba(46,125,50,0.2);
+        }
+        .karaoke-btn .k-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--border); flex-shrink: 0; transition: background 0.18s;
+        }
+        .karaoke-btn.active .k-dot { background: #a5d6a7; box-shadow: 0 0 5px #a5d6a7; }
+        .karaoke-btn .k-count { font-size: 0.65rem; opacity: 0.8; margin-left: 2px; }
+
+        /* ── PROGRESSIVE MASKING ── */
+        .masked-word {
+            display: inline-block; cursor: pointer;
+            background: var(--forest); color: var(--forest);
+            border-radius: 8px; padding: 0 5px; margin: 0 1px;
+            min-width: 1.8em; vertical-align: middle;
+            transition: background 0.2s, color 0.2s;
+            user-select: none;
+        }
+        .masked-word:hover { background: var(--forest-mid); color: rgba(255,255,255,0.28); }
+        /* Visible words get a subtle hover hint when in mask mode */
+        .visible-word { display: inline; cursor: pointer; border-radius: 4px; padding: 0 2px; transition: background 0.15s; }
+        .visible-word:hover { background: rgba(249,168,37,0.18); }
+        .mask-level-indicator { font-size: 0.67rem; background: rgba(46,125,50,0.08); color: var(--forest); border-radius: 999px; padding: 2px 10px; font-family: 'Baloo 2', sans-serif; }
+
+        /* ── NOW-PLAYING PULSE ── */
+        .fc-card.is-playing {
+            border-color: #fbc02d;
+            box-shadow: 0 0 0 4px rgba(249,168,37,0.22), var(--shadow-md);
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        /* ── HEARD COUNT BADGE ── */
+        .heard-badge {
+            position: absolute; top: 14px; right: 14px;
+            background: rgba(46,125,50,0.07); color: var(--muted);
+            border-radius: 999px; padding: 3px 10px;
+            font-size: 0.65rem; font-weight: 700; display: none;
+            font-family: 'Baloo 2', sans-serif;
+        }
+        .heard-badge.has-count { display: inline-block; background: rgba(249,168,37,0.15); color: var(--gold); }
+
+        /* ── BOTTOM BAR REPEAT SECTION ── */
+        .bp-divider { width: 1px; height: 40px; background: rgba(255,255,255,0.12); flex-shrink: 0; }
+        .bp-repeat { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .bp-mode-pill { display: flex; border-radius: 999px; overflow: hidden; border: 2px solid rgba(255,255,255,0.18); flex-shrink: 0; }
+        .bp-mode-btn { padding: 3px 10px; background: transparent; border: none; color: rgba(255,255,255,0.48); font-size: 0.7rem; cursor: pointer; font-family: 'Baloo 2', sans-serif; font-weight: 700; transition: all 0.14s; white-space: nowrap; }
+        .bp-mode-btn.active { background: linear-gradient(135deg, #fbc02d, #f9a825); color: #4a3000; }
+        .bp-range-selects { display: none; align-items: center; gap: 4px; }
+        .bp-range-selects.visible { display: flex; }
+        .bp-sep { font-size: 0.72rem; color: rgba(255,255,255,0.38); }
+        .bp-count-sel { width: auto; padding: 3px 8px; font-size: 0.76rem; background: rgba(255,255,255,0.12); color: white; border: 2px solid rgba(255,255,255,0.22); border-radius: 8px; flex-shrink: 0; font-family: 'Baloo 2', sans-serif; }
+        .bp-count-sel option { background: #2e7d32; color: white; }
+        select.bp-range-sel { width: auto; padding: 3px 8px; font-size: 0.74rem; background: rgba(255,255,255,0.12); color: white; border: 2px solid rgba(255,255,255,0.22); border-radius: 8px; font-family: 'Baloo 2', sans-serif; }
+        select.bp-range-sel option { background: #2e7d32; color: white; }
+        .bp-action-group { display: flex; gap: 4px; }
+        .bp-action-btn { padding: 4px 10px; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,255,255,0.2); border-radius: 999px; color: rgba(255,255,255,0.78); font-size: 0.7rem; cursor: pointer; font-family: 'Baloo 2', sans-serif; font-weight: 700; transition: all 0.14s; white-space: nowrap; }
+        .bp-action-btn:hover:not(:disabled) { background: linear-gradient(135deg, #fbc02d, #f9a825); border-color: #fbc02d; color: #4a3000; }
+        .bp-action-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .bp-stop-btn { width: 28px; height: 28px; border-radius: 50%; background: rgba(229,57,53,0.25); border: 2px solid rgba(229,57,53,0.4); color: #ff8a80; display: inline-flex; align-items: center; justify-content: center; font-size: 0.74rem; cursor: pointer; transition: all 0.14s; flex-shrink: 0; }
+        .bp-stop-btn:not(:disabled):hover { background: var(--red); border-color: var(--red); color: white; }
+        .bp-stop-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+        .bp-repeat-status { font-size: 0.64rem; color: #fbc02d; min-width: 0; font-style: italic; white-space: nowrap; display: none; font-family: 'Baloo 2', sans-serif; }
+        .bp-range-dots { display: none; align-items: center; gap: 3px; flex-wrap: nowrap; max-width: 100px; overflow: hidden; }
+        .bp-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); transition: all 0.22s; flex-shrink: 0; }
+        .bp-dot.done { background: rgba(249,168,37,0.55); }
+        .bp-dot.active { background: #fbc02d; transform: scale(1.35); box-shadow: 0 0 5px rgba(251,192,45,0.7); }
+
+        /* ══ RESPONSIVE ══ */
+        @media (max-width: 900px) {
+            :root { --sidebar-w: 52px; }
+            .sidebar-brand, .nav-label, .sidebar-section-label, .sidebar-footer { display: none; }
+            .nav-item { padding: 13px; justify-content: center; }
+            .nav-icon { width: auto; }
+            .page.active { padding: 14px 14px 10px; }
+            .fc-layout { grid-template-columns: 1fr; }
+            .global-hero { gap: 12px; }
+            .surah-prog-row, .surah-prog-header { grid-template-columns: 34px 1fr 90px 34px; }
+            .s-pct, .s-count { display: none; }
+            .bp-info { flex: 0 0 110px; }
+            .bp-repeat { display: none; }
+            .bp-divider { display: none; }
+            .bp-mode-btns { display: none; }
+        }
+        @media (max-width: 600px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; min-width: unset; height: auto; flex-direction: row; overflow-x: auto; overflow-y: hidden; padding: 0; position: static; }
+            .sidebar-brand, .sidebar-section-label, .sidebar-footer, .sidebar-divider { display: none; }
+            .nav-item { padding: 12px 16px; border-left: none; border-bottom: 3px solid transparent; }
+            .nav-item.active { border-bottom-color: #fbc02d; border-left-color: transparent; }
+            .page.active { padding: 12px 12px 10px; }
+            .card-actions { flex-wrap: wrap; }
+            .bottom-player-bar { left: 0; padding: 6px 10px; }
+            .bp-info { flex: 0 0 90px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<nav class="sidebar">
+    <div class="sidebar-brand">
+        <a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;color:#2e7d32;font-size:0.82rem;text-decoration:none;padding:6px 16px;border-radius:999px;border:2px solid #66bb6a;margin-bottom:10px;font-family:'Baloo 2',sans-serif;font-weight:700;background:#e8f5e9;transition:all 0.2s;" onmouseover="this.style.background='#c8e6c9'" onmouseout="this.style.background='#e8f5e9'">← Back</a>
+        <span class="arabic-title">حافظ القرآن</span>
+        <span class="en-title">Quran Memorizer</span>
+    </div>
+
+    <div class="sidebar-section-label">Apps</div>
+    <div class="nav-item" data-page="home">
+        <span class="nav-icon">📊</span><span class="nav-label">Dashboard</span>
+    </div>
+    <div class="nav-item active" data-page="flashcards">
+        <span class="nav-icon">📖</span><span class="nav-label">Flashcards</span>
+    </div>
+    <div class="nav-item" data-page="leaderboard">
+        <span class="nav-icon">🏆</span><span class="nav-label">Leaderboard</span>
+    </div>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section-label">Account</div>
+    <div class="nav-item" data-page="config">
+        <span class="nav-icon">⚙️</span><span class="nav-label">Settings</span>
+    </div>
+
+    <div class="sidebar-footer">
+        <a href="../index.html" style="display:inline-block;margin-bottom:9px;color:#fbc02d;font-size:0.72rem;text-decoration:none;opacity:0.85;font-family:'Baloo 2',sans-serif;font-weight:700;">🏠 Learning Portal</a><br>
+        <kbd>Space</kbd> flip &nbsp;<kbd>←</kbd><kbd>→</kbd> navigate<br>
+        <kbd>K</kbd> mastered &nbsp;<kbd>R</kbd> later &nbsp;<kbd>S</kbd> stop &nbsp;<kbd>P</kbd> play
+    </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<main class="main-content">
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-home" class="page">
+        <div class="page-header" style="margin-bottom:12px;">
+            <h1 class="page-title">Learning Dashboard</h1>
+            <p class="page-subtitle">Progress across all apps &nbsp;·&nbsp; <strong id="progressUserLabel">Guest</strong></p>
+        </div>
+
+        <!-- App cards -->
+        <div class="apps-grid">
+            <div class="app-card" id="aqfCard">
+                <div class="app-icon-lg">📖</div>
+                <div class="app-card-body">
+                    <div class="app-card-name">Quran Aya Flashcards</div>
+                    <div class="app-card-desc">Memorise verses with audio &amp; translations</div>
+                    <div class="app-card-bar"><div class="app-card-fill" id="aqfCardFill" style="width:0%"></div></div>
+                    <div class="app-card-stats" id="aqfCardStats">Loading…</div>
+                </div>
+            </div>
+            <div class="app-card" onclick="window.open('../apps/words_flash_card_memorizer.html','_blank')" style="cursor:pointer;">
+                <div class="app-icon-lg">📝</div>
+                <div class="app-card-body">
+                    <div class="app-card-name">Word Flashcards</div>
+                    <div class="app-card-desc">2798 common Quranic words with translations</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quran Aya per-surah detail -->
+        <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+            <div class="panel-title">
+                📖 Quran Aya Flashcards — Per-Surah
+                <span style="margin-left:auto;font-family:'DM Sans',sans-serif;font-size:0.74rem;color:var(--muted);font-weight:400;">
+                    <strong id="progressLangLabel">Arabic</strong>
+                    &nbsp;·&nbsp; <span id="globalMasteredCount">0</span>/<span id="globalVerseCount">0</span> mastered
+                    &nbsp;(<strong id="globalPct">0%</strong>)
+                </span>
+            </div>
+            <div class="surah-prog-header">
+                <span>#</span><span>Surah</span><span>Progress</span><span style="text-align:right;">%</span><span style="text-align:right;">Verses</span><span></span>
+            </div>
+            <div class="surah-table-wrap">
+                <div id="surahProgressGrid">
+                    <div style="padding:20px;text-align:center;color:var(--muted);font-style:italic;font-size:0.84rem;">Loading Quran data…</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FLASHCARDS PAGE -->
+    <div id="page-flashcards" class="page active">
+        <div class="page-header">
+            <h1 class="page-title" id="flashcardsPageTitle">Flashcards</h1>
+            <p class="page-subtitle">
+                <span id="currentBookBadge" style="display:none;background:linear-gradient(135deg,#fbc02d,#f9a825);color:#4a3000;border-radius:999px;padding:3px 14px;font-size:0.8rem;font-weight:800;margin-right:8px;font-family:'Baloo 2',sans-serif;box-shadow:0 2px 8px rgba(249,168,37,0.28);"></span>
+                Studying: <strong id="studyLangLabel">Arabic</strong>
+            </p>
+        </div>
+
+        <!-- Surah selector -->
+        <div class="selector-bar" style="flex-shrink:0;margin-bottom:0;">
+            <label>Surah:</label>
+            <select id="surahSelector"><option value="">— Select a Surah —</option></select>
+        </div>
+
+        <!-- Search bar -->
+        <div class="search-bar" style="margin-top:10px;flex-shrink:0;position:relative;">
+            <span class="search-icon">🔍</span>
+            <input type="search" class="search-input" id="searchInput" placeholder="Search by surah name, number, or verse…" autocomplete="off">
+            <div class="search-results" id="searchResults"></div>
+        </div>
+
+        <div class="fc-layout" style="margin-top:10px;">
+            <!-- LEFT -->
+            <div class="fc-left">
+                <!-- Verse navigator -->
+                <div class="verse-nav">
+                    <button class="vnav-btn" id="prevVerseBtn">◀</button>
+                    <select class="vnav-select" id="verseJumpSelect"></select>
+                    <span class="vnav-label" id="verseNavLabel">—</span>
+                    <button class="vnav-btn" id="nextVerseBtn">▶</button>
+                    <button class="btn btn-ghost btn-sm vnav-random" id="randomVerseBtn">🎲 Random</button>
+                </div>
+
+                <!-- Card -->
+                <div class="fc-card" id="flashcard">
+                    <div id="cardFront">
+                        <button class="audio-play-btn" id="frontAudioBtn">🔊</button>
+                        <div class="verse-badge" id="verseInfo">—</div>
+                        <span class="heard-badge" id="heardCountBadge"></span>
+                        <div class="arabic-display" id="targetWordDisplay">—</div>
+                        <div class="translit-display" id="transliterationDisplay"></div>
+                        <span class="flip-hint-text">Click or press Space to flip</span>
+                    </div>
+                    <div id="cardBack" style="display:none;width:100%;">
+                        <div id="translationsList"></div>
+                    </div>
+                </div>
+
+                <!-- Completion toast -->
+                <div id="surahCompleteMsg" class="status-msg success" style="display:none;text-align:center;flex-shrink:0;"></div>
+
+                <!-- Actions -->
+                <div class="card-actions">
+                    <button class="btn btn-primary" id="masteredBtn">✅ Mastered</button>
+                    <button class="btn btn-amber" id="laterBtn">🔄 Review Later</button>
+                </div>
+
+            </div>
+
+            <!-- RIGHT -->
+            <div class="fc-right">
+                <div class="side-stat">
+                    <div class="side-stat-val amber" id="toLearnBucketFlash">0</div>
+                    <div class="side-stat-lbl">📘 To Learn</div>
+                </div>
+                <div class="side-stat">
+                    <div class="side-stat-val forest" id="reviewBucketFlash">0</div>
+                    <div class="side-stat-lbl">✅ Mastered</div>
+                </div>
+                <div class="side-stat" style="padding:12px;">
+                    <div class="prog-track"><div class="prog-fill" id="fcProgressFill" style="width:0%"></div></div>
+                    <div style="font-size:0.72rem;color:var(--muted);margin-top:5px;text-align:center;"><span id="fcCompletionPct">0</span>% complete</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LEADERBOARD PAGE -->
+    <div id="page-leaderboard" class="page">
+        <div class="page-header">
+            <h1 class="page-title">Leaderboard</h1>
+            <p class="page-subtitle">Mastery ranking across all users, languages & surahs</p>
+        </div>
+        <div class="panel">
+            <div class="lb-header">
+                <span>#</span><span>User</span><span>Language</span><span>Surah</span><span style="text-align:right;">Mastered</span>
+            </div>
+            <div id="leaderboardList"><div class="lb-empty">Start learning to appear here!</div></div>
+        </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div id="page-config" class="page">
+        <div class="page-header">
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subtitle">Profile, language, audio, and data</p>
+        </div>
+        <div class="settings-2col" style="overflow-y:auto;flex:1;min-height:0;">
+            <div class="panel">
+                <div class="panel-title">👤 Profile</div>
+                <div style="background:var(--gold-pale);border:1px solid #e0ce80;border-radius:10px;padding:10px 14px;margin-bottom:13px;display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:1.3rem;" id="settingsUserEmoji">👤</span>
+                    <div>
+                        <div style="font-weight:600;font-size:0.9rem;" id="settingsUserName">Guest</div>
+                        <div style="font-size:0.72rem;color:var(--muted);">Logged in via portal &nbsp;<a href="../index.html" style="color:var(--gold);text-decoration:none;">Switch user →</a></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Study Language</label>
+                    <select id="targetLanguage">
+                        <option value="arabic">Arabic</option>
+                        <option value="english">English</option>
+                        <option value="urdu">Urdu</option>
+                        <option value="persian">Persian</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary" id="saveSettingsBtn">💾 Save Settings</button>
+                <div id="settingsSavedMsg" class="status-msg success">✅ Settings saved!</div>
+            </div>
+            <div class="panel">
+                <div class="panel-title">📚 Book / Content</div>
+                <div class="form-group">
+                    <label>Select Book</label>
+                    <select id="bookSelector">
+                        <option value="">Loading books…</option>
+                    </select>
+                </div>
+                <div id="bookDescription" style="font-size:0.74rem;color:var(--muted);margin-top:-6px;margin-bottom:10px;"></div>
+                <button class="btn btn-primary" id="loadBookBtn">📂 Load Selected Book</button>
+                <div id="bookLoadStatus" class="status-msg success" style="margin-top:8px;"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-title">⚠️ Danger Zone</div>
+                <p style="font-size:0.8rem;color:var(--muted);margin-bottom:14px;">Permanently delete all memorization progress for all surahs, users, and languages.</p>
+                <button class="btn btn-red btn-sm" id="resetAllProgressBtn">⚠️ Reset All Progress</button>
+                <div id="resetAllStatus" class="status-msg warning" style="margin-top:8px;"></div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<!-- ══ BOTTOM MEDIA PLAYER BAR (two rows) ══ -->
+<div class="bottom-player-bar">
+
+    <!-- ROW 1: Track · Transport · Repeat · Mode buttons -->
+    <div class="bp-row1">
+        <div class="bp-info">
+            <div class="bp-track-name" id="playerTrackName">No track loaded</div>
+            <div class="bp-track-sub" id="playerTrackSub">Select a surah to begin</div>
+        </div>
+        <div class="bp-controls">
+            <button class="player-btn" id="playerPrevBtn">⏮</button>
+            <button class="player-btn" id="playerSkipBackBtn">⏪</button>
+            <button class="player-btn main-btn" id="playerPlayBtn">▶</button>
+            <button class="player-btn" id="playerSkipFwdBtn">⏩</button>
+            <button class="player-btn" id="playerNextBtn">⏭</button>
+        </div>
+        <div class="bp-divider"></div>
+        <div class="bp-repeat">
+            <div class="bp-mode-pill">
+                <button class="bp-mode-btn active" id="singleModeBtn">🎯 Single</button>
+                <button class="bp-mode-btn" id="rangeModeBtn">⊞ Range</button>
+            </div>
+            <div class="bp-range-selects" id="rangeSelectsBar">
+                <select class="bp-range-sel" id="groupRepeatFrom"></select>
+                <span class="bp-sep">→</span>
+                <select class="bp-range-sel" id="groupRepeatTo"></select>
+            </div>
+            <select class="bp-count-sel" id="repeatCount">
+                <option value="1">1×</option><option value="2">2×</option>
+                <option value="3" selected>3×</option><option value="4">4×</option>
+                <option value="5">5×</option><option value="7">7×</option>
+                <option value="10">10×</option><option value="15">15×</option>
+                <option value="20">20×</option><option value="0">∞</option>
+            </select>
+            <div class="bp-action-group" id="singleRepeatBtns">
+                <button class="bp-action-btn" id="repeatTargetBtn">▶ Verse</button>
+                <button class="bp-action-btn" id="repeatAllBtn">+ Meanings</button>
+            </div>
+            <button class="bp-action-btn" id="repeatGroupBtn" style="display:none;">▶ Range</button>
+            <button class="bp-stop-btn" id="stopRepeatBtn" disabled>⏹</button>
+            <div class="bp-repeat-status" id="repeatStatus"></div>
+            <div class="bp-range-dots" id="rangeDots"></div>
+        </div>
+        <div class="bp-mode-btns">
+            <button class="karaoke-btn" id="karaokeToggleBtn" title="Words light up in sync with audio">
+                <span class="k-dot"></span><span class="k-label">🎤 Karaoke</span>
+            </button>
+            <button class="karaoke-btn" id="maskingToggleBtn" title="Words blank out — tap any hidden word to peek">
+                <span class="k-dot"></span><span class="k-label">🔲 Mask</span><span class="k-count"></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ROW 2: Seek · Speed · Volume -->
+    <div class="bp-row2">
+        <span class="player-time" id="playerCurrentTime">0:00</span>
+        <input type="range" class="player-seek" id="playerSeek" min="0" max="100" value="0" step="0.1" style="flex:1;">
+        <span class="player-time" id="playerDuration">0:00</span>
+        <div class="bp-divider" style="height:22px;"></div>
+        <div class="bp-speed-row">
+            <button class="speed-btn" data-speed="0.5">0.5×</button>
+            <button class="speed-btn" data-speed="0.75">0.75×</button>
+            <button class="speed-btn active" data-speed="1">1×</button>
+            <button class="speed-btn" data-speed="1.25">1.25×</button>
+            <button class="speed-btn" data-speed="1.5">1.5×</button>
+        </div>
+        <div class="bp-divider" style="height:22px;"></div>
+        <div class="bp-vol-row">
+            <span class="player-vol-icon">🔈</span>
+            <input type="range" class="player-vol" id="playerVolume" min="0" max="1" step="0.05" value="1">
+            <span class="player-vol-icon">🔊</span>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ================================================================
+// STATE
+// ================================================================
+let allSurahs       = {};
+let currentSurahId  = null;
+let currentVerses   = [];
+let currentUser     = 'Guest';
+let targetLang      = 'arabic';
+let toLearnWords    = [];
+let reviewWords     = [];
+let currentCardIndex = 0;
+let isFlipped       = false;
+let userProgress    = {};
+let audioBasePath   = '';
+
+// Languages with real audio files (not TTS)
+const FILE_AUDIO_LANGS = ['arabic', 'urdu', 'persian'];
+let AUDIO_EXT = { arabic: 'mp3', urdu: 'wav', persian: 'wav' }; // updated per book
+
+// Audio engine
+let isPlaying       = false;
+let audioQueue      = [];
+let currentAudio    = null;
+let stopRepeatFlag  = false;
+let repeatActive    = false;
+let rangeMode       = false;
+
+// Karaoke mode
+let karaokeMode     = false;
+let karaokeTimers   = [];
+
+// Player — single activeAudio drives both the queue and the manual player bar
+let activeAudio         = null;
+let playerSpeed         = 1;
+let playerVolume        = 1;
+let playerSeekDragging  = false;
+
+// TTS voice cache
+let ttsVoicesLoaded = false;
+const ttsVoiceMap   = {};
+
+// ================================================================
+// NAVIGATION
+// ================================================================
+function initNav() {
+    document.querySelectorAll('.nav-item[data-page]').forEach(item => {
+        if (item.style.cursor === 'default') return; // placeholder
+        item.addEventListener('click', () => {
+            const page = item.dataset.page;
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            item.classList.add('active');
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const pg = document.getElementById('page-' + page);
+            if (!pg) return;
+            pg.classList.add('active');
+            if (page === 'flashcards' && currentSurahId) updateBuckets();
+            if (page === 'leaderboard') updateLeaderboard();
+            if (page === 'home') { renderSurahProgressTable(); updateGlobalHero(); }
+        });
+    });
+}
+
+// ================================================================
+// TTS VOICE LOADING
+// ================================================================
+function loadTTSVoices() {
+    if (!window.speechSynthesis) return;
+    const populate = () => {
+        const voices = window.speechSynthesis.getVoices();
+        const targets = [
+            { lang: 'arabic',  codes: ['ar-SA','ar-EG','ar'] },
+            { lang: 'english', codes: ['en-US','en-GB','en'] },
+            { lang: 'urdu',    codes: ['ur-PK','ur'] },
+            { lang: 'persian', codes: ['fa-IR','fa'] }
+        ];
+        targets.forEach(({ lang, codes }) => {
+            for (const code of codes) {
+                const v = voices.find(v => v.lang.startsWith(code.split('-')[0]) && (!code.includes('-') || v.lang === code));
+                if (v) { ttsVoiceMap[lang] = v; break; }
+            }
+            // fallback: any matching prefix
+            if (!ttsVoiceMap[lang]) {
+                const prefix = codes[codes.length - 1];
+                const v = voices.find(v => v.lang.toLowerCase().startsWith(prefix.toLowerCase()));
+                if (v) ttsVoiceMap[lang] = v;
+            }
+        });
+        ttsVoicesLoaded = true;
+    };
+    populate();
+    window.speechSynthesis.onvoiceschanged = populate;
+}
+
+// ================================================================
+// AUDIO ENGINE
+// ================================================================
+async function processQueue() {
+    if (isPlaying || audioQueue.length === 0) return;
+    isPlaying = true;
+    const item = audioQueue.shift();
+    const { type, text, language, buttonElement, surahNum, verseNum } = item;
+    if (buttonElement) buttonElement.classList.add('playing');
+    const card = document.getElementById('flashcard');
+    if (card) card.classList.add('is-playing');
+    try {
+        if (type === 'quran_audio' && surahNum && verseNum) {
+            // playQuranAudioRaw calls attachToPlayerBar internally — fully wired
+            await playQuranAudioRaw(surahNum, verseNum, item.lang || 'arabic');
+            incrementHeardCount(surahNum, verseNum);
+        } else if (type === 'tts' && text) {
+            // Update player bar for TTS items too
+            const get = id => document.getElementById(id);
+            const langLabel = ({arabic:'Arabic',english:'English',urdu:'Urdu',persian:'Persian'})[language] || language || 'TTS';
+            if (get('playerTrackName')) get('playerTrackName').textContent = text.slice(0,40) + (text.length>40?'…':'');
+            if (get('playerTrackSub'))  get('playerTrackSub').textContent  = langLabel;
+            if (get('playerSeek'))      { get('playerSeek').value=0; get('playerSeek').max=100; }
+            if (get('playerCurrentTime')) get('playerCurrentTime').textContent = '—';
+            if (get('playerDuration'))    get('playerDuration').textContent    = '—';
+            updatePlayerUI(true);
+            await speakTTS(text, language);
+            updatePlayerUI(false);
+        }
+    } catch(e) { console.warn('Audio err:', e); }
+    if (buttonElement) buttonElement.classList.remove('playing');
+    if (card) card.classList.remove('is-playing');
+    isPlaying = false;
+    processQueue();
+}
+
+function buildAudioPath(surahNum, verseNum, lang = 'arabic') {
+    const s = String(surahNum).padStart(3, '0');
+    const v = String(verseNum).padStart(3, '0');
+    let base = audioBasePath || '../data/audio/al_quran_verse_by_verse';
+    if (base && !base.endsWith('/') && !base.endsWith('\\')) base += '/';
+    const ext = AUDIO_EXT[lang] || 'mp3';
+    return `${base}chapter_${s}/verse_${v}_${lang}.${ext}`;
+}
+
+// Attach an Audio element to the bar UI so seek/time/play state stay in sync.
+function attachToPlayerBar(audio, surahNum, verseNum, lang) {
+    activeAudio  = audio;
+    currentAudio = audio;
+    const get = id => document.getElementById(id);
+    const verse     = currentVerses.find(v => v.surahNum===surahNum && v.verseNum===verseNum);
+    const surahName = verse?.surahName || allSurahs[surahNum]?.name || `Surah ${surahNum}`;
+    const langLabel = lang.charAt(0).toUpperCase() + lang.slice(1);
+    if (get('playerTrackName')) get('playerTrackName').textContent = `${surahName}  ·  Verse ${verseNum}`;
+    if (get('playerTrackSub'))  get('playerTrackSub').textContent  = langLabel;
+    if (get('playerSeek'))      { get('playerSeek').value = 0; get('playerSeek').max = 100; }
+    if (get('playerCurrentTime')) get('playerCurrentTime').textContent = '0:00';
+    if (get('playerDuration'))    get('playerDuration').textContent    = '0:00';
+
+    audio.addEventListener('loadedmetadata', () => {
+        if (activeAudio !== audio) return;
+        if (get('playerDuration')) get('playerDuration').textContent = fmt(audio.duration);
+        if (get('playerSeek'))     get('playerSeek').max = audio.duration;
+    });
+    audio.addEventListener('timeupdate', () => {
+        if (activeAudio !== audio || playerSeekDragging) return;
+        if (get('playerSeek'))        get('playerSeek').value = audio.currentTime;
+        if (get('playerCurrentTime')) get('playerCurrentTime').textContent = fmt(audio.currentTime);
+    });
+    audio.addEventListener('play', () => {
+        if (activeAudio !== audio) return;
+        updatePlayerUI(true);
+        // Karaoke: highlight words in sync with audio
+        if (karaokeMode && !isFlipped && toLearnWords.length) {
+            const verse = toLearnWords[currentCardIndex];
+            const text  = verse ? (verse[targetLang] || verse.arabic) : '';
+            const dur   = audio.duration > 0 ? audio.duration : 5;
+            startKaraokeHighlight(text, dur);
+        }
+    });
+    audio.addEventListener('pause', () => { if (activeAudio === audio) { updatePlayerUI(false); clearKaraokeHighlights(); } });
+    audio.addEventListener('ended', () => { if (activeAudio === audio) updatePlayerUI(false); });
+}
+
+function playQuranAudioRaw(surahNum, verseNum, lang = 'arabic') {
+    return new Promise((resolve, reject) => {
+        if (activeAudio) { activeAudio.pause(); }
+        const audio = new Audio();
+        audio.src          = buildAudioPath(surahNum, verseNum, lang);
+        audio.playbackRate = playerSpeed;
+        audio.volume       = playerVolume;
+        audio.preload      = 'metadata';
+        attachToPlayerBar(audio, surahNum, verseNum, lang);
+        audio.oncanplaythrough = () => audio.play().catch(reject);
+        audio.onended = () => { if (activeAudio===audio) currentAudio=null; resolve(); };
+        audio.onerror = () => { if (activeAudio===audio) currentAudio=null; reject(new Error('Audio missing')); };
+        audio.load();
+    });
+}
+
+function speakTTS(text, language) {
+    return new Promise(resolve => {
+        if (!window.speechSynthesis) { resolve(); return; }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+
+        // Language-to-BCP47 map
+        const langMap = { arabic:'ar-SA', english:'en-US', urdu:'ur-PK', persian:'fa-IR', transliteration:'en-US' };
+        u.lang = langMap[language] || 'en-US';
+
+        // Assign best available voice
+        if (ttsVoicesLoaded && ttsVoiceMap[language]) {
+            u.voice = ttsVoiceMap[language];
+        }
+
+        // Adjust rate per language for natural delivery
+        const rateMap = { arabic: 0.82, english: 0.88, urdu: 0.85, persian: 0.85 };
+        u.rate = rateMap[language] || 0.85;
+
+        u.onend = () => resolve();
+        u.onerror = () => resolve();
+        window.speechSynthesis.speak(u);
+    });
+}
+
+function queueAudio(item) { audioQueue.push(item); processQueue(); }
+
+function stopAllAudio() {
+    stopRepeatFlag = true;
+    if (activeAudio) { activeAudio.pause(); }
+    currentAudio = null;
+    window.speechSynthesis.cancel();
+    audioQueue = [];
+    isPlaying = false;
+    updatePlayerUI(false);
+    setTimeout(() => { stopRepeatFlag = false; }, 300);
+}
+
+// ================================================================
+// MEDIA PLAYER
+// ================================================================
+function fmt(sec) {
+    if (isNaN(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+    return `${m}:${s.toString().padStart(2,'0')}`;
+}
+
+// Load a verse into the bar (manual navigation) without auto-playing.
+function playerSetTrack(surahNum, verseNum, surahName) {
+    if (activeAudio) { activeAudio.pause(); }
+    currentAudio = null; audioQueue = []; isPlaying = false;
+    updatePlayerUI(false);
+    const audio = new Audio();
+    audio.src          = buildAudioPath(surahNum, verseNum, 'arabic');
+    audio.playbackRate = playerSpeed;
+    audio.volume       = playerVolume;
+    audio.preload      = 'metadata';
+    attachToPlayerBar(audio, surahNum, verseNum, 'arabic');
+    // Override surahName if explicitly provided
+    if (surahName) {
+        const el = document.getElementById('playerTrackName');
+        if (el) el.textContent = `${surahName}  ·  Verse ${verseNum}`;
+    }
+}
+
+function playerPlay()   { if (!activeAudio) autoLoadPlayer(); if (activeAudio) activeAudio.play().catch(e => console.warn(e)); }
+function playerPause()  { if (activeAudio) activeAudio.pause(); updatePlayerUI(false); }
+function playerToggle() { if (!activeAudio || activeAudio.paused) playerPlay(); else playerPause(); }
+function playerSkip(d)  { if (activeAudio) activeAudio.currentTime = Math.max(0, Math.min(activeAudio.duration||0, activeAudio.currentTime+d)); }
+function updatePlayerUI(playing) { const b = document.getElementById('playerPlayBtn'); if (b) b.textContent = playing ? '⏸' : '▶'; }
+
+function playerGoPrev() { stopAllAudio(); goToVerseByIndex(currentCardIndex - 1); }
+function playerGoNext() { stopAllAudio(); goToVerseByIndex(currentCardIndex + 1); }
+
+function autoLoadPlayer() {
+    if (toLearnWords.length && currentCardIndex < toLearnWords.length) {
+        const v = toLearnWords[currentCardIndex];
+        playerSetTrack(v.surahNum, v.verseNum, v.surahName);
+    }
+}
+
+function initMediaPlayer() {
+    const $ = id => document.getElementById(id);
+    $('playerPlayBtn')?.addEventListener('click', playerToggle);
+    $('playerPrevBtn')?.addEventListener('click', playerGoPrev);
+    $('playerNextBtn')?.addEventListener('click', playerGoNext);
+    $('playerSkipBackBtn')?.addEventListener('click', () => playerSkip(-5));
+    $('playerSkipFwdBtn')?.addEventListener('click',  () => playerSkip(+5));
+
+    const seekEl = $('playerSeek');
+    if (seekEl) {
+        seekEl.addEventListener('mousedown',  () => playerSeekDragging = true);
+        seekEl.addEventListener('touchstart', () => playerSeekDragging = true);
+        seekEl.addEventListener('input', () => {
+            if ($('playerCurrentTime')) $('playerCurrentTime').textContent = fmt(parseFloat(seekEl.value));
+        });
+        seekEl.addEventListener('change', () => {
+            playerSeekDragging = false;
+            if (activeAudio) activeAudio.currentTime = parseFloat(seekEl.value);
+        });
+    }
+    $('playerVolume')?.addEventListener('input', e => {
+        playerVolume = parseFloat(e.target.value);
+        if (activeAudio) activeAudio.volume = playerVolume;
+    });
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            playerSpeed = parseFloat(btn.dataset.speed);
+            if (activeAudio) activeAudio.playbackRate = playerSpeed;
+            document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        });
+    });
+}
+
+// ================================================================
+// REPETITION ENGINE
+// ================================================================
+async function repeatSequence(phrases, times) {
+    if (repeatActive) return;
+    repeatActive    = true;
+    stopRepeatFlag  = false;
+    const unlimited = (times === 0);
+
+    ['repeatTargetBtn','repeatAllBtn'].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=true; });
+    const stopBtn  = document.getElementById('stopRepeatBtn');
+    const statusEl = document.getElementById('repeatStatus');
+    if (stopBtn) stopBtn.disabled = false;
+
+    let iter = 0;
+    while ((unlimited || iter < times) && !stopRepeatFlag) {
+        iter++;
+        if (statusEl) {
+            statusEl.style.display = '';
+            statusEl.textContent = unlimited
+                ? `🔁 Rep ${iter} — ∞ unlimited (press Stop to end)`
+                : `🔁 Repetition ${iter} of ${times}`;
+        }
+        for (const p of phrases) {
+            if (stopRepeatFlag) break;
+            await new Promise(resolve => {
+                audioQueue.push(p.type === 'quran_audio'
+                    ? { type:'quran_audio', surahNum: p.surahNum, verseNum: p.verseNum, lang: p.lang || 'arabic' }
+                    : { type:'tts', text: p.text, language: p.lang });
+                processQueue();
+                const chk = setInterval(() => {
+                    if ((!isPlaying && audioQueue.length===0) || stopRepeatFlag) { clearInterval(chk); resolve(); }
+                }, 100);
+            });
+            if (!stopRepeatFlag) await new Promise(r => setTimeout(r, 280));
+        }
+    }
+
+    repeatActive = false;
+    ['repeatTargetBtn','repeatAllBtn'].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=false; });
+    if (stopBtn) stopBtn.disabled = true;
+    if (statusEl) statusEl.style.display = 'none';
+}
+
+function getRepeatCount() { const v = parseInt(document.getElementById('repeatCount')?.value); return isNaN(v) ? 3 : v; }
+
+async function repeatTarget() {
+    if (!toLearnWords.length) return;
+    const verse = toLearnWords[currentCardIndex]; if (!verse) return;
+    playerPause();
+    const times = getRepeatCount();
+    if (FILE_AUDIO_LANGS.includes(targetLang)) {
+        await repeatSequence([{ type:'quran_audio', surahNum:verse.surahNum, verseNum:verse.verseNum, lang:targetLang }], times);
+    } else {
+        await repeatSequence([{ type:'tts', text: verse[targetLang]||verse.arabic, lang:targetLang }], times);
+    }
+}
+
+async function repeatAll() {
+    if (!toLearnWords.length) return;
+    const verse = toLearnWords[currentCardIndex]; if (!verse) return;
+    playerPause();
+    const times   = getRepeatCount();
+    const phrases = [];
+    if (FILE_AUDIO_LANGS.includes(targetLang)) {
+        phrases.push({ type:'quran_audio', surahNum:verse.surahNum, verseNum:verse.verseNum, lang:targetLang });
+    } else {
+        phrases.push({ type:'tts', text: verse[targetLang]||verse.arabic, lang:targetLang });
+    }
+    ['english','urdu','persian'].forEach(lang => {
+        if (lang !== targetLang && verse[lang]) {
+            if (FILE_AUDIO_LANGS.includes(lang)) {
+                phrases.push({ type:'quran_audio', surahNum:verse.surahNum, verseNum:verse.verseNum, lang });
+            } else {
+                phrases.push({ type:'tts', text:verse[lang], lang });
+            }
+        }
+    });
+    await repeatSequence(phrases, times);
+}
+
+function stopRepetition() {
+    stopRepeatFlag = true;
+    stopAllAudio();
+    repeatActive = false;
+    ['repeatTargetBtn','repeatAllBtn','repeatGroupBtn'].forEach(id => { const el=document.getElementById(id); if(el) el.disabled=false; });
+    const s = document.getElementById('stopRepeatBtn'); if(s) s.disabled=true;
+    const st = document.getElementById('repeatStatus'); if(st) { st.textContent=''; st.style.display='none'; }
+    document.querySelectorAll('.bp-dot').forEach(d => d.classList.remove('active','done'));
+}
+
+// ================================================================
+// KARAOKE MODE (Phase 4)
+// ================================================================
+function toggleKaraokeMode() {
+    karaokeMode = !karaokeMode;
+    const btn = document.getElementById('karaokeToggleBtn');
+    if (btn) {
+        btn.classList.toggle('active', karaokeMode);
+        const lbl = btn.querySelector('.k-label');
+        if (lbl) lbl.textContent = karaokeMode ? '🎤 Karaoke ON' : '🎤 Karaoke';
+    }
+    if (!karaokeMode) clearKaraokeHighlights();
+}
+
+function clearKaraokeHighlights() {
+    karaokeTimers.forEach(t => clearTimeout(t));
+    karaokeTimers = [];
+    // Restore plain text display
+    if (!isFlipped && toLearnWords.length) {
+        const verse = toLearnWords[currentCardIndex];
+        if (!verse) return;
+        const display = document.getElementById('targetWordDisplay');
+        if (display) {
+            display.textContent = verse[targetLang] || verse.arabic;
+            display.style.direction   = ['arabic','urdu','persian'].includes(targetLang) ? 'rtl' : 'ltr';
+            display.style.fontFamily  = ['arabic','urdu','persian'].includes(targetLang) ? "'Amiri', serif" : "'DM Sans', sans-serif";
+            display.style.fontSize    = ['arabic','urdu','persian'].includes(targetLang) ? '2rem' : '1.45rem';
+        }
+    }
+}
+
+function startKaraokeHighlight(text, audioDurationSec) {
+    clearKaraokeHighlights();
+    if (!karaokeMode || isFlipped || !text) return;
+    const display = document.getElementById('targetWordDisplay');
+    if (!display) return;
+
+    const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+    if (words.length === 0) return;
+
+    const isRTL = ['arabic','urdu','persian'].includes(targetLang);
+    const msPerWord = Math.max(300, (audioDurationSec * 1000) / words.length);
+
+    // Render words as individual spans
+    display.innerHTML = words
+        .map((w, i) => `<span class="karaoke-word" data-ki="${i}">${w}</span>`)
+        .join(isRTL ? '‌ ' : ' ');
+    display.style.direction  = isRTL ? 'rtl' : 'ltr';
+    display.style.fontFamily = isRTL ? "'Amiri', serif" : "'DM Sans', sans-serif";
+    // No font-size change — CSS handles it via .arabic-display fixed 1.65rem
+
+    // Schedule highlight for each word
+    words.forEach((_, i) => {
+        const t = setTimeout(() => {
+            display.querySelectorAll('.karaoke-word').forEach((el, j) => {
+                if      (j < i)  el.className = 'karaoke-word kw-done';
+                else if (j === i) el.className = 'karaoke-word kw-active';
+                else              el.className = 'karaoke-word';
+            });
+        }, i * msPerWord);
+        karaokeTimers.push(t);
+    });
+
+    // After audio ends: mark all done, then fade back to plain text
+    const endT = setTimeout(() => {
+        display.querySelectorAll('.karaoke-word').forEach(el => el.className = 'karaoke-word kw-done');
+        const clearT = setTimeout(() => clearKaraokeHighlights(), 600);
+        karaokeTimers.push(clearT);
+    }, audioDurationSec * 1000 + 100);
+    karaokeTimers.push(endT);
+}
+
+// ================================================================
+// PROGRESSIVE MASKING (Phase 4b)
+// ================================================================
+// Design:
+//   - maskedIndices = Set of word positions hidden for the current verse
+//   - When mask mode is toggled on → pick 1 random word to hide
+//   - After each repeat pass → pick 1 more random word to hide
+//   - When verse changes → regenerate maskedIndices randomly for new verse
+//   - Clicking a masked word → reveals it (user peek)
+//   - Clicking a visible word → hides it (user adds mask)
+// ================================================================
+let maskingMode    = false;
+let maskingLevel   = 0;          // how many words should be masked
+let maskedIndices  = new Set();  // which word indices are hidden for current verse
+
+function toggleMaskingMode() {
+    maskingMode = !maskingMode;
+    if (maskingMode) {
+        maskingLevel = 1;
+        regenerateMaskedWords();
+    } else {
+        maskingLevel  = 0;
+        maskedIndices = new Set();
+    }
+    const btn = document.getElementById('maskingToggleBtn');
+    if (btn) btn.classList.toggle('active', maskingMode);
+    updateMaskBadge();
+    if (!isFlipped) updateCardDisplay();
+}
+
+function regenerateMaskedWords() {
+    if (!maskingMode || maskingLevel === 0) { maskedIndices = new Set(); return; }
+    const verse = toLearnWords[currentCardIndex]; if (!verse) return;
+    const text  = verse[targetLang] || verse.arabic;
+    const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+    if (words.length <= 1) { maskedIndices = new Set(); return; }
+    // Pick maskingLevel random unique indices, always leave at least 1 visible
+    const maxMask  = Math.min(maskingLevel, words.length - 1);
+    const indices  = Array.from({length: words.length}, (_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {  // Fisher-Yates shuffle
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    maskedIndices = new Set(indices.slice(0, maxMask));
+}
+
+function updateMaskBadge() {
+    const btn = document.getElementById('maskingToggleBtn');
+    if (btn) {
+        const count = btn.querySelector('.k-count');
+        if (count) count.textContent = (maskingMode && maskedIndices.size > 0) ? ` (${maskedIndices.size})` : '';
+    }
+}
+
+function advanceMaskingLevel() {
+    if (!maskingMode) return;
+    const verse = toLearnWords[currentCardIndex]; if (!verse) return;
+    const text  = verse[targetLang] || verse.arabic;
+    const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+    if (maskedIndices.size >= words.length - 1) return; // all maskable words are masked
+    // Pick a random visible word and mask it
+    const visibleIndices = Array.from({length: words.length}, (_, i) => i)
+        .filter(i => !maskedIndices.has(i));
+    if (!visibleIndices.length) return;
+    const pick = visibleIndices[Math.floor(Math.random() * visibleIndices.length)];
+    maskedIndices.add(pick);
+    maskingLevel = maskedIndices.size;
+    updateMaskBadge();
+    if (!isFlipped) updateCardDisplay();
+}
+
+function resetMaskingLevel() {
+    // On manual verse navigation: regenerate masks for new verse (keep mode + level)
+    if (maskingMode && maskingLevel > 0) regenerateMaskedWords();
+    else maskedIndices = new Set();
+    updateMaskBadge();
+}
+
+// Returns HTML with masked/visible word spans, or null if masking is off
+function applyMasking(text) {
+    if (!maskingMode) return null;
+    const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+    if (words.length <= 1 || maskedIndices.size === 0) return null;
+    return words.map((w, i) =>
+        maskedIndices.has(i)
+            ? `<span class="masked-word" data-midx="${i}">${w}</span>`
+            : `<span class="visible-word" data-midx="${i}">${w}</span>`
+    ).join(' ');
+}
+
+function handleWordClick(e) {
+    if (!maskingMode) return;
+    const span = e.target.closest('.masked-word, .visible-word');
+    if (!span) return;
+    e.stopPropagation();
+    const idx = parseInt(span.dataset.midx);
+    if (isNaN(idx)) return;
+    if (maskedIndices.has(idx)) {
+        maskedIndices.delete(idx);  // reveal: click masked word to show
+    } else {
+        maskedIndices.add(idx);     // hide: click visible word to mask
+    }
+    maskingLevel = maskedIndices.size;
+    updateMaskBadge();
+    updateCardDisplay();
+}
+
+// ================================================================
+// HEARD COUNT (Phase 5)
+// ================================================================
+function incrementHeardCount(surahNum, verseNum) {
+    if (!currentSurahId) return;
+    const prog  = getCurrentProgress();
+    const verse = currentVerses.find(v => v.surahNum === surahNum && v.verseNum === verseNum);
+    if (!verse) return;
+    prog.heardCounts[verse.id] = (prog.heardCounts[verse.id] || 0) + 1;
+    saveProgress();
+    if (toLearnWords[currentCardIndex]?.id === verse.id) updateHeardBadge(verse.id);
+}
+
+function updateHeardBadge(verseId) {
+    const badge = document.getElementById('heardCountBadge'); if (!badge) return;
+    if (!currentSurahId) { badge.style.display = 'none'; return; }
+    const prog  = getCurrentProgress();
+    const count = (prog.heardCounts || {})[verseId] || 0;
+    if (count > 0) {
+        badge.textContent = `🔊 ${count}`;
+        badge.className = 'heard-badge has-count';
+    } else {
+        badge.className = 'heard-badge';
+    }
+}
+
+// ================================================================
+// RANGE MODE (Feature 2)
+// ================================================================
+function toggleRangeMode() {
+    rangeMode = !rangeMode;
+    document.getElementById('singleModeBtn')?.classList.toggle('active', !rangeMode);
+    document.getElementById('rangeModeBtn')?.classList.toggle('active',  rangeMode);
+    const rangeSelects  = document.getElementById('rangeSelectsBar');
+    const singleBtns    = document.getElementById('singleRepeatBtns');
+    const groupBtn      = document.getElementById('repeatGroupBtn');
+    const dotsEl        = document.getElementById('rangeDots');
+    if (rangeSelects) rangeSelects.classList.toggle('visible', rangeMode);
+    if (singleBtns)  singleBtns.style.display  = rangeMode ? 'none' : '';
+    if (groupBtn)    groupBtn.style.display     = rangeMode ? ''     : 'none';
+    if (dotsEl)      dotsEl.style.display       = rangeMode ? 'flex' : 'none';
+    rebuildRangeDots();
+}
+
+function rebuildRangeDots() {
+    const dotsEl  = document.getElementById('rangeDots'); if (!dotsEl || !rangeMode) return;
+    const fromSel = document.getElementById('groupRepeatFrom');
+    const toSel   = document.getElementById('groupRepeatTo');
+    if (!fromSel || !toSel) return;
+    const start  = Math.min(parseInt(fromSel.value)||0, parseInt(toSel.value)||0);
+    const end    = Math.max(parseInt(fromSel.value)||0, parseInt(toSel.value)||0);
+    const verses = currentVerses.filter(v => v.verseNum >= start && v.verseNum <= end);
+    const MAX    = 15;
+    dotsEl.innerHTML = verses.slice(0, MAX).map(v =>
+        `<div class="bp-dot" data-verse="${v.verseNum}" title="Verse ${v.verseNum}"></div>`
+    ).join('');
+    if (verses.length > MAX)
+        dotsEl.innerHTML += `<span style="font-size:0.58rem;color:rgba(255,255,255,0.3);margin-left:2px;">+${verses.length-MAX}</span>`;
+}
+
+function updateActiveDot(verseNum) {
+    let passedActive = false;
+    document.querySelectorAll('.bp-dot').forEach(d => {
+        const v = parseInt(d.dataset.verse);
+        if (v < verseNum)        { d.classList.add('done'); d.classList.remove('active'); }
+        else if (v === verseNum) { d.classList.add('active'); d.classList.remove('done'); passedActive = true; }
+        else                     { d.classList.remove('active','done'); }
+    });
+}
+
+// ================================================================
+// PROGRESS  (keyed by ilh user id — shared with portal)
+// ================================================================
+function saveToGlobalScores(game, player, score, extra) {
+    try {
+        const arr = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        arr.push({game, player, score: score||0, extra: extra||'', date: new Date().toLocaleDateString()});
+        arr.sort((a,b) => b.score - a.score);
+        localStorage.setItem('ilh_scores', JSON.stringify(arr.slice(0, 100)));
+    } catch(e) {}
+}
+function getIlhUserId() { return localStorage.getItem('ilh_active_user') || 'guest'; }
+function getProgressKey() { return targetLang; }  // user id is implicit via getIlhUserId()
+function ilhProgressStorageKey() { return `ilh_progress_quran_aya_${getIlhUserId()}`; }
+
+function loadUserProgress() {
+    try { userProgress = JSON.parse(localStorage.getItem(ilhProgressStorageKey())||'{}'); } catch { userProgress={}; }
+}
+function saveProgress() { localStorage.setItem(ilhProgressStorageKey(), JSON.stringify(userProgress)); }
+
+function getCurrentProgress() {
+    const k = getProgressKey();
+    if (!userProgress[k]) userProgress[k]={};
+    if (!userProgress[k][currentSurahId]) userProgress[k][currentSurahId]={ mastered:[], later:[], heardCounts:{} };
+    if (!userProgress[k][currentSurahId].heardCounts) userProgress[k][currentSurahId].heardCounts = {};
+    return userProgress[k][currentSurahId];
+}
+function getSurahProgress(sid) {
+    const k = getProgressKey();
+    return userProgress[k]?.[sid] || { mastered:[], later:[] };
+}
+
+function updateBuckets() {
+    if (!currentVerses || !currentVerses.length) return;
+    const prog = getCurrentProgress();
+    const mSet = new Set(prog.mastered);
+    reviewWords  = currentVerses.filter(v =>  mSet.has(v.id));
+    const remaining = currentVerses.filter(v => !mSet.has(v.id));
+    remaining.sort((a,b) => a.verseNum - b.verseNum);
+    reviewWords.sort((a,b) => a.verseNum - b.verseNum);
+
+    if (remaining.length === 0) {
+        // All mastered — switch to full review mode so nothing blocks
+        toLearnWords = [...currentVerses].sort((a,b) => a.verseNum - b.verseNum);
+        if (currentCardIndex >= toLearnWords.length) currentCardIndex = 0;
+        updateCounters();
+        rebuildVerseJumpSelect();
+        showStatus('surahCompleteMsg', 'ما شاء الله! All verses mastered — reviewing now.', false);
+        showToast('ما شاء الله! All verses mastered 🌟 Reviewing now', 'success');
+        updateCardDisplay();
+    } else {
+        toLearnWords = remaining;
+        if (currentCardIndex >= toLearnWords.length) currentCardIndex = 0;
+        updateCounters();
+        rebuildVerseJumpSelect();
+        updateCardDisplay();
+    }
+}
+
+function updateCounters() {
+    const total    = currentVerses.length;
+    const mastered = reviewWords.length;
+    const toLearn  = toLearnWords.length;
+    const pct      = total ? Math.round(mastered/total*100) : 0;
+    const set = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+    set('toLearnBucketFlash', toLearn);
+    set('reviewBucketFlash', mastered);
+    set('fcCompletionPct', pct);
+    const f = document.getElementById('fcProgressFill'); if(f) f.style.width=pct+'%';
+    renderSurahProgressTable();
+    updateGlobalHero();
+    updateLeaderboard();
+}
+
+function updateGlobalHero() {
+    const k = getProgressKey();
+    let totalV=0, totalM=0;
+    for (const sid in allSurahs) {
+        totalV += allSurahs[sid].verses.length;
+        const p = (userProgress[k]||{})[sid];
+        if(p) totalM += p.mastered.length;
+    }
+    const pct = totalV ? Math.round(totalM/totalV*100) : 0;
+    const set = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+    set('globalVerseCount',   totalV);
+    set('globalMasteredCount', totalM);
+    set('globalPct',           pct+'%');
+    const ul = document.getElementById('progressUserLabel'); if(ul) ul.textContent=currentUser;
+    const ll = document.getElementById('progressLangLabel');
+    if(ll) ll.textContent=({'arabic':'Arabic','english':'English','urdu':'Urdu','persian':'Persian'})[targetLang]||targetLang;
+
+    // App card for Quran Aya Flashcards
+    const fill  = document.getElementById('aqfCardFill');
+    const stats = document.getElementById('aqfCardStats');
+    if (fill)  fill.style.width = pct+'%';
+    if (stats) stats.textContent = totalV
+        ? `${totalM} of ${totalV} verses mastered (${pct}%) · ${Object.keys(allSurahs).length} surahs`
+        : 'Loading…';
+}
+
+function renderSurahProgressTable() {
+    const grid = document.getElementById('surahProgressGrid'); if(!grid) return;
+    const sids = Object.keys(allSurahs).sort((a,b)=>parseInt(a)-parseInt(b));
+    if (!sids.length) {
+        grid.innerHTML='<div style="padding:18px;text-align:center;color:var(--muted);font-style:italic;font-size:0.82rem;">Loading Quran data…</div>';
+        return;
+    }
+    grid.innerHTML='';
+    sids.forEach(sid => {
+        const surah   = allSurahs[sid];
+        const prog    = getSurahProgress(sid);
+        const total   = surah.verses.length;
+        const mastered= prog.mastered.length;
+        const pct     = total ? Math.round(mastered/total*100) : 0;
+        const hasProgress = mastered > 0 || (prog.later||[]).length > 0;
+        const isActive= String(currentSurahId)===String(sid);
+        const row = document.createElement('div');
+        row.className = 'surah-prog-row' + (isActive?' active-surah':'');
+        const isSurahMastered = mastered === total && total > 0;
+        row.innerHTML = `
+            <div class="s-num">${sid}</div>
+            <div class="s-name">${surah.name}${isSurahMastered ? ' <span style="color:#1e6840;font-size:0.72rem;background:#e8f5ee;border-radius:10px;padding:1px 7px;font-weight:700;">★ Mastered</span>' : ''}</div>
+            <div><div class="s-bar"><div class="s-fill" style="width:${pct}%"></div></div></div>
+            <div class="s-pct">${pct}%</div>
+            <div class="s-count">${mastered}/${total}</div>
+            <div style="display:flex;align-items:center;justify-content:center;">
+                ${hasProgress ? `<button class="s-reset-btn" title="Reset progress for ${surah.name}" data-sid="${sid}">↺</button>` : ''}
+            </div>`;
+        row.addEventListener('click', e => {
+            if (e.target.closest('.s-reset-btn')) return;
+            document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+            document.querySelector('[data-page="flashcards"]').classList.add('active');
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+            document.getElementById('page-flashcards').classList.add('active');
+            loadSurah(sid);
+            const sel=document.getElementById('surahSelector'); if(sel) sel.value=sid;
+        });
+        const resetBtn = row.querySelector('.s-reset-btn');
+        if (resetBtn) resetBtn.addEventListener('click', e => { e.stopPropagation(); resetSurahById(sid); });
+        grid.appendChild(row);
+    });
+}
+
+function resetSurahById(sid) {
+    const name = allSurahs[sid]?.name || `Surah ${sid}`;
+    if (!confirm(`Reset all progress for "${name}"?`)) return;
+    const k = getProgressKey();
+    if (userProgress[k]?.[sid]) { delete userProgress[k][sid]; saveProgress(); }
+    if (String(currentSurahId) === String(sid)) updateBuckets();
+    renderSurahProgressTable();
+    updateGlobalHero();
+}
+
+// ================================================================
+// CARD ACTIONS
+// ================================================================
+function markMastered() {
+    if (!toLearnWords.length) return;
+    const verse=toLearnWords[currentCardIndex]; if(!verse) return;
+    const prog=getCurrentProgress();
+    if(!prog.mastered.includes(verse.id)) {
+        prog.mastered.push(verse.id);
+        saveToGlobalScores('📖 Aya Flashcards', (()=>{try{const a=localStorage.getItem('ilh_active_user');const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);return u?(u.emoji||'')+' '+u.name:'Student';}catch(e){return 'Student';}})(), prog.mastered.length, `Surah ${currentSurahId}`);
+    }
+    prog.later=prog.later.filter(id=>id!==verse.id);
+    saveProgress(); isFlipped=false; stopAllAudio(); updateBuckets(); autoLoadPlayer();
+}
+
+function markLater() {
+    if (!toLearnWords.length) return;
+    const verse=toLearnWords[currentCardIndex]; if(!verse) return;
+    const prog=getCurrentProgress();
+    if(!prog.later.includes(verse.id)) prog.later.push(verse.id);
+    prog.mastered=prog.mastered.filter(id=>id!==verse.id);
+    saveProgress(); isFlipped=false; stopAllAudio(); updateBuckets();
+    if(toLearnWords.length) { if(currentCardIndex>=toLearnWords.length) currentCardIndex=0; updateCardDisplay(); autoLoadPlayer(); }
+}
+
+function nextRandom() {
+    if(!toLearnWords.length) return;
+    stopAllAudio();
+    currentCardIndex=Math.floor(Math.random()*toLearnWords.length);
+    isFlipped=false; updateCardDisplay(); autoLoadPlayer();
+}
+
+function goToVerseByIndex(idx) {
+    if(!toLearnWords.length) return;
+    stopAllAudio();
+    clearKaraokeHighlights();
+    resetMaskingLevel();
+    currentCardIndex=Math.max(0,Math.min(toLearnWords.length-1,idx));
+    isFlipped=false; updateCardDisplay(); autoLoadPlayer();
+}
+
+// ── Verse jump select — sorted by verseNum ──
+function rebuildVerseJumpSelect() {
+    const sel=document.getElementById('verseJumpSelect'); if(!sel) return;
+    sel.innerHTML='';
+    toLearnWords.forEach((v,i) => {
+        const opt=document.createElement('option');
+        opt.value=i;
+        opt.textContent=`${v.surahNum}:${v.verseNum}`;
+        if(i===currentCardIndex) opt.selected=true;
+        sel.appendChild(opt);
+    });
+    updateVerseNavLabel();
+    rebuildGroupRepeatSelects();
+}
+
+function rebuildGroupRepeatSelects() {
+    const fromSel=document.getElementById('groupRepeatFrom');
+    const toSel  =document.getElementById('groupRepeatTo');
+    if (!fromSel || !toSel) return;
+    const opts = currentVerses.map(v =>
+        `<option value="${v.verseNum}">${v.surahNum}:${v.verseNum}</option>`).join('');
+    fromSel.innerHTML = opts;
+    toSel.innerHTML   = opts;
+    if (toSel.options.length > 1)
+        toSel.selectedIndex = Math.min(4, toSel.options.length - 1);
+    rebuildRangeDots();
+}
+
+async function repeatGroup() {
+    if (!currentVerses.length || repeatActive) return;
+    const fromSel=document.getElementById('groupRepeatFrom');
+    const toSel  =document.getElementById('groupRepeatTo');
+    if (!fromSel || !toSel) return;
+    const start=Math.min(parseInt(fromSel.value), parseInt(toSel.value));
+    const end  =Math.max(parseInt(fromSel.value), parseInt(toSel.value));
+    const verses=currentVerses.filter(v => v.verseNum >= start && v.verseNum <= end);
+    if (!verses.length) return;
+
+    repeatActive   = true;
+    stopRepeatFlag = false;
+    playerPause();
+
+    const times     = getRepeatCount();
+    const unlimited = (times === 0);
+    const lang      = FILE_AUDIO_LANGS.includes(targetLang) ? targetLang : 'arabic';
+
+    ['repeatTargetBtn','repeatAllBtn','repeatGroupBtn'].forEach(id => {
+        const el=document.getElementById(id); if(el) el.disabled=true;
+    });
+    const stopBtn  = document.getElementById('stopRepeatBtn');
+    const statusEl = document.getElementById('repeatStatus');
+    if (stopBtn) stopBtn.disabled = false;
+
+    let iter = 0;
+    while ((unlimited || iter < times) && !stopRepeatFlag) {
+        iter++;
+        for (const verse of verses) {
+            if (stopRepeatFlag) break;
+
+            // Navigate the card to this verse
+            const idx = toLearnWords.findIndex(v =>
+                v.verseNum === verse.verseNum && v.surahNum === verse.surahNum);
+            if (idx >= 0) {
+                currentCardIndex = idx;
+                isFlipped = false;
+                updateCardDisplay();
+                updateVerseNavLabel();
+            }
+            updateActiveDot(verse.verseNum);
+
+            if (statusEl) {
+                statusEl.style.display = '';
+                statusEl.textContent = unlimited
+                    ? `🔁 Rep ${iter} — Verse ${verse.verseNum} (∞)`
+                    : `🔁 Rep ${iter}/${times} — Verse ${verse.verseNum}`;
+            }
+
+            await new Promise(resolve => {
+                audioQueue.push({ type:'quran_audio', surahNum:verse.surahNum, verseNum:verse.verseNum, lang });
+                processQueue();
+                const chk = setInterval(() => {
+                    if ((!isPlaying && audioQueue.length === 0) || stopRepeatFlag) {
+                        clearInterval(chk); resolve();
+                    }
+                }, 100);
+            });
+            if (!stopRepeatFlag) await new Promise(r => setTimeout(r, 320));
+        }
+        // After completing a full pass through the range, advance masking level
+        if (!stopRepeatFlag) advanceMaskingLevel();
+    }
+
+    repeatActive = false;
+    ['repeatTargetBtn','repeatAllBtn','repeatGroupBtn'].forEach(id => {
+        const el=document.getElementById(id); if(el) el.disabled=false;
+    });
+    if (stopBtn) stopBtn.disabled = true;
+    if (statusEl) statusEl.style.display = 'none';
+}
+
+function updateVerseNavLabel() {
+    const lbl=document.getElementById('verseNavLabel'); if(!lbl) return;
+    if(!toLearnWords.length) { lbl.textContent='No verses'; return; }
+    lbl.textContent=`${currentCardIndex+1} / ${toLearnWords.length}`;
+    const sel=document.getElementById('verseJumpSelect'); if(sel) sel.value=currentCardIndex;
+    const prev=document.getElementById('prevVerseBtn'); if(prev) prev.disabled=(currentCardIndex===0);
+    const next=document.getElementById('nextVerseBtn'); if(next) next.disabled=(currentCardIndex===toLearnWords.length-1);
+}
+
+// ================================================================
+// SEARCH
+// ================================================================
+function initSearch() {
+    const input   = document.getElementById('searchInput');
+    const results = document.getElementById('searchResults');
+    if (!input || !results) return;
+
+    let searchIdx = -1;
+
+    function closeSearch() {
+        results.classList.remove('open');
+        results.innerHTML='';
+        searchIdx=-1;
+    }
+
+    input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q || q.length < 1) { closeSearch(); return; }
+        const hits = [];
+
+        // Detect if query is purely numeric → match verse numbers
+        const isNum = /^\d+$/.test(q);
+        // Detect surah:verse format e.g. "2:5" or "2 5"
+        const cvMatch = q.match(/^(\d+)\s*[:\s]\s*(\d+)$/);
+
+        for (const sid in allSurahs) {
+            const surah = allSurahs[sid];
+            const nameMatch = surah.name.toLowerCase().includes(q) || String(sid) === q;
+
+            if (cvMatch) {
+                // e.g. user types "1:3"
+                if (String(surah.id) === cvMatch[1]) {
+                    const vNum = parseInt(cvMatch[2]);
+                    surah.verses.forEach(v => {
+                        if (v.verseNum === vNum) hits.push({ surah, verse: v, type:'exact' });
+                    });
+                }
+            } else if (nameMatch) {
+                // Return first verse of the surah as entry point
+                hits.push({ surah, verse: surah.verses[0], type:'surah' });
+            } else if (isNum) {
+                // Match surah number or verse number
+                if (String(surah.id) === q) {
+                    hits.push({ surah, verse: surah.verses[0], type:'surah' });
+                } else {
+                    surah.verses.forEach(v => {
+                        if (String(v.verseNum) === q) hits.push({ surah, verse: v, type:'verse' });
+                    });
+                }
+            } else {
+                // Text search in arabic/english
+                surah.verses.forEach(v => {
+                    if ((v.arabic||'').toLowerCase().includes(q) || (v.english||'').toLowerCase().includes(q) ||
+                        (v.transliteration||'').toLowerCase().includes(q)) {
+                        hits.push({ surah, verse: v, type:'text' });
+                    }
+                });
+            }
+            if (hits.length >= 30) break;
+        }
+
+        results.innerHTML='';
+        if (!hits.length) {
+            results.innerHTML='<div class="search-no-results">No results found</div>';
+            results.classList.add('open');
+            return;
+        }
+
+        hits.forEach((hit, i) => {
+            const el = document.createElement('div');
+            el.className = 'search-result-item';
+            el.innerHTML = `
+                <span class="sr-surah-num">${hit.surah.id}</span>
+                <span class="sr-surah-name">${hit.surah.name}</span>
+                <span class="sr-verse-text">${hit.verse.arabic}</span>
+                <span class="sr-verse-num">v.${hit.verse.verseNum}</span>`;
+            el.addEventListener('mousedown', e => {
+                e.preventDefault();
+                selectSearchResult(hit);
+                closeSearch();
+                input.value='';
+            });
+            results.appendChild(el);
+        });
+        results.classList.add('open');
+        searchIdx=-1;
+    });
+
+    // Keyboard navigation in results
+    input.addEventListener('keydown', e => {
+        const items = results.querySelectorAll('.search-result-item');
+        if (!items.length) return;
+        if (e.key==='ArrowDown') { e.preventDefault(); searchIdx=Math.min(searchIdx+1,items.length-1); highlightSearch(items,searchIdx); }
+        else if (e.key==='ArrowUp') { e.preventDefault(); searchIdx=Math.max(searchIdx-1,0); highlightSearch(items,searchIdx); }
+        else if (e.key==='Enter') {
+            e.preventDefault();
+            if (searchIdx>=0 && items[searchIdx]) items[searchIdx].dispatchEvent(new MouseEvent('mousedown'));
+            else if (items[0]) items[0].dispatchEvent(new MouseEvent('mousedown'));
+        }
+        else if (e.key==='Escape') { closeSearch(); input.value=''; }
+    });
+
+    document.addEventListener('click', e => {
+        if (!e.target.closest('.search-bar')) closeSearch();
+    });
+}
+
+function highlightSearch(items, idx) {
+    items.forEach((el,i) => el.classList.toggle('highlighted', i===idx));
+    if (items[idx]) items[idx].scrollIntoView({ block:'nearest' });
+}
+
+function selectSearchResult(hit) {
+    // Load surah if needed
+    if (String(hit.surah.id) !== String(currentSurahId)) {
+        loadSurah(String(hit.surah.id));
+        const sel=document.getElementById('surahSelector'); if(sel) sel.value=String(hit.surah.id);
+    }
+    // Jump to verse — find its index in toLearnWords after buckets are updated
+    // Use setTimeout to let updateBuckets settle
+    setTimeout(() => {
+        const idx = toLearnWords.findIndex(v => v.verseNum === hit.verse.verseNum && v.surahNum === hit.verse.surahNum);
+        if (idx >= 0) goToVerseByIndex(idx);
+    }, 100);
+}
+
+// ================================================================
+// CARD DISPLAY
+// ================================================================
+function updateCardDisplay() {
+    if (!toLearnWords.length) return;
+    const verse = toLearnWords[currentCardIndex]; if(!verse) return;
+    const front=document.getElementById('cardFront');
+    const back =document.getElementById('cardBack');
+    const audioBtn=document.getElementById('frontAudioBtn');
+    if(audioBtn) audioBtn.style.visibility='';
+    updateVerseNavLabel();
+
+    if (!isFlipped) {
+        if(front) front.style.display='flex';
+        if(back)  back.style.display='none';
+        const badge    =document.getElementById('verseInfo');
+        const display  =document.getElementById('targetWordDisplay');
+        const translit =document.getElementById('transliterationDisplay');
+        const prog = getCurrentProgress();
+        const isMastered = prog.mastered.includes(verse.id);
+        if(badge) {
+            badge.textContent = `${verse.surahNum}. ${verse.surahName||'Surah '+verse.surahNum}  ·  Verse ${verse.verseNum}`;
+            badge.style.background  = isMastered ? '#e8f5ee' : '';
+            badge.style.color       = isMastered ? '#1e6840' : '';
+            badge.style.borderColor = isMastered ? '#b8dfc8' : '';
+            if (isMastered && !badge.textContent.includes('✅')) badge.textContent += '  ✅';
+        }
+        updateHeardBadge(verse.id);
+        const text=verse[targetLang]||verse.arabic;
+        if(display) {
+            const isRTL=['arabic','urdu','persian'].includes(targetLang);
+            display.style.direction  = isRTL ? 'rtl' : 'ltr';
+            display.style.fontFamily = isRTL ? "'Amiri', serif" : "'DM Sans', sans-serif";
+            display.style.fontSize   = '';  // always use CSS default (1.65rem RTL / inherited LTR)
+            display.classList.remove('long-text');
+            const masked = applyMasking(text);
+            if (masked !== null) {
+                display.innerHTML = masked;
+            } else {
+                display.textContent = text;
+            }
+        }
+        if(translit) {
+            if(targetLang==='arabic'&&verse.transliteration) { translit.textContent=verse.transliteration; translit.style.display=''; }
+            else { translit.textContent=''; translit.style.display='none'; }
+        }
+    } else {
+        if(front) front.style.display='none';
+        if(back)  back.style.display='flex';
+        const langs=[
+            { key:'arabic',          label:'Arabic',          rtl:true,  hasAudio:true  },
+            { key:'english',         label:'English',         rtl:false, hasAudio:false },
+            { key:'urdu',            label:'Urdu',            rtl:true,  hasAudio:true  },
+            { key:'persian',         label:'Persian',         rtl:true,  hasAudio:true  },
+            { key:'transliteration', label:'Transliteration', rtl:false, hasAudio:false }
+        ].filter(l=>l.key!==targetLang&&verse[l.key]);
+
+        const container=document.getElementById('translationsList'); if(!container) return;
+        container.innerHTML='';
+        langs.forEach(l=>{
+            const row=document.createElement('div');
+            row.className='translation-row';
+            row.innerHTML=`
+                <div class="trans-lang">${l.label}</div>
+                <div class="trans-text${l.rtl?' rtl':''}">${verse[l.key]}</div>
+                <button class="trans-audio-btn"
+                    data-type="${l.hasAudio?'quran':'tts'}"
+                    data-lang="${l.key}"
+                    data-surah="${verse.surahNum}"
+                    data-verse="${verse.verseNum}">🔊</button>`;
+            row.querySelector('.trans-audio-btn').dataset.text=verse[l.key];
+            container.appendChild(row);
+        });
+        container.querySelectorAll('.trans-audio-btn').forEach(btn=>{
+            btn.addEventListener('click', e=>{
+                e.stopPropagation();
+                const type=btn.dataset.type, lang=btn.dataset.lang;
+                if(type==='quran') {
+                    const s=parseInt(btn.dataset.surah),v=parseInt(btn.dataset.verse),lg=btn.dataset.lang;
+                    if(s&&v) queueAudio({ type:'quran_audio', surahNum:s, verseNum:v, lang:lg||'arabic', buttonElement:btn });
+                } else {
+                    // For urdu, persian, english: use TTS
+                    const text=btn.dataset.text;
+                    if(text) queueAudio({ type:'tts', text, language:lang, buttonElement:btn });
+                }
+            });
+        });
+    }
+}
+
+function showCompletion() { /* retired — updateBuckets now switches to review mode */ }
+
+function playFlipSound() {
+    try {
+        const ctx  = new (window.AudioContext||window.webkitAudioContext)();
+        const osc  = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isFlipped ? 520 : 380, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(isFlipped ? 280 : 600, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.start(); osc.stop(ctx.currentTime + 0.15);
+    } catch(e) {}
+}
+
+function flipCard() {
+    if(!toLearnWords.length) return;
+    isFlipped=!isFlipped;
+    clearKaraokeHighlights();
+    playFlipSound();
+    const card=document.getElementById('flashcard');
+    if(card){card.classList.add('flip-anim');setTimeout(()=>card.classList.remove('flip-anim'),320);}
+    updateCardDisplay();
+}
+
+// ================================================================
+// BUCKET MODAL
+// ================================================================
+function showBucketModal(bucketType) {
+    if(!currentSurahId) return;
+    const prog=getCurrentProgress(), mSet=new Set(prog.mastered);
+    const list=bucketType==='toLearn'?currentVerses.filter(v=>!mSet.has(v.id)):currentVerses.filter(v=>mSet.has(v.id));
+    const modal=document.createElement('div');
+    modal.className='modal-backdrop';
+    modal.innerHTML=`<div class="modal-box">
+        <h3>${bucketType==='toLearn'?'📘 To Learn':'✅ Mastered'} — ${list.length} verses</h3>
+        <div id="modalVerseList"></div>
+        <button class="btn btn-ghost" id="closeModal" style="margin-top:16px;width:100%;justify-content:center;">Close</button>
+    </div>`;
+    document.body.appendChild(modal);
+    const listDiv=modal.querySelector('#modalVerseList');
+    list.forEach(v=>{
+        const snippet=(v[targetLang]||v.arabic||'').substring(0,55);
+        const row=document.createElement('div');
+        row.className='word-row';
+        row.innerHTML=`<span style="flex:1;font-size:0.82rem;color:var(--ink-mid);"><strong>${v.verseNum}.</strong> ${snippet}…</span>
+            <button class="btn btn-sm ${bucketType==='toLearn'?'btn-primary':'btn-ghost'}" data-id="${v.id}" data-bucket="${bucketType}">
+                ${bucketType==='toLearn'?'→ Master':'← Unmaster'}</button>`;
+        listDiv.appendChild(row);
+    });
+    listDiv.querySelectorAll('button[data-id]').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+            const id=parseInt(btn.dataset.id), from=btn.dataset.bucket, p=getCurrentProgress();
+            if(from==='toLearn'){if(!p.mastered.includes(id)) p.mastered.push(id); p.later=p.later.filter(i=>i!==id);}
+            else{p.mastered=p.mastered.filter(i=>i!==id);}
+            saveProgress(); updateBuckets(); modal.remove(); showBucketModal(bucketType);
+        });
+    });
+    modal.querySelector('#closeModal').addEventListener('click',()=>modal.remove());
+    modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+}
+
+// ================================================================
+// LEADERBOARD
+// ================================================================
+function updateLeaderboard() {
+    const board = [];
+    const myId  = getIlhUserId();
+    try {
+        const users = JSON.parse(localStorage.getItem('ilh_users') || '[]');
+        users.forEach(u => {
+            const prog = JSON.parse(localStorage.getItem(`ilh_progress_quran_aya_${u.id}`) || '{}');
+            for (const lang in prog) {
+                let total = 0;
+                for (const sid in prog[lang]) total += (prog[lang][sid].mastered||[]).length;
+                if (total > 0) board.push({ name:`${u.emoji} ${u.name}`, lang, count:total, isMe: u.id===myId });
+            }
+        });
+    } catch {}
+    board.sort((a,b)=>b.count-a.count);
+    const container=document.getElementById('leaderboardList'); if(!container) return;
+    if(!board.length){container.innerHTML='<div class="lb-empty">Start learning to appear here!</div>';return;}
+    container.innerHTML=board.slice(0,20).map((e,i)=>`
+        <div class="lb-row"${e.isMe?' style="background:rgba(184,151,59,0.06);"':''}>
+            <span class="lb-rank">#${i+1}</span>
+            <span style="font-weight:500;">${e.name}${e.isMe?' <span style="font-size:0.65rem;color:var(--gold);">YOU</span>':''}</span>
+            <span style="color:var(--muted);font-size:0.78rem;">${e.lang}</span>
+            <span style="color:var(--muted);font-size:0.78rem;">All surahs</span>
+            <span style="font-weight:700;color:var(--forest);text-align:right;">${e.count}</span>
+        </div>`).join('');
+}
+
+// ================================================================
+// DATA LOADING
+// ================================================================
+function parseQuranJSON(data) {
+    try {
+        const parsed=typeof data==='string'?JSON.parse(data):data;
+        allSurahs={}; let globalId=1, surahCount=0;
+        for(const key in parsed){
+            const match=key.match(/سورة (\d+)/);
+            const surahNum=match?parseInt(match[1]):++surahCount;
+            const surahName=key.split(' - ')[0]||key;
+            const verses=parsed[key]; if(!Array.isArray(verses)) continue;
+            const arr=verses.map(v=>({
+                id:globalId++, surahNum, verseNum:v.verse_number, surahName,
+                arabic:v.arabic_text||'', english:v.english_text||'',
+                urdu:v.urdu_text||'', persian:v.persian_text||'', transliteration:v.transliteration||''
+            }));
+            if(arr.length) allSurahs[surahNum]={ id:surahNum, name:surahName, verses:arr };
+        }
+        // Populate surah selector — sorted by number, with number prefix
+        const sel=document.getElementById('surahSelector');
+        if(sel){
+            sel.innerHTML='<option value="">— Select a Surah —</option>';
+            Object.keys(allSurahs).sort((a,b)=>a-b).forEach(sid=>{
+                const s=allSurahs[sid];
+                const opt=document.createElement('option');
+                opt.value=sid;
+                opt.textContent=`${sid}. ${s.name}  (${s.verses.length} verses)`;
+                sel.appendChild(opt);
+            });
+            const first=Object.keys(allSurahs).sort((a,b)=>a-b)[0];
+            if(first){sel.value=first; loadSurah(first);}
+        }
+        showStatus('loadStatus',`✅ Loaded ${Object.keys(allSurahs).length} surahs — ${globalId-1} total verses`);
+        updateGlobalHero(); renderSurahProgressTable();
+        return true;
+    } catch(err){ console.error(err); alert('Invalid JSON: '+err.message); return false; }
+}
+
+function loadSurah(surahId) {
+    if(!allSurahs[surahId]) return;
+    currentSurahId=surahId; currentVerses=allSurahs[surahId].verses;
+    currentCardIndex=0; isFlipped=false;
+    stopAllAudio();
+    const ab=document.getElementById('frontAudioBtn'); if(ab) ab.style.visibility='';
+    updateBuckets(); updateCardDisplay(); autoLoadPlayer();
+}
+
+function loadSampleData() {
+    const sample={
+        "سورة الفاتحة - سورة 1 - عدد آياتها 7":[
+            {verse_number:1,arabic_text:"بِسْمِ اللّٰهِ الرَّحْمـٰنِ الرَّحِيْمِ",english_text:"In the Name of Allah, most Beneficent, most Merciful.",urdu_text:"اللہ کے نام سے جو بڑا مہربان نہایت رحم والا ہے",persian_text:"به نام خداوند بخشنده مهربان",transliteration:"Bismillahir Rahmanir Raheem"},
+            {verse_number:2,arabic_text:"الْحَمْدُ لِلّٰهِ رَبِّ الْعٰلَمِيْنَ",english_text:"Praise belongs to Allah, Who is sustainer of the worlds.",urdu_text:"تمام تعریفیں اللہ کے لیے ہیں جو تمام جہانوں کا پروردگار ہے",persian_text:"ستایش مخصوص خداوندی است که پروردگار جهانیان است",transliteration:"Alhamdu lillahi Rabbil 'aalameen"},
+            {verse_number:3,arabic_text:"الرَّحْمـٰنِ الرَّحِيْمِ",english_text:"Most compassionate, Most Merciful.",urdu_text:"بڑا مہربان نہایت رحم والا",persian_text:"بخشنده مهربان",transliteration:"Ar-Rahmanir Raheem"},
+            {verse_number:4,arabic_text:"مٰلِكِ يَوْمِ الدِّيْنِ",english_text:"Owner of the Day of Judgement.",urdu_text:"روزِ جزا کا مالک",persian_text:"مالک روز جزا",transliteration:"Maliki Yawmid Deen"},
+            {verse_number:5,arabic_text:"اِيَّاكَ نَعْبُدُ وَ اِيَّاكَ نَسْتَعِيْنُ",english_text:"You alone we worship and from You alone we seek help.",urdu_text:"ہم تیری عبادت کرتے ہیں اور تجھ سے مدد مانگتے ہیں",persian_text:"تنها تو را می‌پرستیم و تنها از تو یاری می‌جوییم",transliteration:"Iyyaka na'budu wa iyyaka nasta'een"},
+            {verse_number:6,arabic_text:"اِهْدِنَا الصِّرَاطَ الْمُسْتَقِيْمَ",english_text:"Guide us on the straight path.",urdu_text:"ہمیں سیدھے راستے پر چلا",persian_text:"ما را به راه راست هدایت فرما",transliteration:"Ihdinaṣ ṣiraṭal mustaqeem"},
+            {verse_number:7,arabic_text:"صِرَاطَ الَّذِيْنَ اَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوْبِ عَلَيْهِمْ وَ لَا الضَّآلِّيْنَ",english_text:"The path of those You blessed, not those who earned anger, nor those who went astray.",urdu_text:"ان لوگوں کے راستے پر جن پر تو نے انعام فرمایا، نہ کہ ان پر جن پر غضب ہوا",persian_text:"راه کسانی که بر آنان نعمت دادی، نه راه خشم‌گرفتگان و نه گمراهان",transliteration:"Ṣiraṭal ladhīna an'amta 'alayhim ghayril maghdubi 'alayhim wa laḍ ḍaaleen"}
+        ]
+    };
+    parseQuranJSON(sample);
+}
+
+// ================================================================
+// SETTINGS
+// ================================================================
+function saveSettings() {
+    // User name comes from portal — only save language preference
+    targetLang = document.getElementById('targetLanguage')?.value||'arabic';
+    localStorage.setItem('quranLang', targetLang);
+    updateLanguageLabels();
+    if(currentSurahId){isFlipped=false;updateBuckets();}
+    showStatus('settingsSavedMsg','✅ Settings saved!');
+    const langNames = {arabic:'Arabic',english:'English',urdu:'Urdu',persian:'Persian'};
+    showToast(`Study language → ${langNames[targetLang]||targetLang}`, 'success');
+}
+// ================================================================
+// BOOK LOADING
+// ================================================================
+let bookIndex = [];
+
+async function loadBookIndex() {
+    try {
+        bookIndex = await fetch('../data/books/index.json').then(r => r.json());
+    } catch { bookIndex = []; }
+    populateBookSelector();
+}
+
+function populateBookSelector() {
+    const sel = document.getElementById('bookSelector'); if (!sel) return;
+    const chapterBooks = bookIndex.filter(b => b.type === 'chapters');
+    if (!chapterBooks.length) { sel.innerHTML = '<option>No books found in data/books/</option>'; return; }
+    const savedId = localStorage.getItem('selectedBookId') || chapterBooks[0].id;
+    sel.innerHTML = chapterBooks.map(b =>
+        `<option value="${b.id}" ${b.id === savedId ? 'selected' : ''}>${b.icon} ${b.name}</option>`
+    ).join('');
+    updateBookDescription();
+}
+
+function updateBookDescription() {
+    const sel  = document.getElementById('bookSelector');
+    const desc = document.getElementById('bookDescription');
+    if (!sel || !desc) return;
+    const book = bookIndex.find(b => b.id === sel.value);
+    desc.textContent = book ? book.description : '';
+}
+
+async function loadSelectedBook(autoLoad = false) {
+    const sel  = document.getElementById('bookSelector');
+    const book = bookIndex.find(b => b.id === (sel?.value || localStorage.getItem('selectedBookId')));
+    if (!book) return;
+    localStorage.setItem('selectedBookId', book.id);
+    audioBasePath = book.audio ? `../data/audio/${book.audio}` : '';
+    if (book.audioExt) AUDIO_EXT = { ...AUDIO_EXT, ...book.audioExt };
+    if (!autoLoad) showStatus('bookLoadStatus', '⏳ Loading…', false);
+    const paths = [
+        `../data/books/${book.file}`,
+        `../data/multi_lingual_data/quran_pages/${book.file}`,
+        `../data/multi_lingual_data/${book.file}`
+    ];
+    let data = null;
+    for (const path of paths) {
+        try { const r = await fetch(path); if (r.ok) { data = await r.json(); break; } } catch {}
+    }
+    if (!data) {
+        showStatus('bookLoadStatus', `❌ Could not load ${book.file}`, true);
+        showToast(`Could not load ${book.name}`, 'error');
+        loadSampleData();
+        return;
+    }
+    try {
+        parseQuranJSON(data);
+        const surahCount = Object.keys(allSurahs).length;
+        showStatus('bookLoadStatus', `✅ Loaded: ${book.icon} ${book.name}`, false);
+        showToast(`${book.icon} ${book.name} loaded — ${surahCount} chapters`, 'success');
+        const badge = document.getElementById('currentBookBadge');
+        if (badge) { badge.textContent = `${book.icon} ${book.name}`; badge.style.display = ''; }
+        const title = document.getElementById('flashcardsPageTitle');
+        if (title) title.textContent = `Flashcards — ${book.name}`;
+    } catch {
+        showStatus('bookLoadStatus', `❌ Parse error in ${book.file}`, true);
+        showToast(`Parse error in ${book.name}`, 'error');
+    }
+}
+function loadSettings() {
+    // Read identity from portal registration
+    try {
+        const uid   = getIlhUserId();
+        const users = JSON.parse(localStorage.getItem('ilh_users')||'[]');
+        const u     = users.find(u => u.id === uid);
+        if (u) {
+            currentUser = u.name;
+            const emojiEl = document.getElementById('settingsUserEmoji');
+            const nameEl  = document.getElementById('settingsUserName');
+            if (emojiEl) emojiEl.textContent = u.emoji;
+            if (nameEl)  nameEl.textContent  = u.name;
+        }
+    } catch {}
+    targetLang    = localStorage.getItem('quranLang') || 'arabic';
+    audioBasePath = '';  // set dynamically from book selection
+    const set=(id,v)=>{const el=document.getElementById(id);if(el) el.value=v;};
+    set('targetLanguage', targetLang);
+    updateLanguageLabels();
+}
+function updateLanguageLabels() {
+    const names={arabic:'Arabic',english:'English',urdu:'Urdu',persian:'Persian'};
+    const label=names[targetLang]||targetLang;
+    ['studyLangLabel','progressLangLabel'].forEach(id=>{const el=document.getElementById(id);if(el) el.textContent=label;});
+    document.querySelectorAll('#progressUserLabel').forEach(el=>el.textContent=currentUser);
+}
+function resetSurahProgress() {
+    if(!currentSurahId){alert('No surah selected. Go to Flashcards first.');return;}
+    const name=allSurahs[currentSurahId]?.name||currentSurahId;
+    if(!confirm(`Reset all progress for "${name}"?`)) return;
+    const k=getProgressKey();
+    if(userProgress[k]?.[currentSurahId]){delete userProgress[k][currentSurahId];saveProgress();updateBuckets();renderSurahProgressTable();}
+    else alert('No progress found for this surah.');
+}
+function resetAllProgress() {
+    if(!confirm('⚠️ Delete ALL progress for ALL surahs, users, and languages?')) return;
+    userProgress={};saveProgress();
+    if(currentSurahId) updateBuckets();
+    renderSurahProgressTable(); updateGlobalHero();
+    showStatus('resetAllStatus','✅ All progress has been reset.', true);
+}
+
+// ================================================================
+// HELPERS
+// ================================================================
+function showStatus(id, msg, warn=false) {
+    const el=document.getElementById(id); if(!el) return;
+    el.className='status-msg '+(warn?'warning':'success');
+    el.textContent=msg; el.style.display='';
+    setTimeout(()=>{el.style.display='none';},3500);
+}
+
+let _toastTimer = null;
+function showToast(msg, type='success') {
+    // Remove existing toast
+    document.querySelector('.g-toast')?.remove();
+    if (_toastTimer) clearTimeout(_toastTimer);
+    const icons = { success:'✅', error:'❌', warning:'⚠️', info:'ℹ️' };
+    const t = document.createElement('div');
+    t.className = `g-toast${type==='error'?' error':type==='warning'?' warning':''}`;
+    t.innerHTML = `<span>${icons[type]||'✅'}</span><span>${msg}</span>`;
+    document.body.appendChild(t);
+    _toastTimer = setTimeout(() => {
+        t.classList.add('fade-out');
+        setTimeout(() => t.remove(), 320);
+    }, 3000);
+}
+
+// ================================================================
+// INIT
+// ================================================================
+document.addEventListener('DOMContentLoaded', () => {
+    loadUserProgress();
+    loadSettings();
+    loadTTSVoices();
+    initNav();
+    initMediaPlayer();
+    initSearch();
+
+    // Load book index then auto-load the last selected (or first) book
+    loadBookIndex().then(() => loadSelectedBook(true).catch(() => loadSampleData()));
+
+    document.getElementById('saveSettingsBtn')?.addEventListener('click', saveSettings);
+    document.getElementById('loadBookBtn')?.addEventListener('click', () => loadSelectedBook(false));
+    document.getElementById('bookSelector')?.addEventListener('change', updateBookDescription);
+    document.getElementById('resetAllProgressBtn')?.addEventListener('click', resetAllProgress);
+
+    document.getElementById('surahSelector')?.addEventListener('change', e=>{
+        if(e.target.value) loadSurah(e.target.value);
+    });
+
+    document.getElementById('prevVerseBtn')?.addEventListener('click', ()=>{ stopAllAudio(); goToVerseByIndex(currentCardIndex-1); });
+    document.getElementById('nextVerseBtn')?.addEventListener('click', ()=>{ stopAllAudio(); goToVerseByIndex(currentCardIndex+1); });
+    document.getElementById('randomVerseBtn')?.addEventListener('click', ()=>nextRandom());
+    document.getElementById('karaokeToggleBtn')?.addEventListener('click', toggleKaraokeMode);
+    document.getElementById('maskingToggleBtn')?.addEventListener('click', toggleMaskingMode);
+    document.getElementById('verseJumpSelect')?.addEventListener('change', e=>{ stopAllAudio(); goToVerseByIndex(parseInt(e.target.value)); });
+
+    document.getElementById('flashcard')?.addEventListener('click', e=>{
+        if(e.target.closest('.audio-play-btn')||e.target.closest('.trans-audio-btn')) return;
+        // Let word-click handler deal with masked/visible word spans
+        if(e.target.closest('.masked-word')||e.target.closest('.visible-word')) {
+            handleWordClick(e); return;
+        }
+        flipCard();
+    });
+
+    document.getElementById('frontAudioBtn')?.addEventListener('click', e=>{
+        e.stopPropagation();
+        if(!toLearnWords.length) return;
+        const verse=toLearnWords[currentCardIndex]; if(!verse) return;
+        if(FILE_AUDIO_LANGS.includes(targetLang)){
+            queueAudio({type:'quran_audio',surahNum:verse.surahNum,verseNum:verse.verseNum,lang:targetLang,buttonElement:e.currentTarget});
+        } else {
+            queueAudio({type:'tts',text:verse[targetLang]||verse.arabic,language:targetLang,buttonElement:e.currentTarget});
+        }
+    });
+
+    document.getElementById('aqfCard')?.addEventListener('click', () => {
+        document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+        document.querySelector('[data-page="flashcards"]').classList.add('active');
+        document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+        document.getElementById('page-flashcards').classList.add('active');
+        if (currentSurahId) updateBuckets();
+    });
+
+    document.getElementById('singleModeBtn')?.addEventListener('click', () => { if (rangeMode)  toggleRangeMode(); });
+    document.getElementById('rangeModeBtn')?.addEventListener('click',  () => { if (!rangeMode) toggleRangeMode(); });
+    document.getElementById('groupRepeatFrom')?.addEventListener('change', rebuildRangeDots);
+    document.getElementById('groupRepeatTo')?.addEventListener('change', rebuildRangeDots);
+    document.getElementById('repeatTargetBtn')?.addEventListener('click', repeatTarget);
+    document.getElementById('repeatAllBtn')?.addEventListener('click', repeatAll);
+    document.getElementById('repeatGroupBtn')?.addEventListener('click', repeatGroup);
+    document.getElementById('stopRepeatBtn')?.addEventListener('click', stopRepetition);
+    document.getElementById('masteredBtn')?.addEventListener('click', markMastered);
+    document.getElementById('laterBtn')?.addEventListener('click', markLater);
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', e=>{
+        // Don't intercept when typing in inputs/search
+        if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA') return;
+        const fc=document.getElementById('page-flashcards');
+        if(!fc?.classList.contains('active')) return;
+        if(e.code==='Space')      { e.preventDefault(); flipCard(); }
+        if(e.code==='ArrowRight') { e.preventDefault(); stopAllAudio(); goToVerseByIndex(currentCardIndex+1); }
+        if(e.code==='ArrowLeft')  { e.preventDefault(); stopAllAudio(); goToVerseByIndex(currentCardIndex-1); }
+        if(e.code==='KeyK')       { e.preventDefault(); markMastered(); }
+        if(e.code==='KeyR')       { e.preventDefault(); markLater(); }
+        if(e.code==='KeyS')       { e.preventDefault(); stopRepetition(); }
+        if(e.code==='KeyP')       { e.preventDefault(); playerToggle(); }
+    });
+});
+</script>
+</body>
+</html>

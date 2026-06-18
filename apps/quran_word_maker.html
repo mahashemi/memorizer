@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>📝 Quran Word Maker | Islamic Learning Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;user-select:none;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{background:linear-gradient(160deg,#fff9c4 0%,#e8f5e9 50%,#fce4ec 100%) fixed;font-family:'Baloo 2',sans-serif;display:flex;flex-direction:column;color:#3a2a00;}
+
+/* ── Header ── */
+.game-header{height:56px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 14px;background:white;border-bottom:3px solid #f9c940;box-shadow:0 2px 12px rgba(249,201,64,0.18);}
+.gh-back{color:#2e7d32;font-size:0.82rem;font-weight:700;text-decoration:none;padding:6px 16px;border-radius:999px;border:2px solid #2e7d32;background:#e8f5e9;transition:all 0.2s;}
+.gh-back:hover{background:#2e7d32;color:white;}
+.gh-title{font-family:'Baloo 2',sans-serif;font-size:1rem;font-weight:800;color:#3a2a00;flex:1;}
+.gh-title em{color:#e65c00;font-style:normal;}
+.gh-badge{background:linear-gradient(135deg,#f9c940,#f39c12);border-radius:999px;padding:5px 14px;color:#3a2a00;font-size:0.85rem;font-weight:800;box-shadow:0 2px 8px rgba(249,201,64,0.35);border:none;}
+
+/* ── Top info bar ── */
+.top-info{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:7px 14px;border-bottom:2px solid rgba(249,201,64,0.25);background:rgba(255,255,255,0.7);}
+.level-chip{background:linear-gradient(135deg,#f9c940,#f39c12);border-radius:999px;padding:4px 14px;color:#3a2a00;font-size:0.8rem;font-weight:800;box-shadow:0 2px 6px rgba(249,201,64,0.3);}
+.progress-wrap{flex:1;height:8px;background:rgba(0,0,0,0.08);border-radius:999px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#f9c940,#43a047);border-radius:999px;transition:width 0.4s;}
+.found-count{font-size:0.76rem;color:#5a4000;font-weight:700;}
+
+/* ── Main area ── */
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── Found zone ── */
+.found-zone{padding:8px 12px;border-bottom:2px solid rgba(249,201,64,0.2);overflow-x:auto;display:flex;gap:6px;align-items:center;min-height:48px;flex-shrink:0;background:rgba(255,255,255,0.55);}
+.found-word{background:linear-gradient(135deg,#e8f5e9,#a5d6a7);border:2px solid #43a047;border-radius:12px;padding:4px 12px;font-family:'Amiri',serif;font-size:1.2rem;color:#1b5e20;font-weight:700;white-space:nowrap;animation:pop 0.3s ease;box-shadow:0 2px 6px rgba(67,160,71,0.2);}
+@keyframes pop{0%{transform:scale(0.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.found-zone-label{font-size:0.68rem;color:#9a8000;font-weight:600;white-space:nowrap;}
+
+/* ── Input zone (word display card) ── */
+.input-zone{padding:14px 14px 8px;text-align:center;flex-shrink:0;}
+.input-zone-card{background:white;border:3px solid #f9c940;border-radius:18px;padding:10px 20px;display:inline-block;min-width:180px;box-shadow:0 4px 16px rgba(249,201,64,0.2);}
+.built-word{font-family:'Amiri',serif;font-size:2.6rem;color:#e65c00;min-height:52px;letter-spacing:0.04em;line-height:1.2;font-weight:700;}
+.built-hint{font-size:0.72rem;color:#9a8000;margin-top:2px;font-weight:600;}
+
+/* ── Letter tiles ── */
+.letter-zone{padding:8px 14px 12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;flex-shrink:0;}
+.letter-tile{border-radius:16px;width:62px;height:62px;min-width:56px;min-height:56px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:'Amiri',serif;font-size:1.5rem;font-weight:700;transition:all 0.15s;box-shadow:0 4px 12px rgba(0,0,0,0.12);border:3px solid rgba(255,255,255,0.7);}
+.letter-tile:nth-child(6n+1){background:linear-gradient(135deg,#fff9c4,#ffeb3b);color:#6d4c00;}
+.letter-tile:nth-child(6n+2){background:linear-gradient(135deg,#e8f5e9,#66bb6a);color:#1b5e20;}
+.letter-tile:nth-child(6n+3){background:linear-gradient(135deg,#e3f2fd,#64b5f6);color:#0d47a1;}
+.letter-tile:nth-child(6n+4){background:linear-gradient(135deg,#fce4ec,#f48fb1);color:#880e4f;}
+.letter-tile:nth-child(6n+5){background:linear-gradient(135deg,#f3e5f5,#ce93d8);color:#4a148c;}
+.letter-tile:nth-child(6n+6){background:linear-gradient(135deg,#fff3e0,#ffb74d);color:#bf360c;}
+.letter-tile:hover{transform:translateY(-4px) scale(1.08);box-shadow:0 8px 22px rgba(0,0,0,0.18);}
+.letter-tile:active{transform:scale(0.93);}
+
+/* ── Action buttons ── */
+.actions-row{padding:8px 14px 14px;display:flex;gap:8px;justify-content:center;flex-shrink:0;}
+.act-btn{padding:10px 20px;border-radius:999px;border:2px solid #ccc;background:white;color:#555;cursor:pointer;font-size:0.85rem;font-weight:700;transition:all 0.2s;font-family:'Baloo 2',sans-serif;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.act-btn:hover{border-color:#f9c940;color:#7a5000;background:#fffde7;box-shadow:0 4px 14px rgba(249,201,64,0.3);}
+.act-btn.primary{background:linear-gradient(135deg,#43a047,#2e7d32);color:white;border-color:transparent;box-shadow:0 4px 14px rgba(67,160,71,0.35);}
+.act-btn.primary:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(67,160,71,0.45);}
+
+/* ── Level grid panel ── */
+.level-grid-panel{position:fixed;inset:0;background:rgba(255,249,196,0.95);backdrop-filter:blur(14px);z-index:200;display:none;flex-direction:column;align-items:center;padding:20px 14px;overflow-y:auto;}
+.level-grid-panel.open{display:flex;}
+.lg-title{font-family:'Baloo 2',sans-serif;font-size:1.3rem;font-weight:800;color:#3a2a00;margin-bottom:14px;}
+.level-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:480px;}
+.level-cell{background:white;border:2px solid #f9c940;border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;transition:all 0.2s;box-shadow:0 2px 6px rgba(249,201,64,0.15);}
+.level-cell:hover{border-color:#43a047;background:#e8f5e9;transform:translateY(-2px);}
+.level-cell.completed{border-color:#43a047;background:linear-gradient(135deg,#e8f5e9,#c8e6c9);}
+.level-cell.current{border-color:#f9c940;background:linear-gradient(135deg,#fff9c4,#fff176);box-shadow:0 4px 12px rgba(249,201,64,0.35);}
+.lc-num{font-size:0.88rem;color:#3a2a00;font-weight:800;font-family:'Baloo 2',sans-serif;}
+.lc-check{font-size:0.78rem;color:#2e7d32;font-weight:700;}
+
+/* ── Overlays ── */
+.overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,249,196,0.7);backdrop-filter:blur(12px);z-index:300;}
+.overlay.active{display:flex;}
+@keyframes overlayIn{from{opacity:0;transform:scale(0.94) translateY(12px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.overlay.active .ov-card{animation:overlayIn 0.3s cubic-bezier(0.34,1.56,0.64,1);}
+.ov-card{background:white;border:3px solid #f9c940;border-radius:26px;padding:32px 36px;text-align:center;max-width:420px;width:92%;box-shadow:0 8px 32px rgba(249,201,64,0.25);}
+.ov-emoji{font-size:3.5rem;display:block;margin-bottom:12px;}
+.ov-title{font-family:'Baloo 2',sans-serif;font-size:1.5rem;font-weight:800;color:#2e7d32;margin-bottom:8px;}
+.ov-msg{color:#5a4000;font-size:0.9rem;margin-bottom:22px;line-height:1.7;font-family:'Baloo 2',sans-serif;}
+.ov-btn{padding:12px 28px;background:linear-gradient(135deg,#f9c940,#f39c12);color:#3a2a00;border:none;border-radius:999px;font-size:0.98rem;font-weight:800;cursor:pointer;font-family:'Baloo 2',sans-serif;transition:all 0.2s;margin:4px;box-shadow:0 4px 14px rgba(249,201,64,0.35);}
+.ov-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(249,201,64,0.5);}
+.ov-btn.sec{background:white;color:#555;border:2px solid #ccc;box-shadow:0 2px 8px rgba(0,0,0,0.08);}
+.ov-btn.sec:hover{border-color:#43a047;color:#2e7d32;background:#e8f5e9;box-shadow:0 4px 12px rgba(67,160,71,0.2);}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);font-weight:700;padding:10px 24px;border-radius:999px;font-size:0.92rem;opacity:0;transition:all 0.3s;pointer-events:none;z-index:500;background:linear-gradient(135deg,#43a047,#2e7d32);color:white;box-shadow:0 4px 16px rgba(67,160,71,0.35);font-family:'Baloo 2',sans-serif;}
+.toast.err{background:linear-gradient(135deg,#e53935,#c62828);box-shadow:0 4px 16px rgba(229,57,53,0.35);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── Confetti ── */
+.confetti{position:fixed;top:-10px;pointer-events:none;z-index:400;font-size:1.2rem;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0;}}
+</style>
+</head>
+<body>
+
+<div class="game-header">
+  <a href="../index.html" class="gh-back">← Back</a>
+  <div class="gh-title">📝 Quran Word Maker | <em>100 Levels</em></div>
+  <div class="gh-badge" id="scoreDisplay">⭐ 0</div>
+  <div class="gh-badge" id="gh-player" style="display:none;font-size:0.75rem;max-width:110px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;"></div>
+</div>
+<div class="top-info">
+  <div class="level-chip" id="levelChip">Level 1</div>
+  <div class="progress-wrap"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="found-count" id="foundCount">0 / 0 words</div>
+  <button class="act-btn" onclick="toggleLevelGrid()" style="padding:4px 12px;font-size:0.75rem;">📋 Levels</button>
+</div>
+<div class="main-area">
+  <div class="found-zone" id="foundZone"><span class="found-zone-label">Found words appear here →</span></div>
+  <div class="input-zone">
+    <div class="input-zone-card">
+      <div class="built-word" id="builtWord">&#8203;</div>
+      <div class="built-hint">Tap letters below to form Quranic words</div>
+    </div>
+  </div>
+  <div class="letter-zone" id="letterZone"></div>
+  <div class="actions-row">
+    <button class="act-btn" onclick="clearBuilt()">🔄 Clear</button>
+    <button class="act-btn" onclick="showHint()">💡 Hint</button>
+    <button class="act-btn primary" onclick="submitWord()">✓ Submit</button>
+  </div>
+</div>
+
+<div class="level-grid-panel" id="levelGridPanel">
+  <div class="lg-title">📋 Choose a Level</div>
+  <div class="level-grid" id="levelGrid"></div>
+  <button class="ov-btn sec" onclick="toggleLevelGrid()" style="margin-top:16px;">✕ Close</button>
+</div>
+
+<div class="overlay active" id="startOverlay">
+  <div class="ov-card">
+    <span class="ov-emoji">📝</span>
+    <div class="ov-title">Quran Word Maker</div>
+    <div class="ov-msg">Combine the Arabic letter tiles to form valid Quranic words!<br>100 levels · find all words to advance 🎯<br>Words come from the Holy Quran and Islamic vocabulary.</div>
+    <button class="ov-btn" onclick="startGame()">▶ Start!</button>
+  </div>
+</div>
+
+<div class="overlay" id="levelDoneOverlay">
+  <div class="ov-card">
+    <span class="ov-emoji">🎉</span>
+    <div class="ov-title" id="ldTitle">Level Complete!</div>
+    <div class="ov-msg" id="ldMsg">You found all the words!</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:4px;">
+      <button class="ov-btn" id="ldNextBtn" onclick="nextLevel()">▶ Next Level</button>
+      <button class="ov-btn sec" onclick="toggleLevelGrid();document.getElementById('levelDoneOverlay').classList.remove('active');">📋 Levels</button>
+      <button class="ov-btn sec" onclick="window.location.href='../index.html'">🏠 Hub</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const LEVELS=[
+  {letters:['ح','م','د'],words:[{w:'حد',m:'boundary'},{w:'حم',m:'hot'},{w:'مد',m:'extend'},{w:'دم',m:'blood'},{w:'حمد',m:'praise'}],title:'Praise (حمد)'},
+  {letters:['ن','و','ر'],words:[{w:'نر',m:'male'},{w:'ور',m:'coming'},{w:'نور',m:'light'}],title:'Light (نور)'},
+  {letters:['ك','ت','ب'],words:[{w:'كت',m:'wrote'},{w:'كتب',m:'wrote/books'}],title:'Write (كتب)'},
+  {letters:['ع','ل','م'],words:[{w:'عم',m:'uncle'},{w:'علم',m:'knowledge'}],title:'Knowledge (علم)'},
+  {letters:['ص','ب','ر'],words:[{w:'صب',m:'pour'},{w:'صبر',m:'patience'}],title:'Patience (صبر)'},
+  {letters:['ر','ح','م','ة'],words:[{w:'رح',m:'gone'},{w:'حم',m:'hot'},{w:'رحم',m:'womb'},{w:'رحمة',m:'mercy'}],title:'Mercy (رحمة)'},
+  {letters:['ق','ل','م'],words:[{w:'قل',m:'say'},{w:'قلم',m:'pen'}],title:'Pen (قلم)'},
+  {letters:['ب','ي','ت'],words:[{w:'بت',m:'cut'},{w:'بيت',m:'house'}],title:'House (بيت)'},
+  {letters:['س','م','ا','ء'],words:[{w:'سما',m:'sky'},{w:'ماء',m:'water'},{w:'سماء',m:'heaven'}],title:'Sky (سماء)'},
+  {letters:['ص','ل','ا','ة'],words:[{w:'صلا',m:'pray'},{w:'صلاة',m:'prayer'}],title:'Prayer (صلاة)'},
+  {letters:['إ','ي','م','ا','ن'],words:[{w:'أيم',m:'unmarried'},{w:'إيمان',m:'faith'}],title:'Faith (إيمان)'},
+  {letters:['ن','ع','م','ة'],words:[{w:'نعم',m:'yes/blessing'},{w:'نعمة',m:'blessing'}],title:'Blessing (نعمة)'},
+  {letters:['ش','ك','ر'],words:[{w:'شك',m:'doubt'},{w:'كر',m:'repeat'},{w:'شكر',m:'gratitude'}],title:'Gratitude (شكر)'},
+  {letters:['ج','ن','ة'],words:[{w:'جن',m:'jinn'},{w:'جنة',m:'paradise'}],title:'Paradise (جنة)'},
+  {letters:['ت','و','ح','ي','د'],words:[{w:'وحد',m:'alone'},{w:'توحيد',m:'monotheism'}],title:'Monotheism (توحيد)'},
+  {letters:['ق','ر','آ','ن'],words:[{w:'قر',m:'cold'},{w:'آن',m:'now'},{w:'قرآن',m:'quran'}],title:'Quran (قرآن)'},
+  {letters:['ت','ق','و','ى'],words:[{w:'وقت',m:'time'},{w:'تقوى',m:'piety'}],title:'Piety (تقوى)'},
+  {letters:['ر','س','و','ل'],words:[{w:'رسل',m:'messengers'},{w:'رسول',m:'messenger'}],title:'Messenger (رسول)'},
+  {letters:['س','ل','ا','م'],words:[{w:'سل',m:'ask'},{w:'سلام',m:'peace'}],title:'Peace (سلام)'},
+  {letters:['د','ع','ا','ء'],words:[{w:'دعا',m:'called'},{w:'دعاء',m:'supplication'}],title:'Supplication (دعاء)'},
+  {letters:['ه','د','ا','ي','ة'],words:[{w:'هدى',m:'guided'},{w:'هداية',m:'guidance'}],title:'Guidance (هداية)'},
+  {letters:['ع','د','ل'],words:[{w:'عد',m:'count'},{w:'عدل',m:'justice'}],title:'Justice (عدل)'},
+  {letters:['ح','ق'],words:[{w:'حق',m:'truth/right'}],title:'Truth (حق)'},
+  {letters:['خ','ي','ر'],words:[{w:'خير',m:'good'}],title:'Good (خير)'},
+  {letters:['ت','و','ب','ة'],words:[{w:'توب',m:'repent'},{w:'توبة',m:'repentance'}],title:'Repentance (توبة)'},
+  {letters:['ذ','ك','ر'],words:[{w:'ذكر',m:'remembrance'}],title:'Remembrance (ذكر)'},
+  {letters:['ع','ب','ا','د','ة'],words:[{w:'عبد',m:'servant'},{w:'عبادة',m:'worship'}],title:'Worship (عبادة)'},
+  {letters:['أ','م','ل'],words:[{w:'أمل',m:'hope'}],title:'Hope (أمل)'},
+  {letters:['ح','ب'],words:[{w:'حب',m:'love'}],title:'Love (حب)'},
+  {letters:['ك','ر','م'],words:[{w:'كرم',m:'generosity'}],title:'Generosity (كرم)'},
+  {letters:['ن','ج','م'],words:[{w:'نجم',m:'star'}],title:'Star (نجم)'},
+  {letters:['ش','م','س'],words:[{w:'شمس',m:'sun'}],title:'Sun (شمس)'},
+  {letters:['ق','م','ر'],words:[{w:'قمر',m:'moon'}],title:'Moon (قمر)'},
+  {letters:['م','ا','ء'],words:[{w:'ماء',m:'water'}],title:'Water (ماء)'},
+  {letters:['ن','ا','ر'],words:[{w:'نار',m:'fire'}],title:'Fire (نار)'},
+  {letters:['ج','ب','ل'],words:[{w:'جبل',m:'mountain'}],title:'Mountain (جبل)'},
+  {letters:['ش','ج','ر'],words:[{w:'شجر',m:'tree'}],title:'Tree (شجر)'},
+  {letters:['ب','ح','ر'],words:[{w:'بحر',m:'sea'}],title:'Sea (بحر)'},
+  {letters:['ر','ي','ح'],words:[{w:'ريح',m:'wind'}],title:'Wind (ريح)'},
+  {letters:['م','ط','ر'],words:[{w:'مطر',m:'rain'}],title:'Rain (مطر)'},
+  {letters:['ق','ل','ب'],words:[{w:'قلب',m:'heart'}],title:'Heart (قلب)'},
+  {letters:['ع','ي','ن'],words:[{w:'عين',m:'eye'}],title:'Eye (عين)'},
+  {letters:['ي','د'],words:[{w:'يد',m:'hand'}],title:'Hand (يد)'},
+  {letters:['ح','ي','ا','ة'],words:[{w:'حيا',m:'life/modesty'},{w:'حياة',m:'life'}],title:'Life (حياة)'},
+  {letters:['م','و','ت'],words:[{w:'موت',m:'death'}],title:'Death (موت)'},
+  {letters:['ي','و','م'],words:[{w:'يوم',m:'day'}],title:'Day (يوم)'},
+  {letters:['ل','ي','ل'],words:[{w:'ليل',m:'night'}],title:'Night (ليل)'},
+  {letters:['ف','ج','ر'],words:[{w:'فجر',m:'dawn'}],title:'Dawn (فجر)'},
+  {letters:['أ','ب'],words:[{w:'أب',m:'father'}],title:'Father (أب)'},
+  {letters:['أ','م'],words:[{w:'أم',m:'mother'}],title:'Mother (أم)'},
+  {letters:['و','ل','د'],words:[{w:'ولد',m:'child'}],title:'Child (ولد)'},
+  {letters:['ق','و','م'],words:[{w:'قوم',m:'nation/people'}],title:'Nation (قوم)'},
+  {letters:['آ','ي','ة'],words:[{w:'آية',m:'verse/sign'}],title:'Verse (آية)'},
+  {letters:['س','و','ر','ة'],words:[{w:'سورة',m:'chapter'}],title:'Chapter (سورة)'},
+  {letters:['ر','ج','ل'],words:[{w:'رجل',m:'man/foot'}],title:'Man (رجل)'},
+  {letters:['م','ر','أ','ة'],words:[{w:'مرأة',m:'woman'}],title:'Woman (مرأة)'},
+  {letters:['م','س','ج','د'],words:[{w:'سجد',m:'prostrated'},{w:'مسجد',m:'mosque'}],title:'Mosque (مسجد)'},
+  {letters:['ع','ر','ش'],words:[{w:'عرش',m:'throne'}],title:'Throne (عرش)'},
+  {letters:['م','ل','ك'],words:[{w:'ملك',m:'angel/king'}],title:'Angel (ملك)'},
+  {letters:['ن','ب','ي'],words:[{w:'نبي',m:'prophet'}],title:'Prophet (نبي)'},
+  {letters:['ذ','ه','ب'],words:[{w:'ذهب',m:'gold/went'}],title:'Gold (ذهب)'},
+  {letters:['أ','م','ة'],words:[{w:'أمة',m:'community'}],title:'Community (أمة)'},
+  {letters:['د','ن','ي','ا'],words:[{w:'دنيا',m:'world'}],title:'World (دنيا)'},
+  {letters:['آ','خ','ر','ة'],words:[{w:'آخرة',m:'hereafter'}],title:'Hereafter (آخرة)'},
+  {letters:['ق','ي','ا','م','ة'],words:[{w:'قيامة',m:'resurrection'}],title:'Resurrection (قيامة)'},
+  {letters:['م','ي','ز','ا','ن'],words:[{w:'ميزان',m:'scale/balance'}],title:'Scale (ميزان)'},
+  {letters:['ص','ر','ا','ط'],words:[{w:'صراط',m:'path'}],title:'Path (صراط)'},
+  {letters:['ح','س','ا','ب'],words:[{w:'حساب',m:'reckoning'}],title:'Reckoning (حساب)'},
+  {letters:['ف','ت','ح'],words:[{w:'فتح',m:'victory/opening'}],title:'Victory (فتح)'},
+  {letters:['ن','ص','ر'],words:[{w:'نصر',m:'victory/help'}],title:'Help (نصر)'},
+  {letters:['أ','م','ن'],words:[{w:'أمن',m:'safety/amen'}],title:'Safety (أمن)'},
+  {letters:['ر','ز','ق'],words:[{w:'رزق',m:'provision'}],title:'Provision (رزق)'},
+  {letters:['ف','ض','ل'],words:[{w:'فضل',m:'grace/favour'}],title:'Grace (فضل)'},
+  {letters:['م','غ','ف','ر','ة'],words:[{w:'غفر',m:'forgive'},{w:'مغفرة',m:'forgiveness'}],title:'Forgiveness (مغفرة)'},
+  {letters:['ج','ه','ا','د'],words:[{w:'جهد',m:'effort'},{w:'جهاد',m:'struggle'}],title:'Struggle (جهاد)'},
+  {letters:['ص','د','ق'],words:[{w:'صدق',m:'truth/sincerity'}],title:'Sincerity (صدق)'},
+  {letters:['و','ف','ا','ء'],words:[{w:'وفا',m:'loyalty'},{w:'وفاء',m:'faithfulness'}],title:'Faithfulness (وفاء)'},
+  {letters:['ح','ك','م','ة'],words:[{w:'حكم',m:'judge'},{w:'حكمة',m:'wisdom'}],title:'Wisdom (حكمة)'},
+  {letters:['خ','ش','و','ع'],words:[{w:'خشوع',m:'humility'}],title:'Humility (خشوع)'},
+  {letters:['ت','و','ا','ض','ع'],words:[{w:'توضع',m:'humble'},{w:'تواضع',m:'humility'}],title:'Modesty (تواضع)'},
+  {letters:['إ','خ','ل','ا','ص'],words:[{w:'خلص',m:'sincere'},{w:'إخلاص',m:'sincerity'}],title:'Sincerity (إخلاص)'},
+  {letters:['ش','ف','ا','ع','ة'],words:[{w:'شفع',m:'intercede'},{w:'شفاعة',m:'intercession'}],title:'Intercession (شفاعة)'},
+  {letters:['ب','ر','ك','ة'],words:[{w:'برك',m:'bless'},{w:'بركة',m:'blessing'}],title:'Blessing (بركة)'},
+  {letters:['م','ح','ب','ة'],words:[{w:'حب',m:'love'},{w:'محبة',m:'love'}],title:'Love (محبة)'},
+  {letters:['ص','د','ق','ة'],words:[{w:'صدق',m:'truth'},{w:'صدقة',m:'charity'}],title:'Charity (صدقة)'},
+  {letters:['ز','ك','ا','ة'],words:[{w:'زكا',m:'pure'},{w:'زكاة',m:'alms-giving'}],title:'Alms (زكاة)'},
+  {letters:['ح','ج'],words:[{w:'حج',m:'pilgrimage'}],title:'Pilgrimage (حج)'},
+  {letters:['ص','و','م'],words:[{w:'صوم',m:'fasting'}],title:'Fasting (صوم)'},
+  {letters:['و','ض','و','ء'],words:[{w:'وضوء',m:'ablution'}],title:'Ablution (وضوء)'},
+  {letters:['ت','س','ب','ي','ح'],words:[{w:'سبح',m:'glorify'},{w:'تسبيح',m:'glorification'}],title:'Glorification (تسبيح)'},
+  {letters:['ت','ك','ب','ي','ر'],words:[{w:'كبر',m:'big'},{w:'تكبير',m:'magnification'}],title:'Magnification (تكبير)'},
+  {letters:['ت','ح','م','ي','د'],words:[{w:'حمد',m:'praise'},{w:'تحميد',m:'praising'}],title:'Praising (تحميد)'},
+  {letters:['ت','ه','ل','ي','ل'],words:[{w:'هلل',m:'praise'},{w:'تهليل',m:'chanting'}],title:'Chanting (تهليل)'},
+  {letters:['أ','ذ','ا','ن'],words:[{w:'أذن',m:'ear'},{w:'أذان',m:'call to prayer'}],title:'Call to Prayer (أذان)'},
+  {letters:['إ','ق','ا','م','ة'],words:[{w:'قام',m:'stood'},{w:'إقامة',m:'second call'}],title:'Second Call (إقامة)'},
+  {letters:['ر','ك','و','ع'],words:[{w:'ركوع',m:'bowing'}],title:'Bowing (ركوع)'},
+  {letters:['س','ج','و','د'],words:[{w:'سجد',m:'prostrate'},{w:'سجود',m:'prostration'}],title:'Prostration (سجود)'},
+  {letters:['ق','ي','ا','م'],words:[{w:'قيام',m:'standing'}],title:'Standing (قيام)'},
+  {letters:['ج','ل','س','ة'],words:[{w:'جلس',m:'sit'},{w:'جلسة',m:'sitting'}],title:'Sitting (جلسة)'},
+  {letters:['ت','ش','ه','د'],words:[{w:'شهد',m:'witness'},{w:'تشهد',m:'testimony'}],title:'Testimony (تشهد)'},
+];
+
+let currentLevel=0,builtLetters=[],foundWords=new Set(),totalScore=0;
+const savedProgress=JSON.parse(localStorage.getItem('wm_progress')||'{}');
+
+function startGame(){
+  document.getElementById('startOverlay').classList.remove('active');
+  loadLevel(currentLevel);buildLevelGrid();
+}
+
+function loadLevel(idx){
+  currentLevel=idx;builtLetters=[];foundWords=new Set();
+  const L=LEVELS[idx];
+  document.getElementById('levelChip').textContent=`Level ${idx+1}: ${L.title}`;
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('foundCount').textContent=`0 / ${L.words.length} words`;
+  document.getElementById('builtWord').innerHTML='&#8203;';
+  renderLetters();
+  const fz=document.getElementById('foundZone');fz.innerHTML='<span class="found-zone-label">Found words appear here →</span>';
+  updateScore();
+}
+
+function renderLetters(){
+  const zone=document.getElementById('letterZone');zone.innerHTML='';
+  LEVELS[currentLevel].letters.forEach(l=>{
+    const t=document.createElement('div');t.className='letter-tile';t.textContent=l;
+    t.addEventListener('click',()=>addLetter(l));zone.appendChild(t);
+  });
+}
+
+function addLetter(l){builtLetters.push(l);updateBuilt();}
+function clearBuilt(){builtLetters=[];updateBuilt();}
+function updateBuilt(){
+  const bw=document.getElementById('builtWord');
+  bw.textContent=builtLetters.length?builtLetters.join(''):'';
+  if(!builtLetters.length)bw.innerHTML='&#8203;';
+}
+
+function submitWord(){
+  if(!builtLetters.length){showToast('Build a word first! 👆',true);return;}
+  const w=builtLetters.join('');
+  if(foundWords.has(w)){showToast('Already found! ✅',true);clearBuilt();return;}
+  const L=LEVELS[currentLevel];
+  const match=L.words.find(x=>x.w===w);
+  if(match){
+    foundWords.add(w);totalScore+=w.length*3;updateScore();
+    const fz=document.getElementById('foundZone');
+    if(fz.querySelector('.found-zone-label'))fz.innerHTML='';
+    const tag=document.createElement('div');tag.className='found-word';tag.title=match.m;tag.textContent=w;fz.appendChild(tag);
+    const pct=(foundWords.size/L.words.length)*100;document.getElementById('progressFill').style.width=pct+'%';
+    document.getElementById('foundCount').textContent=`${foundWords.size} / ${L.words.length} words`;
+    showToast(`"${w}" = ${match.m} ✨`,false);launchConfetti(3);
+    if(foundWords.size===L.words.length){
+      savedProgress[currentLevel]=true;localStorage.setItem('wm_progress',JSON.stringify(savedProgress));
+      buildLevelGrid();setTimeout(()=>showLevelDone(),700);
+    }
+  } else {
+    showToast('Not a valid Quranic word! ❌',true);
+    document.getElementById('builtWord').style.color='#e53935';setTimeout(()=>{document.getElementById('builtWord').style.color='#e65c00';},400);
+  }
+  clearBuilt();
+}
+
+function showLevelDone(){
+  const isComplete=currentLevel>=99;
+  document.getElementById('ldTitle').textContent=isComplete?'🏆 All 100 Levels Done!':'Level Complete! 🎉';
+  document.getElementById('ldMsg').textContent=isComplete
+    ?`Amazing! You completed all 100 levels with a total score of ${totalScore.toLocaleString()} points. Masha'Allah!`
+    :`Level ${currentLevel+1} complete! Score so far: ${totalScore.toLocaleString()} pts`;
+  document.getElementById('ldNextBtn').style.display=isComplete?'none':'';
+  document.getElementById('levelDoneOverlay').classList.add('active');
+  launchConfetti(isComplete?22:10);
+  saveToGlobalScores('📝 Word Maker',(()=>{try{const a=localStorage.getItem('ilh_active_user');const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);return u?(u.emoji||'')+' '+u.name:'Player';}catch(e){return 'Player';}})(),totalScore,`Level ${currentLevel+1}`);
+}
+
+function nextLevel(){
+  document.getElementById('levelDoneOverlay').classList.remove('active');
+  if(currentLevel<LEVELS.length-1){currentLevel++;loadLevel(currentLevel);}
+}
+
+function showHint(){
+  const L=LEVELS[currentLevel];const remaining=L.words.filter(x=>!foundWords.has(x.w));
+  if(!remaining.length){showToast('You found them all! 🎉',false);return;}
+  const hint=remaining[0];showToast(`Hint: a ${hint.w.length}-letter word meaning "${hint.m}" 💡`,false);
+}
+
+function saveToGlobalScores(game, player, score, extra) {
+  try {
+    const arr = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+    arr.push({game, player, score: score||0, extra: extra||'', date: new Date().toLocaleDateString()});
+    arr.sort((a,b) => b.score - a.score);
+    localStorage.setItem('ilh_scores', JSON.stringify(arr.slice(0, 100)));
+  } catch(e) {}
+}
+function updateScore(){
+  document.getElementById('scoreDisplay').textContent=`⭐ ${totalScore}`;
+}
+
+function toggleLevelGrid(){
+  const p=document.getElementById('levelGridPanel');p.classList.toggle('open');
+}
+
+function buildLevelGrid(){
+  const grid=document.getElementById('levelGrid');grid.innerHTML='';
+  LEVELS.forEach((l,i)=>{
+    const c=document.createElement('div');c.className='level-cell'+(savedProgress[i]?' completed':'')+(i===currentLevel?' current':'');
+    c.innerHTML=`<div class="lc-num">${i+1}</div><div class="lc-check">${savedProgress[i]?'✓':''}</div>`;
+    c.addEventListener('click',()=>{currentLevel=i;loadLevel(i);toggleLevelGrid();});
+    grid.appendChild(c);
+  });
+}
+(function(){try{const a=localStorage.getItem('ilh_active_user');const u=JSON.parse(localStorage.getItem('ilh_users')||'[]').find(u=>u.id===a);if(u){const el=document.getElementById('gh-player');if(el){el.textContent=u.emoji+' '+u.name;el.style.display='';}};}catch(e){}})();
+</script>
+</body>
+</html>

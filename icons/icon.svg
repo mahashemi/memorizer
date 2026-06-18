@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#1c3a2e"/>
+  <!-- Outer gold ring -->
+  <circle cx="256" cy="220" r="120" fill="none" stroke="#d4af5a" stroke-width="14"/>
+  <!-- Crescent: clip with offset circle -->
+  <circle cx="296" cy="190" r="106" fill="#1c3a2e"/>
+  <!-- Star -->
+  <polygon points="320,145 327,168 352,168 332,182 340,205 320,192 300,205 308,182 288,168 313,168"
+           fill="#d4af5a"/>
+  <!-- Mosque dome base -->
+  <rect x="176" y="320" width="160" height="80" rx="6" fill="#d4af5a" opacity="0.85"/>
+  <!-- Dome arch -->
+  <path d="M166 330 Q256 230 346 330 Z" fill="#d4af5a" opacity="0.85"/>
+  <!-- Minaret left -->
+  <rect x="148" y="300" width="22" height="100" rx="4" fill="#b8973b"/>
+  <polygon points="148,300 159,274 170,300" fill="#b8973b"/>
+  <!-- Minaret right -->
+  <rect x="342" y="300" width="22" height="100" rx="4" fill="#b8973b"/>
+  <polygon points="342,300 353,274 364,300" fill="#b8973b"/>
+  <!-- Door -->
+  <path d="M240 400 Q256 376 272 400 L272 400 L240 400 Z" fill="#1c3a2e" opacity="0.6"/>
+  <rect x="240" y="390" width="32" height="10" fill="#1c3a2e" opacity="0.6"/>
+</svg>

@@ -1,0 +1,39 @@
+{
+  "name": "Islamic Learning Hub",
+  "short_name": "ILH",
+  "description": "16 free Islamic educational games — Quran memorisation, Arabic letters, memory games and more. All progress saved on your device.",
+  "start_url": "./index.html",
+  "id": "./index.html",
+  "display": "standalone",
+  "background_color": "#1c3a2e",
+  "theme_color": "#1c3a2e",
+  "orientation": "portrait-primary",
+  "categories": ["education", "games"],
+  "lang": "en",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Quran Flashcards",
+      "url": "./apps/quran_aya_by_aya_flash_card_memorizer.html",
+      "description": "Memorise Quran ayahs with flashcards"
+    },
+    {
+      "name": "Word Builder",
+      "url": "./apps/word_builder_quran.html",
+      "description": "Build Quranic words from letter tiles"
+    },
+    {
+      "name": "Bubble Pop Arabic",
+      "url": "./apps/bubble_pop_arabic.html",
+      "description": "Pop bubbles to learn Arabic letters"
+    }
+  ]
+}

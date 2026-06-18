@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quran Word Challenge</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #f7f3ec; --parchment: #ede7d8;
+            --gold: #b8973b; --gold-light: #d4af5a; --gold-pale: #f5ecd6;
+            --forest: #1c3a2e; --forest-mid: #2d5c45;
+            --ink: #1a1612; --muted: #8a7d6b;
+            --border: #d8ccba; --white: #fffefb;
+            --red: #b03a2e; --green: #1e6840;
+            --shadow-sm: 0 2px 8px rgba(26,22,18,0.08);
+            --shadow-md: 0 8px 24px rgba(26,22,18,0.12);
+            --shadow-lg: 0 20px 48px rgba(26,22,18,0.2);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; overflow-x: hidden; }
+        body {
+            font-family: 'Baloo 2', sans-serif;
+            background: linear-gradient(160deg,#e8f5e9 0%,#e3f2fd 50%,#fce4ec 100%) fixed;
+            color: #1a2e1a;
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        /* ─── HEADER ─── */
+        .app-header {
+            background: white;
+            padding: 0 20px; height: 58px; display: flex; align-items: center; gap: 12px;
+            flex-shrink: 0; position: sticky; top: 0; z-index: 100;
+            border-bottom: 3px solid #f9c940;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+        }
+        .header-back {
+            background: #e8f5e9;
+            border: 2px solid #66bb6a;
+            color: #2e7d32;
+            border-radius: 999px;
+            padding: 6px 16px;
+            font-weight: 700;
+            font-family: 'Baloo 2', sans-serif;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .header-back:hover { background: #c8e6c9; transform: translateY(-1px); box-shadow: 0 3px 8px rgba(102,187,106,0.3); }
+        .header-title { font-family: 'Baloo 2', sans-serif; font-size: 1.05rem; font-weight: 800; color: #2e7d32; }
+        .header-title em { color: #f57f17; font-style: normal; }
+        .header-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+        .hdr-user { color: #555; font-size: 0.85rem; font-family: 'Baloo 2', sans-serif; }
+        .hdr-stars {
+            background: linear-gradient(135deg, #fff9c4, #ffeb3b);
+            border: 2px solid #f9c940;
+            border-radius: 999px;
+            padding: 4px 14px;
+            color: #6d4c00;
+            font-weight: 800;
+            font-size: 0.85rem;
+            font-family: 'Baloo 2', sans-serif;
+        }
+        .hdr-streak {
+            background: linear-gradient(135deg, #fce4ec, #f48fb1);
+            border: 2px solid #f06292;
+            border-radius: 999px;
+            padding: 4px 14px;
+            color: #880e4f;
+            font-weight: 800;
+            font-size: 0.85rem;
+            font-family: 'Baloo 2', sans-serif;
+            display: none;
+        }
+        .hdr-streak.show { display: inline-block; }
+
+        /* ─── MAIN WRAPPER ─── */
+        .game-wrapper {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; padding: 18px 16px 24px; gap: 16px; max-width: 900px;
+            margin: 0 auto; width: 100%;
+        }
+
+        /* ─── AYAH PICKER ─── */
+        .ayah-picker {
+            width: 100%; background: white; border-radius: 20px;
+            border: 2px solid #e0e0e0; box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            padding: 16px 20px; display: flex; flex-direction: column; gap: 10px;
+        }
+        .picker-top { display: flex; align-items: center; gap: 8px; }
+        .picker-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #888; direction: ltr; white-space: nowrap; }
+        .nav-btn {
+            width: 36px; height: 36px; flex-shrink: 0; border-radius: 50%;
+            background: #e8f5e9; border: 2px solid #66bb6a;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 0.85rem; transition: all 0.15s; color: #2e7d32; font-weight: 700;
+        }
+        .nav-btn:hover:not(:disabled) { background: #c8e6c9; transform: scale(1.1); }
+        .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+        .ayah-select-wrap { flex: 1; position: relative; }
+        select.ayah-sel {
+            width: 100%; padding: 9px 36px 9px 14px; appearance: none;
+            background: #f9fbe7; border: 2px solid #aed581;
+            border-radius: 12px; font-family: 'Amiri', serif; font-size: 1rem;
+            color: #33691e; cursor: pointer; transition: border-color 0.2s;
+        }
+        select.ayah-sel:focus { outline: none; border-color: #7cb342; background: #f1f8e9; }
+        select.ayah-sel:disabled { opacity: 0.5; cursor: not-allowed; }
+        .sel-arrow { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: #7cb342; font-size: 0.8rem; }
+
+        /* Ayah preview banner */
+        .ayah-preview {
+            background: linear-gradient(135deg, #e8f5e9 0%, #f1f8e9 100%);
+            border-radius: 16px; padding: 14px 20px; direction: rtl; text-align: right;
+            display: none; position: relative; overflow: hidden;
+            border: 2px solid #a5d6a7;
+        }
+        .ayah-preview::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 80% 50%, rgba(249,201,64,0.12) 0%, transparent 70%); pointer-events: none; }
+        .ayah-preview.show { display: block; animation: previewIn 0.3s ease; }
+        @keyframes previewIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+        .preview-meta { font-size: 0.72rem; color: #666; direction: ltr; text-align: left; margin-bottom: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .preview-badge { background: #fff9c4; border: 1px solid #f9c940; border-radius: 20px; padding: 2px 10px; color: #6d4c00; font-family: 'Baloo 2', sans-serif; font-size: 0.72rem; font-weight: 700; }
+        .preview-text { font-family: 'Amiri', serif; font-size: 1.4rem; line-height: 2; color: #1b5e20; }
+
+        /* ─── LEVEL + SCORE BAR ─── */
+        .level-bar {
+            width: 100%; background: white; border-radius: 16px;
+            border: 2px solid #e0e0e0; padding: 12px 20px;
+            display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06); direction: ltr;
+        }
+        .level-badge {
+            background: linear-gradient(135deg, #fff9c4, #ffeb3b);
+            border: 2px solid #f9c940;
+            border-radius: 999px; padding: 5px 16px;
+            font-family: 'Baloo 2', sans-serif; font-size: 0.95rem; font-weight: 800;
+            color: #6d4c00; white-space: nowrap;
+        }
+        .level-dots { display: flex; gap: 5px; align-items: center; }
+        .ldot { width: 10px; height: 10px; border-radius: 50%; background: #e0e0e0; border: 2px solid #bdbdbd; transition: all 0.25s; }
+        .ldot.done { background: #66bb6a; border-color: #43a047; }
+        .ldot.cur  { background: #f9c940; border-color: #f57f17; transform: scale(1.3); box-shadow: 0 0 6px rgba(249,201,64,0.5); }
+        .lbar-sep { color: #ccc; }
+        .missing-badge { font-size: 0.85rem; color: #666; font-family: 'Baloo 2', sans-serif; }
+        .missing-badge strong { color: #e65100; font-weight: 800; }
+        .score-badge {
+            margin-left: auto;
+            background: linear-gradient(135deg, #fff9c4, #ffeb3b);
+            color: #6d4c00;
+            border: 2px solid #f9c940;
+            border-radius: 999px; padding: 5px 16px; font-weight: 800; font-size: 0.88rem;
+            font-family: 'Baloo 2', sans-serif;
+        }
+        .level-slider-row { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 160px; direction: ltr; }
+        .level-slider { flex: 1; height: 6px; appearance: none; -webkit-appearance: none; background: #e0e0e0; border-radius: 3px; outline: none; cursor: pointer; }
+        .level-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #f9c940, #f57f17); cursor: pointer; box-shadow: 0 2px 6px rgba(249,201,64,0.5); }
+        .level-min-max { font-size: 0.75rem; color: #999; font-family: 'Baloo 2', sans-serif; }
+
+        /* ─── GAME AREA ─── */
+        .game-area {
+            width: 100%; background: white; border-radius: 20px;
+            border: 3px solid #f9c940; box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            padding: 28px 32px 24px; min-height: 140px;
+            direction: rtl; text-align: right; position: relative; color: #1a2e1a;
+        }
+        .game-area.level-complete { border-color: #66bb6a; box-shadow: 0 0 0 4px rgba(102,187,106,0.2), 0 4px 20px rgba(0,0,0,0.1); animation: completePulse 0.6s ease; }
+        @keyframes completePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.01); } }
+        .verse-text { font-family: 'Amiri', serif; font-size: 1.8rem; line-height: 2.6; word-spacing: 8px; }
+        .static-word { font-family: 'Amiri', serif; font-size: 1.8rem; margin: 0 2px; color: #1b5e20; }
+
+        .word-slot {
+            display: inline-block; direction: rtl;
+            min-width: 70px; padding: 3px 8px; margin: 0 4px;
+            border-radius: 12px; cursor: pointer; transition: all 0.2s;
+            font-family: 'Amiri', serif; font-size: 1.8rem; vertical-align: baseline;
+            border-bottom: 3px solid #e0e0e0;
+        }
+        .word-slot.empty {
+            background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+            border: 2px solid #a5d6a7;
+            border-bottom: 3px solid #66bb6a;
+            color: transparent; user-select: none;
+        }
+        .word-slot.next-slot {
+            background: linear-gradient(135deg, #fff9c4, #fff3e0);
+            border: 2px solid #f9c940;
+            border-bottom: 3px solid #f57f17;
+            box-shadow: 0 0 0 3px rgba(249,201,64,0.3), 0 0 20px rgba(249,201,64,0.2);
+            animation: glowSlot 1.5s ease-in-out infinite;
+        }
+        @keyframes glowSlot {
+            0%,100% { box-shadow: 0 0 0 3px rgba(249,201,64,0.25), 0 0 18px rgba(249,201,64,0.15); }
+            50%      { box-shadow: 0 0 0 5px rgba(249,201,64,0.45), 0 0 28px rgba(249,201,64,0.3); }
+        }
+        .word-slot.filled {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            border: 2px solid #66bb6a;
+            border-bottom: 3px solid #2e7d32;
+            color: #1b5e20; font-weight: 700;
+            box-shadow: 0 2px 8px rgba(102,187,106,0.3);
+            animation: fillPop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+        }
+        @keyframes fillPop { 0% { transform: scale(0.7); opacity: 0.5; } 100% { transform: scale(1); opacity: 1; } }
+        .word-slot.wrong-shake { animation: shakeSlot 0.4s ease; background: linear-gradient(135deg,#fce4ec,#f8bbd0) !important; border-color: #e91e63 !important; }
+        @keyframes shakeSlot { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
+
+        /* Empty slot placeholder dots */
+        .slot-dots { display: inline-flex; gap: 3px; align-items: center; padding: 0 4px; }
+        .slot-dot { width: 5px; height: 5px; border-radius: 50%; background: #f9c940; opacity: 0.6; }
+        .word-slot.next-slot .slot-dot { opacity: 1; animation: dotBounce 0.7s ease-in-out infinite; }
+        .word-slot.next-slot .slot-dot:nth-child(2) { animation-delay: 0.12s; }
+        .word-slot.next-slot .slot-dot:nth-child(3) { animation-delay: 0.24s; }
+        @keyframes dotBounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+        /* Loading placeholder */
+        .game-placeholder { color: #888; font-size: 0.95rem; text-align: center; padding: 24px; direction: ltr; font-style: italic; font-family: 'Baloo 2', sans-serif; }
+
+        /* ─── COMBO / STREAK POPUP ─── */
+        .combo-popup {
+            position: fixed; top: 80px; left: 50%; transform: translateX(-50%) scale(0);
+            background: linear-gradient(135deg, #f9c940, #ffeb3b);
+            color: #5d3a00; padding: 12px 30px; border-radius: 40px;
+            font-family: 'Baloo 2', sans-serif; font-size: 1.3rem; font-weight: 800;
+            box-shadow: 0 8px 24px rgba(249,201,64,0.4); pointer-events: none; z-index: 500;
+            white-space: nowrap; border: 3px solid #f57f17;
+        }
+        .combo-popup.show { animation: comboPop 1.6s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+        @keyframes comboPop {
+            0%   { transform: translateX(-50%) scale(0); opacity: 0; }
+            20%  { transform: translateX(-50%) scale(1.1); opacity: 1; }
+            70%  { transform: translateX(-50%) scale(1); opacity: 1; }
+            100% { transform: translateX(-50%) scale(0.9); opacity: 0; }
+        }
+
+        /* ─── WORD BANK ─── */
+        .word-bank {
+            width: 100%; background: white; border-radius: 18px;
+            border: 2px solid #e0e0e0; padding: 16px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+        }
+        .bank-label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin-bottom: 12px; direction: ltr; font-family: 'Baloo 2', sans-serif; }
+        .word-chips { display: flex; flex-wrap: wrap; gap: 9px; direction: rtl; justify-content: center; min-height: 52px; align-items: center; }
+
+        .word-chip {
+            font-family: 'Amiri', serif; font-size: 1.4rem;
+            border-radius: 999px;
+            padding: 6px 20px; cursor: pointer; user-select: none;
+            transition: transform 0.15s, box-shadow 0.15s;
+            font-weight: 700;
+            border: 2px solid rgba(0,0,0,0.08);
+        }
+        .word-chip:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+        .word-chip.selected { transform: scale(1.08) translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,0.2); outline: 3px solid #f9c940; outline-offset: 2px; }
+
+        /* 6-color rotation */
+        .word-chip:nth-child(6n+1) { background: linear-gradient(135deg,#fff9c4,#ffeb3b); color: #6d4c00; }
+        .word-chip:nth-child(6n+2) { background: linear-gradient(135deg,#e8f5e9,#66bb6a); color: #1b5e20; }
+        .word-chip:nth-child(6n+3) { background: linear-gradient(135deg,#e3f2fd,#64b5f6); color: #0d47a1; }
+        .word-chip:nth-child(6n+4) { background: linear-gradient(135deg,#fce4ec,#f48fb1); color: #880e4f; }
+        .word-chip:nth-child(6n+5) { background: linear-gradient(135deg,#f3e5f5,#ce93d8); color: #4a148c; }
+        .word-chip:nth-child(6n+6) { background: linear-gradient(135deg,#fff3e0,#ffb74d); color: #bf360c; }
+
+        .bank-empty { color: #aaa; font-style: italic; font-size: 0.9rem; direction: ltr; font-family: 'Baloo 2', sans-serif; }
+
+        /* ─── CONTROLS BAR ─── */
+        .controls-bar {
+            width: 100%; display: flex; gap: 9px; flex-wrap: wrap;
+            justify-content: center; direction: ltr;
+        }
+        .ctrl-btn {
+            padding: 10px 20px; border: none; border-radius: 999px;
+            font-family: 'Baloo 2', sans-serif; font-size: 0.9rem; font-weight: 700;
+            cursor: pointer; transition: all 0.16s; white-space: nowrap;
+        }
+        .ctrl-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; }
+        .ctrl-btn-start  { background: linear-gradient(135deg, #66bb6a, #43a047); color: white; font-size: 1rem; box-shadow: 0 3px 10px rgba(102,187,106,0.4); }
+        .ctrl-btn-start:hover:not(:disabled)  { background: linear-gradient(135deg, #81c784, #66bb6a); transform: translateY(-2px); box-shadow: 0 6px 18px rgba(102,187,106,0.4); }
+        .ctrl-btn-next   { background: linear-gradient(135deg, #fff9c4, #ffeb3b); color: #6d4c00; border: 2px solid #f9c940; }
+        .ctrl-btn-next:hover:not(:disabled)   { background: linear-gradient(135deg, #ffeb3b, #fdd835); transform: translateY(-2px); }
+        .ctrl-btn-ghost  { background: white; color: #666; border: 2px solid #e0e0e0; }
+        .ctrl-btn-ghost:hover:not(:disabled)  { background: #f5f5f5; color: #333; border-color: #bdbdbd; }
+
+        /* ─── MESSAGE ─── */
+        .message-bar {
+            width: 100%; padding: 11px 20px; border-radius: 14px; font-size: 0.9rem;
+            font-weight: 600; border: 2px solid #e0e0e0; background: white;
+            direction: ltr; text-align: center; transition: all 0.25s; color: #555;
+            font-family: 'Baloo 2', sans-serif;
+        }
+        .message-bar.success { background: #e8f5e9; border-color: #66bb6a; color: #1b5e20; }
+        .message-bar.error   { background: #fce4ec; border-color: #f48fb1; color: #880e4f; animation: msgShake 0.3s ease; }
+        @keyframes msgShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+        .message-bar.level-up { background: #fff9c4; border-color: #f9c940; color: #6d4c00; font-size: 1rem; font-weight: 800; }
+
+        /* ─── REVEAL PANEL ─── */
+        .reveal-panel { display: none; width: 100%; background: white; border-radius: 16px; padding: 20px 26px; direction: rtl; color: #1a2e1a; border: 2px solid #a5d6a7; box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+        .reveal-panel.show { display: block; animation: previewIn 0.3s ease; }
+        .reveal-text { font-family: 'Amiri', serif; font-size: 1.5rem; line-height: 2.2; color: #1b5e20; }
+
+        /* ─── VERSE NUMBER CIRCLE ─── */
+        .verse-num-circle {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 50%;
+            background: linear-gradient(135deg, #fff9c4, #ffeb3b);
+            border: 2px solid #f9c940;
+            color: #6d4c00; font-size: 0.78rem; font-weight: 800;
+            font-family: 'Baloo 2', sans-serif; direction: ltr;
+            box-shadow: 0 2px 8px rgba(249,201,64,0.3);
+            vertical-align: middle; margin: 0 6px; flex-shrink: 0;
+            position: relative;
+        }
+        .verse-num-circle::before {
+            content: '❁';
+            position: absolute;
+            font-size: 1.2rem;
+            color: #f9c940;
+            opacity: 0.18;
+            pointer-events: none;
+        }
+
+        /* ─── COMPLETION OVERLAY ─── */
+        .completion-overlay {
+            position: fixed; inset: 0; z-index: 800;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; animation: overlayIn 0.3s ease;
+        }
+        @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+        .completion-card {
+            background: white; border-radius: 24px;
+            padding: 32px 36px; text-align: center; max-width: 480px; width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2); border: 3px solid #f9c940;
+            animation: cardIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+            position: relative; overflow: hidden; color: #1a2e1a;
+        }
+        @keyframes cardIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .completion-card::before {
+            content: ''; position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 50% 0%, rgba(249,201,64,0.1) 0%, transparent 60%);
+            pointer-events: none;
+        }
+        .cc-stars { font-size: 2.2rem; letter-spacing: 6px; margin-bottom: 10px; animation: starsSpin 0.6s ease 0.2s both; }
+        @keyframes starsSpin { from { transform: scale(0) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+        .cc-title { font-family: 'Baloo 2', sans-serif; font-size: 1.7rem; font-weight: 800; color: #2e7d32; margin-bottom: 6px; }
+        .cc-verse {
+            font-family: 'Amiri', serif; font-size: 1.45rem; line-height: 2;
+            color: #1b5e20; direction: rtl; margin: 14px 0;
+            padding: 14px 18px; background: #f1f8e9; border-radius: 14px;
+            border: 2px solid #a5d6a7;
+        }
+        .cc-english { font-size: 0.85rem; color: #888; direction: ltr; margin-bottom: 16px; font-style: italic; font-family: 'Baloo 2', sans-serif; }
+        .cc-score { font-family: 'Baloo 2', sans-serif; font-size: 1.2rem; color: #e65100; font-weight: 800; margin-bottom: 18px; }
+        .cc-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .cc-btn { padding: 11px 24px; border: none; border-radius: 999px; font-family: 'Baloo 2', sans-serif; font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+        .cc-btn-next  { background: linear-gradient(135deg, #f9c940, #ffb300); color: #4e2a00; border: 2px solid #f57f17; }
+        .cc-btn-next:hover  { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(249,201,64,0.4); }
+        .cc-btn-close { background: #f5f5f5; color: #555; border: 2px solid #e0e0e0; }
+        .cc-btn-close:hover { background: #eeeeee; }
+
+        /* ─── LOADING STATUS ─── */
+        #autoLoadStatus { text-align: center; font-size: 0.85rem; color: #888; font-style: italic; direction: ltr; font-family: 'Baloo 2', sans-serif; }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 600px) {
+            .verse-text, .static-word, .word-slot { font-size: 1.4rem; }
+            .word-chip { font-size: 1.1rem; padding: 5px 14px; }
+            .game-area { padding: 18px 16px 14px; }
+            .ctrl-btn { padding: 8px 14px; font-size: 0.8rem; }
+            .completion-card { padding: 22px 18px; }
+            .cc-verse { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+    <a href="../index.html" class="header-back">← Back</a>
+    <span style="color:#e0e0e0;">|</span>
+    <span class="header-title">Quran <em>Word Challenge</em></span>
+    <div class="header-right">
+        <span class="hdr-user" id="hdrUser">Guest</span>
+        <span class="hdr-stars" id="hdrScore">⭐ 0</span>
+        <span class="hdr-streak" id="hdrStreak">🔥 0×</span>
+    </div>
+</header>
+
+<!-- COMBO POPUP -->
+<div class="combo-popup" id="comboPopup"></div>
+
+<div class="game-wrapper">
+
+    <!-- LOADING STATUS -->
+    <div id="autoLoadStatus">Loading Quran data…</div>
+
+    <!-- AYAH PICKER (center stage, always LTR for controls) -->
+    <div class="ayah-picker" dir="ltr">
+        <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#888;margin-bottom:6px;font-family:'Baloo 2',sans-serif;">📖 Choose Ayah</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+            <button class="nav-btn" id="prevAyahBtn" disabled title="Previous ayah" style="flex-shrink:0;border-radius:999px;width:auto;padding:0 14px;font-size:0.82rem;font-weight:700;gap:4px;">← Prev</button>
+            <div class="ayah-select-wrap" style="flex:1;">
+                <select class="ayah-sel" id="ayahSelect" disabled>
+                    <option value="">— Loading ayahs… —</option>
+                </select>
+                <span class="sel-arrow">▾</span>
+            </div>
+            <button class="nav-btn" id="nextAyahBtn" disabled title="Next ayah" style="flex-shrink:0;border-radius:999px;width:auto;padding:0 14px;font-size:0.82rem;font-weight:700;">Next →</button>
+        </div>
+        <!-- Ayah info badge (no text, only shown on request) -->
+        <div id="ayahInfoBadge" style="display:none;margin-top:6px;font-size:0.8rem;color:#666;direction:ltr;font-family:'Baloo 2',sans-serif;"></div>
+        <!-- Full ayah preview — only shown when user clicks Show Ayah -->
+        <div class="ayah-preview" id="ayahPreview">
+            <div class="preview-meta" id="previewMeta"></div>
+            <div class="preview-text" id="previewText"></div>
+        </div>
+    </div>
+
+    <!-- LEVEL + SCORE BAR -->
+    <div class="level-bar">
+        <span class="level-badge" id="levelBadge">Level 1</span>
+        <div class="level-dots" id="levelDots"></div>
+        <span class="lbar-sep">·</span>
+        <span class="missing-badge">Missing: <strong id="missingDisplay">—</strong></span>
+        <span class="lbar-sep">·</span>
+        <div class="level-slider-row">
+            <span class="level-min-max">1</span>
+            <input type="range" class="level-slider" id="levelSlider" min="1" max="10" value="1" step="1" disabled>
+            <span class="level-min-max">10</span>
+        </div>
+        <span class="score-badge" id="scoreBadge">⭐ 0 / 0</span>
+    </div>
+
+    <!-- GAME AREA -->
+    <div class="game-area" id="gameArea">
+        <div class="game-placeholder">Choose an ayah above, then press <strong>Start</strong> — fill in the missing words!</div>
+    </div>
+
+    <!-- WORD BANK -->
+    <div class="word-bank">
+        <div class="bank-label">📦 Tap a word, then tap the glowing slot — or drag &amp; drop</div>
+        <div class="word-chips" id="wordChips">
+            <span class="bank-empty">Words will appear here after you start</span>
+        </div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls-bar">
+        <button class="ctrl-btn ctrl-btn-start" id="loadLevelBtn" disabled>🚀 Start Level</button>
+        <button class="ctrl-btn ctrl-btn-next"  id="nextLevelBtn" disabled>⬆ Next Level</button>
+        <button class="ctrl-btn ctrl-btn-ghost" id="newAyahBtn"   disabled>🔄 Random</button>
+        <button class="ctrl-btn ctrl-btn-ghost" id="showAyahBtn"  disabled>👁 Show Ayah</button>
+        <button class="ctrl-btn ctrl-btn-ghost" id="resetLevelBtn" disabled>↺ Reset</button>
+    </div>
+
+    <!-- REVEAL PANEL (shown on Show Ayah) -->
+    <div class="reveal-panel" id="revealPanel"></div>
+
+    <!-- MESSAGE -->
+    <div class="message-bar" id="gameMessage">Choose an ayah and press Start — let's go! 🌟</div>
+
+</div><!-- /game-wrapper -->
+
+<!-- COMPLETION OVERLAY -->
+<div class="completion-overlay" id="completionOverlay" style="display:none;">
+    <div class="completion-card">
+        <div class="cc-stars" id="ccStars">⭐⭐⭐</div>
+        <div class="cc-title">Level Complete!</div>
+        <div class="cc-verse" id="ccVerse"></div>
+        <div class="cc-english" id="ccEnglish"></div>
+        <div class="cc-score" id="ccScore"></div>
+        <div class="cc-actions">
+            <button class="cc-btn cc-btn-next" id="ccNextBtn">Next Level →</button>
+            <button class="cc-btn cc-btn-close" onclick="document.getElementById('completionOverlay').style.display='none'">Continue Studying</button>
+            <button class="cc-btn cc-btn-close" onclick="window.location.href='../index.html'">🏠 Hub</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// ================================================================
+// PORTAL
+// ================================================================
+function getPortalUser() {
+    try {
+        const uid   = localStorage.getItem('ilh_active_user');
+        const users = JSON.parse(localStorage.getItem('ilh_users') || '[]');
+        return users.find(u => u.id === uid) || { id:'guest', name:'Guest', emoji:'👤' };
+    } catch { return { id:'guest', name:'Guest', emoji:'👤' }; }
+}
+function saveToGlobalScores(game, player, score, extra) {
+    try {
+        const arr = JSON.parse(localStorage.getItem('ilh_scores') || '[]');
+        arr.push({game, player, score: score||0, extra: extra||'', date: new Date().toLocaleDateString()});
+        arr.sort((a,b) => b.score - a.score);
+        localStorage.setItem('ilh_scores', JSON.stringify(arr.slice(0, 100)));
+    } catch(e) {}
+}
+function saveScore(score, max, level, ref) {
+    try {
+        const u = getPortalUser();
+        const k = `ilh_scores_skipgram_aya_${u.id}`;
+        const a = JSON.parse(localStorage.getItem(k)||'[]');
+        a.unshift({ date: new Date().toISOString().slice(0,10), score, max, level, ayah: ref });
+        localStorage.setItem(k, JSON.stringify(a.slice(0,50)));
+        saveToGlobalScores('📖 Aya Challenge', `${u.emoji||''} ${u.name||'Guest'}`.trim(), score, `Ayah ${ref} Lv.${level}`);
+    } catch {}
+}
+
+// ================================================================
+// AUDIO  (Web Audio API)
+// ================================================================
+let actx = null;
+const getCtx = () => { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); return actx; };
+
+function tone(freq, type, startT, dur, vol=0.22) {
+    const a = getCtx(), o = a.createOscillator(), g = a.createGain();
+    o.connect(g); g.connect(a.destination);
+    o.type = type; o.frequency.value = freq;
+    const t = a.currentTime + startT;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.start(t); o.stop(t + dur + 0.05);
+}
+
+function playCorrect(streak) {
+    // Ascending chime — higher and brighter with streak
+    const base = streak > 4 ? 659.25 : 523.25;
+    tone(base,       'sine', 0,    0.22);
+    tone(base*1.25,  'sine', 0.1,  0.22);
+    tone(base*1.5,   'sine', 0.2,  0.3, 0.28);
+    if (streak >= 3) { tone(base*2, 'sine', 0.32, 0.35, 0.3); }
+}
+function playWrong() {
+    tone(280, 'sawtooth', 0,    0.12, 0.25);
+    tone(200, 'sawtooth', 0.12, 0.1,  0.2);
+}
+function playLevelUp() {
+    [[523.25,0],[659.25,.1],[783.99,.2],[1046.5,.32],[1318.5,.46]].forEach(([f,t]) => tone(f,'sine',t,0.4,0.25));
+}
+function playStart() {
+    tone(523.25, 'sine', 0, 0.15, 0.15);
+    tone(659.25, 'sine', 0.1, 0.15, 0.15);
+}
+
+// ================================================================
+// STATE
+// ================================================================
+let quranData   = [];
+let ayahMap     = new Map();
+let ayahKeys    = [];
+let currentAyah = null;
+let currentWords = [];
+let currentLevel = 1;
+let missingIdxs  = [];
+let slotsStatus  = [];
+let correctCount = 0;
+let currentPts   = 0;
+let maxPts       = 0;
+let streak       = 0;
+let totalScore   = 0;
+let selectedChip = null;
+
+const $ = id => document.getElementById(id);
+
+// ================================================================
+// DATA LOADING
+// ================================================================
+fetch('../data/books/al_quran_verse_by_verse.json')
+    .then(r => { if (!r.ok) throw new Error(); return r.json(); })
+    .then(data => {
+        const ayahs = [];
+        for (const key in data) {
+            const m = key.match(/سورة (\d+)/);
+            if (!m) continue;
+            const ch = parseInt(m[1]);
+            // get surah name (first part of key)
+            const surahName = key.split(' - ')[0] || key;
+            for (const v of data[key]) {
+                if (v.arabic_text) ayahs.push({
+                    chapter_id:  ch,
+                    number:      v.verse_number,
+                    surah_name:  surahName,
+                    content:     v.arabic_text,
+                    english:     v.english_text || ''
+                });
+            }
+        }
+        quranData = ayahs;
+        buildDropdown();
+        $('autoLoadStatus').textContent = `✅ ${ayahs.length} ayahs ready — choose one above!`;
+        setTimeout(() => $('autoLoadStatus').style.display = 'none', 3000);
+        enableControls(true);
+        msg('Choose an ayah and press Start — let\'s go! 🌟');
+    })
+    .catch(() => { $('autoLoadStatus').textContent = '❌ Could not load — check data/books path.'; });
+
+function buildDropdown() {
+    ayahMap.clear(); ayahKeys = [];
+    const sel = $('ayahSelect');
+    sel.innerHTML = '<option value="">— Select an Ayah —</option>';
+    for (const a of quranData) {
+        const key = `${a.chapter_id}:${a.number}`;
+        ayahMap.set(key, a); ayahKeys.push(key);
+        // Verbose label: Surah name · Verse N · first ~25 chars of Arabic
+        const preview = a.content.slice(0, 26) + (a.content.length > 26 ? '…' : '');
+        sel.appendChild(new Option(`${a.surah_name} · Verse ${a.number} — ${preview}`, key));
+    }
+    sel.disabled = false;
+    updateNavBtns();
+}
+
+// ================================================================
+// AYAH SELECTION
+// ================================================================
+function currentIdx() { return ayahKeys.indexOf($('ayahSelect').value); }
+
+function updateNavBtns() {
+    const i = currentIdx();
+    $('prevAyahBtn').disabled = (i <= 0);
+    $('nextAyahBtn').disabled = (i < 0 || i >= ayahKeys.length - 1);
+}
+
+function selectAyah(key, autoStart = false) {
+    if (!key || !ayahMap.has(key)) return;
+    $('ayahSelect').value = key;
+    currentAyah  = ayahMap.get(key);
+    currentWords = tokenize(currentAyah.content);
+    updateNavBtns();
+    // Show compact info badge (no full text until user requests)
+    const badge = $('ayahInfoBadge');
+    badge.innerHTML = `📖 <strong>${currentAyah.surah_name}</strong> · Verse ${currentAyah.number} · ${currentWords.length} words`;
+    badge.style.display = '';
+    // Hide reveal panels in case they were open
+    $('ayahPreview').classList.remove('show');
+    $('revealPanel').classList.remove('show');
+    if (autoStart) { currentLevel = 1; $('levelSlider').value = 1; updateLevelUI(); generateLevel(); }
+    else { updateLevelUI(); msg('Ayah selected! Press 🚀 Start Level when you\'re ready'); }
+}
+
+function showAyahFull() {
+    if (!currentAyah) return;
+    const p = $('revealPanel');
+    if (p.classList.contains('show')) { p.classList.remove('show'); return; }
+    p.innerHTML = `
+        <div style="font-size:0.72rem;color:#888;margin-bottom:8px;direction:ltr;text-align:left;font-family:'Baloo 2',sans-serif;">
+            📖 ${currentAyah.surah_name} · Verse ${currentAyah.number}
+        </div>
+        <div class="reveal-text">${currentAyah.content}</div>
+        <div style="margin-top:6px;font-size:0.85rem;color:#888;direction:ltr;text-align:left;font-style:italic;font-family:'Baloo 2',sans-serif;">${currentAyah.english}</div>
+        <button style="margin-top:12px;background:#f5f5f5;border:2px solid #e0e0e0;color:#555;padding:5px 16px;border-radius:999px;cursor:pointer;font-family:'Baloo 2',sans-serif;font-size:0.8rem;font-weight:700;" onclick="this.closest('.reveal-panel').classList.remove('show')">✕ Hide</button>`;
+    p.classList.add('show');
+}
+
+// ================================================================
+// LEVEL LOGIC
+// ================================================================
+function tokenize(t) { return t.trim().split(/\s+/).filter(w => w.length > 0); }
+
+function missingForLevel(total, level) {
+    if (!total) return 0;
+    if (level === 10) return total;
+    return Math.min(total, Math.max(2, Math.floor(total * level / 10)));
+}
+
+function updateLevelUI() {
+    const lv = currentLevel;
+    $('levelBadge').textContent = `Level ${lv}`;
+    $('levelSlider').value = lv;
+    const dots = $('levelDots');
+    dots.innerHTML = '';
+    for (let i = 1; i <= 10; i++) {
+        const d = document.createElement('div');
+        d.className = 'ldot' + (i < lv ? ' done' : i === lv ? ' cur' : '');
+        dots.appendChild(d);
+    }
+    const n = currentWords.length ? missingForLevel(currentWords.length, lv) : '?';
+    $('missingDisplay').textContent = n;
+}
+
+function generateLevel() {
+    if (!currentAyah) { msg('Choose an ayah first! 👆', 'error'); return; }
+    const total   = currentWords.length;
+    const missing = missingForLevel(total, currentLevel);
+    const idx     = Array.from({length:total},(_,i)=>i);
+    for (let i = idx.length-1; i > 0; i--) { const j=Math.floor(Math.random()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+    missingIdxs  = idx.slice(0,missing).sort((a,b)=>a-b);
+    slotsStatus  = missingIdxs.map(i => ({ idx:i, word:currentWords[i], filled:false }));
+    correctCount = 0;
+    currentPts   = 0;
+    maxPts       = missing * 5;
+    streak       = 0;
+    selectedChip = null;
+    $('missingDisplay').textContent = missing;
+    updateScore();
+    renderGame();
+    $('revealPanel').classList.remove('show');
+    playStart();
+    msg(`Level ${currentLevel} — find ${missing} missing word${missing!==1?'s':''}. Tap a word chip, then tap the glowing slot! ✨`);
+    $('gameArea').classList.remove('level-complete');
+}
+
+// ================================================================
+// RENDER
+// ================================================================
+function renderGame() {
+    if (!currentAyah || !currentWords.length) {
+        $('gameArea').innerHTML = '<div class="game-placeholder">Choose an ayah and press Start!</div>';
+        $('wordChips').innerHTML = '<span class="bank-empty">Words will appear after you start</span>';
+        return;
+    }
+    const nextSlot = slotsStatus.findIndex(s => !s.filled);
+    let html = '<div class="verse-text">';
+    currentWords.forEach((w, i) => {
+        const si = slotsStatus.findIndex(s => s.idx === i);
+        if (si !== -1) {
+            const slot = slotsStatus[si];
+            const cls  = slot.filled ? 'filled' : (si === nextSlot ? 'empty next-slot' : 'empty');
+            if (slot.filled) {
+                html += `<span class="word-slot ${cls}" data-slot="${si}">${slot.word}</span>`;
+            } else {
+                html += `<span class="word-slot ${cls}" data-slot="${si}"><span class="slot-dots"><span class="slot-dot"></span><span class="slot-dot"></span><span class="slot-dot"></span></span></span>`;
+            }
+        } else {
+            html += `<span class="static-word">${w}</span>`;
+        }
+    });
+    html += '</div>';
+    $('gameArea').innerHTML = html;
+
+    // Listeners on next empty slot
+    if (nextSlot !== -1) {
+        const el = $('gameArea').querySelector(`[data-slot="${nextSlot}"]`);
+        if (el) {
+            el.addEventListener('dragover', e => e.preventDefault());
+            el.addEventListener('drop', e => { e.preventDefault(); handlePlace(e.dataTransfer.getData('text/plain'), nextSlot); });
+            el.addEventListener('click', () => { if (selectedChip) handlePlace(selectedChip, nextSlot); });
+        }
+    }
+
+    // Word bank
+    const remaining = slotsStatus.filter(s=>!s.filled).map(s=>s.word);
+    const shuffled  = [...remaining].sort(()=>Math.random()-.5);
+    const chips = $('wordChips');
+    chips.innerHTML = '';
+    if (!shuffled.length) {
+        chips.innerHTML = '<span class="bank-empty">🌟 All slots filled — amazing!</span>';
+    } else {
+        shuffled.forEach(w => {
+            const c = document.createElement('div');
+            c.className = 'word-chip' + (selectedChip===w?' selected':'');
+            c.textContent = w;
+            c.setAttribute('draggable','true');
+            c.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain',w); e.dataTransfer.effectAllowed='copy'; });
+            c.addEventListener('click', () => { selectedChip = selectedChip===w?null:w; renderGame(); });
+            chips.appendChild(c);
+        });
+    }
+}
+
+// ================================================================
+// PLACE WORD
+// ================================================================
+function handlePlace(word, slotIdx) {
+    const slot    = slotsStatus[slotIdx];
+    const nextIdx = slotsStatus.findIndex(s=>!s.filled);
+    if (!word || slotIdx !== nextIdx || slot.filled) return;
+
+    if (word === slot.word) {
+        slot.filled = true; correctCount++; streak++;
+        currentPts += 5 + (streak >= 5 ? 2 : streak >= 3 ? 1 : 0); // streak bonus
+        totalScore += 5 + (streak >= 5 ? 2 : streak >= 3 ? 1 : 0);
+        selectedChip = null;
+        updateScore();
+        playCorrect(streak);
+        $('hdrStreak').textContent = `🔥 ${streak}×`;
+        $('hdrStreak').classList.toggle('show', streak >= 3);
+        updateHdrScore();
+
+        if (streak >= 5)       showCombo(`🔥 ${streak}× Combo! +${5+2} pts!`);
+        else if (streak === 3) showCombo('✨ 3 in a row! +1 bonus!');
+
+        if (correctCount === slotsStatus.length) {
+            renderGame();
+            playLevelUp();
+            $('gameArea').classList.add('level-complete');
+            const bonus = streak >= slotsStatus.length ? 10 : 0;
+            if (bonus) { totalScore += bonus; showCombo('🏆 Perfect round! +10 bonus!'); }
+            msg(`🏆 Level ${currentLevel} complete! Score: ${currentPts}/${maxPts}${bonus?' (Perfect +10!)':''}`, 'level-up');
+            saveScore(currentPts, maxPts, currentLevel, `${currentAyah.chapter_id}:${currentAyah.number}`);
+            triggerConfetti();
+            setTimeout(() => showCompletionOverlay(bonus), 900);
+        } else {
+            msg(`✅ Correct! +5 pts (${currentPts}/${maxPts}) — ${slotsStatus.length-correctCount} more to go!`, 'success');
+            renderGame();
+        }
+    } else {
+        streak = 0;
+        currentPts = Math.max(0, currentPts-2);
+        selectedChip = null;
+        $('hdrStreak').classList.remove('show');
+        updateScore();
+        playWrong();
+        msg(`❌ Not quite — try again! (−2 pts · ${currentPts}/${maxPts})`, 'error');
+        const el = $('gameArea').querySelector(`[data-slot="${slotIdx}"]`);
+        if (el) { el.classList.add('wrong-shake'); setTimeout(()=>el.classList.remove('wrong-shake'),440); }
+        renderGame();
+    }
+}
+
+// ================================================================
+// HELPERS
+// ================================================================
+function showCompletionOverlay(bonus) {
+    if (!currentAyah) return;
+    const stars = (bonus > 0 || streak >= slotsStatus.length) ? '⭐⭐⭐' : (correctCount > slotsStatus.length * 0.7) ? '⭐⭐' : '⭐';
+    $('ccStars').textContent = stars;
+    $('ccVerse').innerHTML   = currentAyah.content;
+    $('ccEnglish').textContent = currentAyah.english;
+    $('ccScore').textContent = `⭐ ${currentPts} / ${maxPts} pts${bonus?' + 10 perfect bonus!':''}`;
+    $('ccNextBtn').style.display = currentLevel < 10 ? '' : 'none';
+    $('completionOverlay').style.display = 'flex';
+}
+
+function updateScore() {
+    $('scoreBadge').textContent = `⭐ ${currentPts} / ${maxPts}`;
+    $('missingDisplay').textContent = slotsStatus.filter(s=>!s.filled).length || $('missingDisplay').textContent;
+}
+function updateHdrScore() { $('hdrScore').textContent = `⭐ ${totalScore}`; }
+function msg(text, type='') { const el=$('gameMessage'); el.textContent=text; el.className='message-bar'+(type?' '+type:''); }
+function enableControls(on) {
+    ['loadLevelBtn','nextLevelBtn','resetLevelBtn','newAyahBtn','showAyahBtn','levelSlider','prevAyahBtn','nextAyahBtn'].forEach(id=>{const el=$(id);if(el) el.disabled=!on;});
+}
+
+let comboTimer = null;
+function showCombo(text) {
+    const p = $('comboPopup');
+    p.textContent = text;
+    p.classList.remove('show');
+    void p.offsetWidth; // reflow
+    p.classList.add('show');
+    clearTimeout(comboTimer);
+    comboTimer = setTimeout(()=>p.classList.remove('show'), 1800);
+}
+
+function triggerConfetti() {
+    if (typeof confetti === 'function') confetti({ particleCount:160, spread:80, origin:{y:.55}, colors:['#d4af5a','#b8973b','#2d5c45','#7ecfb0','#fff'] });
+}
+
+// ================================================================
+// CONTROLS
+// ================================================================
+$('ayahSelect').addEventListener('change', () => selectAyah($('ayahSelect').value, false));
+$('prevAyahBtn').addEventListener('click', () => { const i=currentIdx(); if(i>0) selectAyah(ayahKeys[i-1], true); });
+$('nextAyahBtn').addEventListener('click', () => { const i=currentIdx(); if(i>=0&&i<ayahKeys.length-1) selectAyah(ayahKeys[i+1], true); });
+$('levelSlider').addEventListener('input', () => { currentLevel=parseInt($('levelSlider').value); updateLevelUI(); });
+$('loadLevelBtn').addEventListener('click',  () => generateLevel());
+$('resetLevelBtn').addEventListener('click', () => { streak=0; $('hdrStreak').classList.remove('show'); generateLevel(); });
+$('nextLevelBtn').addEventListener('click',  () => {
+    if (currentLevel<10) { currentLevel++; $('levelSlider').value=currentLevel; updateLevelUI(); generateLevel(); }
+    else msg('🌟 You reached the highest level! Pick another ayah to keep going!','level-up');
+});
+$('newAyahBtn').addEventListener('click', () => {
+    if (!ayahKeys.length) return;
+    selectAyah(ayahKeys[Math.floor(Math.random()*ayahKeys.length)], true);
+});
+$('showAyahBtn').addEventListener('click', showAyahFull);
+
+// Completion overlay next/close
+$('ccNextBtn').addEventListener('click', () => {
+    $('completionOverlay').style.display = 'none';
+    if (currentLevel < 10) { currentLevel++; $('levelSlider').value=currentLevel; updateLevelUI(); generateLevel(); }
+});
+
+// Confetti library
+const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/canvas-confetti@1'; document.head.appendChild(s);
+
+// ── INIT ──
+(function() {
+    const u = getPortalUser();
+    $('hdrUser').textContent = `${u.emoji} ${u.name}`;
+    updateLevelUI();
+    enableControls(false);
+})();
+</script>
+</body>
+</html>
