@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>🎨 Memory Games | MemoNoor</title>
+<title>🎨 Memory Games | Noorani Learning</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -194,6 +194,9 @@ select{width:100%;background:linear-gradient(135deg,#f0fdf4,#fefce8);border:2px 
 @media(max-width:720px){
   .pc-card{width:70px;height:78px;} .pc-card img{width:52px;height:52px;}
   .sidebar{flex:0 0 100%;} .timer{font-size:1.35rem;} .s-grid{grid-template-columns:1fr;}
+  /* Safety net: the Color Sequence tab locks body overflow via JS to keep the
+     Simon-Says pads steady, but that can strand content on short viewports. */
+  body{overflow-y:auto!important;}
 }
 
 /* ============================================================

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Star Word Defender | MemoNoor</title>
+    <title>Star Word Defender | Noorani Learning</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
@@ -75,7 +75,10 @@
             grid-template-columns: 1fr 1fr; gap: 16px; align-content: start;
             background: transparent;
         }
-        @media (max-width: 600px) { .settings-panel { grid-template-columns: 1fr; } }
+        @media (max-width: 600px) {
+            .settings-panel { grid-template-columns: 1fr; }
+            html, body { height: auto; min-height: 100%; overflow-y: auto; }
+        }
         .sp-card {
             background: #ffffff;
             border: 2px solid #f9c940;

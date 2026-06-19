@@ -46,7 +46,7 @@
         .sidebar {
             width: var(--sidebar-w);
             min-width: var(--sidebar-w);
-            background: linear-gradient(180deg, #1b5e20 0%, #2e7d32 60%, #388e3c 100%);
+            background: linear-gradient(180deg, #0d3d12 0%, #1b5e20 60%, #2e7d32 100%);
             display: flex;
             flex-direction: column;
             position: sticky;
@@ -106,6 +106,8 @@
         }
         .nav-item:hover { color: white; background: rgba(255,255,255,0.1); }
         .nav-item.active { color: #fbc02d; border-left-color: #fbc02d; background: rgba(249,201,64,0.12); }
+        .nav-back-item { color: #fbc02d; border-bottom: 1px solid rgba(249,201,64,0.25); }
+        .nav-back-item:hover { color: #fff176; background: rgba(249,201,64,0.12); }
         .nav-icon { font-size: 1rem; width: 20px; text-align: center; flex-shrink: 0; }
         .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -481,7 +483,7 @@
             left: var(--sidebar-w);
             right: 0;
             z-index: 300;
-            background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 70%, #388e3c 100%);
+            background: linear-gradient(135deg, #0d3d12 0%, #1b5e20 70%, #2e7d32 100%);
             border-top: 2px solid rgba(249,201,64,0.25);
             box-shadow: 0 -4px 24px rgba(0,0,0,0.22);
             height: var(--player-h);
@@ -646,6 +648,15 @@
         /* ══ RESPONSIVE ══ */
         @media (max-width: 900px) {
             :root { --sidebar-w: 52px; }
+            /* Mobile: the desktop fixed-height app-shell (overflow:hidden everywhere,
+               relying on nested scroll panels) can leave content unreachable on short
+               viewports. Fall back to natural document scrolling instead. */
+            html, body { height: auto; overflow-y: auto; }
+            .main-content { height: auto; min-height: calc(100vh - var(--player-h)); overflow: visible; }
+            .page.active { overflow: visible; min-height: auto; }
+            .fc-left, .fc-right, .surah-table-wrap { overflow-y: visible; min-height: auto; }
+            #cardBack { overflow-y: visible; max-height: none; }
+            body { padding-bottom: var(--player-h); }
             .sidebar-brand, .nav-label, .sidebar-section-label, .sidebar-footer { display: none; }
             .nav-item { padding: 13px; justify-content: center; }
             .nav-icon { width: auto; }
@@ -676,8 +687,10 @@
 
 <!-- ══ SIDEBAR ══ -->
 <nav class="sidebar">
+    <a href="../index.html" class="nav-item nav-back-item" style="text-decoration:none;">
+        <span class="nav-icon">←</span><span class="nav-label">Back to Hub</span>
+    </a>
     <div class="sidebar-brand">
-        <a href="../index.html" style="display:inline-flex;align-items:center;gap:6px;color:#2e7d32;font-size:0.82rem;text-decoration:none;padding:6px 16px;border-radius:999px;border:2px solid #66bb6a;margin-bottom:10px;font-family:'Baloo 2',sans-serif;font-weight:700;background:#e8f5e9;transition:all 0.2s;" onmouseover="this.style.background='#c8e6c9'" onmouseout="this.style.background='#e8f5e9'">← Back</a>
         <span class="arabic-title">حافظ القرآن</span>
         <span class="en-title">Quran Memorizer</span>
     </div>
